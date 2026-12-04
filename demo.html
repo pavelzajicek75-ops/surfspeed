@@ -1,0 +1,1234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SpeedLog – GPS speed tracking for windsurfers</title>
+  <meta name="description" content="Upload your GPS sessions and compare your speed with other windsurfers.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <style>:root {
+  --navy: #071d3a;
+  --deep: #0a3b66;
+  --blue: #18a8e0;
+  --teal: #1fd1b6;
+  --bg: #eef5fa;
+  --card: #ffffff;
+  --text: #11263c;
+  --muted: #6a8096;
+  --line: #dce7f0;
+  --accent: #ff6b35;
+  --gold: #f4c542; --silver: #c3cfd9; --bronze: #d9895a;
+  --shadow: 0 10px 30px rgba(7, 29, 58, .10);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; overflow-x: hidden; background: var(--bg); color: var(--text);
+  font: 16px/1.55 "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+h1, h2, h3, .brand, .pv, .stat b, .counters b, .badge { font-family: "Space Grotesk", "Inter", system-ui, sans-serif; }
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* header */
+.top {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem;
+  padding: .7rem 1.4rem; color: #fff;
+  background: rgba(7, 29, 58, .88); backdrop-filter: blur(10px);
+}
+.brand { color: #fff; font-weight: 700; font-size: 1.5rem; letter-spacing: .2px; }
+.brand span { color: var(--teal); }
+.brand:hover { text-decoration: none; }
+#nav { display: flex; gap: 1.2rem; flex-wrap: wrap; align-items: center; }
+#nav a, #nav button.link { color: #cfe8f6; font-weight: 600; background: none; border: 0; cursor: pointer; font: inherit; font-weight: 600; padding: .2rem 0; }
+#nav a:hover, #nav button.link:hover { color: #fff; text-decoration: none; }
+#nav a.active { color: #fff; box-shadow: 0 2px 0 var(--teal); }
+
+main { max-width: 1160px; margin: 0 auto; padding: 0 1.2rem 1.5rem; }
+footer { text-align: center; color: var(--muted); padding: 2.5rem 1rem; font-size: .85rem; }
+h2 { margin: 2rem 0 .8rem; font-size: 1.6rem; }
+h3 { margin: 1.2rem 0 .5rem; }
+.muted { color: var(--muted); }
+
+/* hero */
+.hero {
+  position: relative; overflow: hidden; margin: 0 calc(50% - 50vw) 1rem; padding: 3.2rem max(1.4rem, calc(50vw - 580px)) 7rem;
+  color: #fff; display: grid; grid-template-columns: 1.05fr .95fr; gap: 1rem; align-items: center;
+  background:
+    radial-gradient(900px 400px at 85% 10%, rgba(31, 209, 182, .35), transparent 60%),
+    radial-gradient(700px 400px at 0% 100%, rgba(24, 168, 224, .35), transparent 60%),
+    linear-gradient(160deg, var(--navy), var(--deep) 60%, #0f7aa8);
+}
+.hero-text { max-width: 560px; position: relative; z-index: 2; }
+.pill { display: inline-block; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25); border-radius: 99px; padding: .2rem .8rem; font-size: .85rem; font-weight: 600; }
+.hero h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); margin: .6rem 0; letter-spacing: -.5px; }
+.hero p { font-size: 1.15rem; opacity: .92; margin: 0 0 1.4rem; }
+.hero-art { width: 100%; max-width: 560px; justify-self: start; filter: drop-shadow(0 20px 30px rgba(0,0,0,.35)); animation: bob 5s ease-in-out infinite; position: relative; z-index: 2; }
+@keyframes bob { 50% { transform: translateY(-8px) rotate(-.6deg); } }
+.waves { position: absolute; left: 0; bottom: -1px; width: 200%; height: 100px; animation: drift 16s linear infinite; z-index: 1; }
+.waves.w2 { height: 120px; animation-duration: 24s; animation-direction: reverse; opacity: .55; }
+.waves path { fill: var(--bg); }
+.waves.w2 path { fill: #9fd9ee; }
+@keyframes drift { to { transform: translateX(-50%); } }
+.counters { display: flex; gap: 1.8rem; margin-top: 1.6rem; flex-wrap: wrap; }
+.counters b { display: block; font-size: 2rem; color: var(--teal); line-height: 1; font-variant-numeric: tabular-nums; }
+.counters small { opacity: .8; text-transform: uppercase; letter-spacing: .6px; font-size: .72rem; }
+@media (max-width: 800px) {
+  .hero { grid-template-columns: 1fr; padding-bottom: 6rem; }
+  .hero-text { margin: 0; }
+  .hero-art { max-width: 360px; justify-self: center; }
+}
+
+/* buttons */
+.btn, button.btn, label.btn {
+  display: inline-block; background: linear-gradient(135deg, var(--accent), #ff9142); color: #fff; border: 0; cursor: pointer;
+  padding: .7rem 1.3rem; border-radius: 12px; font-weight: 700; font-size: 1rem; box-shadow: 0 6px 18px rgba(255, 107, 53, .35);
+  transition: transform .15s, box-shadow .15s;
+}
+.btn:hover { transform: translateY(-2px); text-decoration: none; }
+.btn.alt { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.45); box-shadow: none; }
+.btn.ghost { background: transparent; color: var(--blue); border: 1px solid var(--blue); box-shadow: none; }
+.btn.danger { background: #c0392b; box-shadow: none; }
+.btn.small { padding: .35rem .8rem; font-size: .85rem; }
+.row { display: flex; gap: .7rem; flex-wrap: wrap; align-items: center; }
+
+/* cards & tables */
+.grid { display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 1.1rem 1.2rem; box-shadow: var(--shadow); }
+.card h3 { margin: 0 0 .6rem; font-size: 1.05rem; }
+table.rank { width: 100%; border-collapse: collapse; }
+table.rank th { text-align: left; font-size: .72rem; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); border-bottom: 1px solid var(--line); padding: .3rem .4rem; }
+table.rank td { padding: .45rem .4rem; border-bottom: 1px solid #edf3f8; vertical-align: middle; }
+table.rank td.num { font-variant-numeric: tabular-nums; font-weight: 700; }
+table.rank tr:hover td { background: #f6fafd; }
+table.rank td:first-child { font-weight: 700; color: var(--muted); width: 2rem; }
+table.rank tr:nth-child(1) td:first-child { color: #d4a017; }
+.who { display: flex; align-items: center; gap: .5rem; }
+
+/* avatars */
+.av { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; object-fit: cover; flex: none;
+  background: linear-gradient(135deg, var(--blue), var(--teal)); color: #fff; font-weight: 700; font-size: .75rem; }
+.av.lg { width: 64px; height: 64px; font-size: 1.5rem; border: 3px solid #fff; box-shadow: 0 4px 12px rgba(0,0,0,.18); }
+.av.xl { width: 96px; height: 96px; font-size: 2.2rem; border: 4px solid #fff; box-shadow: var(--shadow); }
+.profile-head { display: flex; align-items: center; gap: 1.2rem; margin-top: 1.6rem; }
+.profile-head h2 { margin: 0 0 .4rem; }
+
+/* podium */
+.podium { display: flex; justify-content: center; align-items: flex-end; gap: 1rem; flex-wrap: wrap; }
+.pod { flex: 1 1 190px; max-width: 260px; text-align: center; color: var(--text); background: var(--card); border: 1px solid var(--line);
+  border-radius: 18px; padding: 1rem .8rem 1.2rem; box-shadow: var(--shadow); position: relative; border-top: 5px solid var(--gold); transition: transform .2s; }
+.pod:hover { transform: translateY(-4px); text-decoration: none; }
+.pod.gold { padding-top: 1.6rem; padding-bottom: 1.8rem; border-top-color: var(--gold); }
+.pod.silver { border-top-color: var(--silver); }
+.pod.bronze { border-top-color: var(--bronze); }
+.medal { font-size: 2rem; }
+.pn { font-weight: 700; margin: .4rem 0 .1rem; }
+.pv { font-size: 2.2rem; font-weight: 700; color: var(--navy); line-height: 1.1; }
+.pv small { font-size: .9rem; color: var(--muted); }
+
+/* photo feed */
+.feed { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.pcard { position: relative; display: block; border-radius: 18px; overflow: hidden; aspect-ratio: 4 / 3.2; color: #fff; box-shadow: var(--shadow); background: var(--deep); }
+.pcard:hover { text-decoration: none; }
+.pcard .cover-img, .pcard .cover-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+.pcard:hover .cover-img, .pcard:hover .cover-art { transform: scale(1.06); }
+.cover-art { background:
+  radial-gradient(circle at 80% 15%, rgba(255,255,255,.35), transparent 35%),
+  linear-gradient(160deg, hsl(var(--h) 70% 38%), hsl(calc(var(--h) + 40) 75% 22%)); }
+.pcard::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(7,29,58,.85), transparent 55%); }
+.badge { position: absolute; top: .7rem; right: .7rem; z-index: 2; background: var(--accent); color: #fff; font-weight: 700; padding: .2rem .7rem; border-radius: 99px; font-size: .95rem; }
+.pinfo { position: absolute; left: .9rem; right: .9rem; bottom: .8rem; z-index: 2; }
+.pinfo small { opacity: .85; display: block; margin-top: .2rem; }
+
+/* session page */
+.cover { width: 100%; max-height: 460px; object-fit: cover; border-radius: 20px; box-shadow: var(--shadow); margin: .5rem 0 1rem; }
+.stats { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 1rem 0; }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: .9rem .6rem; text-align: center; box-shadow: var(--shadow); }
+.stat b { display: block; font-size: 1.9rem; color: var(--navy); font-variant-numeric: tabular-nums; line-height: 1.15; }
+.stat small { color: var(--muted); text-transform: uppercase; font-size: .7rem; letter-spacing: .6px; }
+#map { height: 440px; border-radius: 18px; border: 1px solid var(--line); box-shadow: var(--shadow); }
+svg.chart { width: 100%; height: 170px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+
+/* forms */
+form.box { max-width: 460px; display: grid; gap: .8rem; background: var(--card); padding: 1.3rem; border-radius: 18px; border: 1px solid var(--line); box-shadow: var(--shadow); }
+form.box.wide { max-width: 680px; }
+#fields { display: grid; gap: .8rem; }
+#fields[hidden] { display: none; }
+label { font-weight: 600; font-size: .9rem; display: grid; gap: .25rem; }
+input, select { padding: .6rem .75rem; border: 1px solid var(--line); border-radius: 10px; font: inherit; background: #fff; }
+input:focus, select:focus { outline: 2px solid var(--blue); border-color: transparent; }
+.filters { display: flex; gap: .8rem; flex-wrap: wrap; margin-bottom: .8rem; align-items: end; }
+.msg { padding: .7rem .9rem; border-radius: 10px; background: #e8f6fd; border: 1px solid #bfe3f3; margin-top: .8rem; }
+.msg.err { background: #fdecea; border-color: #f5c2bd; }
+.msg.ok { background: #e7f8ef; border-color: #b8e6cc; }
+.preview-img { max-width: 100%; max-height: 220px; border-radius: 12px; }
+
+/* ===== v3 additions ===== */
+.brand { display: inline-flex; align-items: baseline; gap: .5rem; }
+.brand em { font: 500 .72rem "Inter", sans-serif; font-style: normal; color: #9fd4ea; letter-spacing: .6px; text-transform: uppercase; }
+.demo-banner { background: #fff3cd; color: #7a5b00; text-align: center; padding: .45rem 1rem; font-size: .88rem; font-weight: 600; }
+footer b { color: var(--navy); }
+.pill.two { background: rgba(255, 107, 53, .25); border-color: rgba(255, 170, 120, .6); margin-left: .4rem; }
+
+/* hero extras */
+.sun { position: absolute; right: 8%; top: -60px; width: 340px; height: 340px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 220, 140, .55), rgba(255, 170, 90, .12) 55%, transparent 70%); animation: glow 6s ease-in-out infinite; z-index: 0; }
+@keyframes glow { 50% { transform: scale(1.12); opacity: .8; } }
+.cloud { position: absolute; height: 26px; width: 120px; border-radius: 40px; background: rgba(255,255,255,.14); filter: blur(2px); z-index: 0; animation: cloud 60s linear infinite; }
+.cloud::before { content: ""; position: absolute; left: 20px; top: -14px; width: 50px; height: 40px; border-radius: 50%; background: inherit; }
+.cloud.c1 { top: 14%; left: -150px; }
+.cloud.c2 { top: 32%; left: -150px; animation-duration: 90s; animation-delay: -30s; transform: scale(.7); }
+@keyframes cloud { to { left: 110%; } }
+
+/* steps */
+.steps { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.step { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 1.3rem; box-shadow: var(--shadow); }
+.step .ico { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; font-size: 1.6rem; background: linear-gradient(135deg, var(--blue), var(--teal)); margin-bottom: .6rem; }
+.step h3 { margin: .2rem 0; }
+.step p { margin: 0; color: var(--muted); }
+
+/* riders */
+.riders { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.rider { position: relative; display: block; border-radius: 20px; overflow: hidden; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); color: var(--text); transition: transform .25s; }
+.rider:hover { transform: translateY(-5px); text-decoration: none; }
+.rider-bg { height: 150px; position: relative; overflow: hidden; background: var(--deep); }
+.rider-bg img, .rider-bg .cover-art { width: 100%; height: 100%; object-fit: cover; display: block; position: absolute; inset: 0; transition: transform .5s; }
+.rider:hover .rider-bg img { transform: scale(1.07); }
+.rider-body { padding: 0 1rem 1rem; text-align: center; margin-top: -34px; position: relative; }
+.rider-body b { display: block; margin-top: .3rem; }
+.rider-body small { color: var(--muted); }
+.av.md { width: 44px; height: 44px; font-size: 1rem; }
+
+/* profile page */
+.pbanner { position: relative; overflow: hidden; margin: 1rem 0; border-radius: 24px; min-height: 260px; color: #fff; display: flex; align-items: flex-end;
+  background: linear-gradient(135deg, var(--navy), var(--deep)); box-shadow: var(--shadow); }
+.pbanner > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pbanner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(7,29,58,.9), rgba(7,29,58,.05) 70%); }
+.pbanner-in { position: relative; z-index: 2; display: flex; gap: 1.2rem; align-items: center; padding: 1.4rem; flex-wrap: wrap; }
+.pbanner h2 { margin: 0; font-size: 2rem; }
+.pbanner small { opacity: .85; }
+.bio { font-size: 1.05rem; max-width: 760px; }
+.gearline { display: inline-block; background: #e5f4fb; border: 1px solid #bfe3f3; border-radius: 12px; padding: .5rem .9rem; margin-top: .3rem; }
+.trio { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin: 1rem 0; }
+.trio figure { margin: 0; border-radius: 18px; overflow: hidden; position: relative; box-shadow: var(--shadow); background: var(--card); aspect-ratio: 4 / 3.2; }
+.trio img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+.trio figure:hover img { transform: scale(1.05); }
+.trio figcaption { position: absolute; left: .8rem; bottom: .7rem; background: rgba(7,29,58,.75); color: #fff; padding: .2rem .8rem; border-radius: 99px; font-weight: 600; font-size: .85rem; backdrop-filter: blur(4px); }
+
+/* edit profile */
+.slots { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.slot { text-align: center; display: grid; gap: .5rem; justify-items: center; }
+.slot-img { width: 100%; aspect-ratio: 1; border-radius: 16px; overflow: hidden; background: #e9f1f7; border: 2px dashed var(--line); display: grid; place-items: center; font-size: 2.2rem; }
+.slot-img img { width: 100%; height: 100%; object-fit: cover; }
+textarea { padding: .6rem .75rem; border: 1px solid var(--line); border-radius: 10px; font: inherit; background: #fff; resize: vertical; width: 100%; }
+textarea:focus { outline: 2px solid var(--blue); border-color: transparent; }
+
+/* forum */
+.chips { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.chip { border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: .35rem .95rem; cursor: pointer; font: inherit; font-weight: 600; color: var(--muted); }
+.chip.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+.newtopic { margin-bottom: 1rem; }
+.newtopic summary { cursor: pointer; font-weight: 700; }
+.threads { display: grid; gap: .7rem; }
+.thread { display: flex; gap: .9rem; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: .8rem 1rem; color: var(--text); box-shadow: var(--shadow); transition: transform .2s; }
+.thread:hover { transform: translateX(4px); text-decoration: none; }
+.tmain { flex: 1; min-width: 0; }
+.tmain b { display: block; overflow: hidden; text-overflow: ellipsis; }
+.tmain small { color: var(--muted); }
+.tcount { text-align: center; min-width: 70px; }
+.tcount b { display: block; font-size: 1.3rem; font-family: "Space Grotesk", sans-serif; color: var(--blue); }
+.tcount small { color: var(--muted); font-size: .7rem; text-transform: uppercase; }
+.post { display: flex; gap: 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 1rem; margin-bottom: .8rem; box-shadow: var(--shadow); }
+.post.op { border-left: 5px solid var(--accent); }
+.post aside { width: 110px; text-align: center; flex: none; display: grid; justify-items: center; gap: .2rem; font-size: .9rem; }
+.pbody { flex: 1; min-width: 0; }
+.pbody p { margin: .3rem 0 0; word-wrap: break-word; }
+.pmeta { color: var(--muted); font-size: .8rem; display: flex; gap: .8rem; }
+button.link.del { color: #c0392b; background: none; border: 0; cursor: pointer; font: inherit; font-size: .8rem; padding: 0; }
+@media (max-width: 600px) { .post { flex-direction: column; } .post aside { width: auto; grid-auto-flow: column; justify-content: start; align-items: center; } }
+
+/* scroll reveal */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
+.reveal.in { opacity: 1; transform: none; }
+.brand .bn { color: #fff; }
+.brand .bn span { color: var(--teal); }
+</style>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#/">🌬️ <span class="bn">Speed<span>Log</span></span><em>by Zajda</em></a>
+    <nav id="nav"></nav>
+  </header>
+  <main id="app"><p class="muted">Loading…</p></main>
+  <footer>Made with 💙 by <b>Zajda</b> · SpeedLog · speeds in knots · free &amp; open</footer>
+    <script type="module">
+// GPS track parsing and speed analysis. Pure JS, works in browser and Node.
+const R = 6371000;
+const KN = 1.943844; // m/s -> knots
+const rad = (x) => (x * Math.PI) / 180;
+
+function haversine(a, b) {
+  const dLat = rad(b.lat - a.lat);
+  const dLon = rad(b.lon - a.lon);
+  const s =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(s));
+}
+
+// Parses GPX text into [{lat, lon, t(ms)}]
+function parseGPX(text) {
+  const pts = [];
+  const re = /<trkpt\b([^>]*?)>([\s\S]*?)<\/trkpt>/g;
+  let m;
+  while ((m = re.exec(text))) {
+    const lat = /\blat\s*=\s*["']([^"']+)["']/.exec(m[1]);
+    const lon = /\blon\s*=\s*["']([^"']+)["']/.exec(m[1]);
+    const tm = /<time>\s*([^<\s]+)\s*<\/time>/.exec(m[2]);
+    if (!lat || !lon || !tm) continue;
+    const t = Date.parse(tm[1]);
+    if (Number.isNaN(t)) continue;
+    pts.push({ lat: +lat[1], lon: +lon[1], t });
+  }
+  return pts;
+}
+
+const r2 = (x) => (x == null ? null : Math.round(x * 100) / 100);
+
+// Returns best speeds in knots, distance in km, and a downsampled track.
+function analyze(raw) {
+  const p = [];
+  for (const x of raw) {
+    const last = p[p.length - 1];
+    if (!last || x.t > last.t) p.push(x);
+  }
+  if (p.length < 10) throw new Error("Track is too short");
+
+  const n = p.length;
+  const t = new Float64Array(n);
+  const d = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    t[i] = p[i].t / 1000;
+    if (i) {
+      const seg = haversine(p[i - 1], p[i]);
+      const v = seg / (t[i] - t[i - 1]);
+      d[i] = d[i - 1] + (v > 50 ? 0 : seg); // ignore GPS glitches > 50 m/s
+    }
+  }
+
+  const bestByTime = (T) => {
+    let best = null;
+    let j = 0;
+    for (let i = 0; i < n; i++) {
+      if (j < i) j = i;
+      while (j < n && t[j] - t[i] < T) j++;
+      if (j >= n) break;
+      const dt = t[j] - t[i];
+      if (dt > T * 1.5 + 1) continue; // data gap
+      const v = (d[j] - d[i]) / dt;
+      if (best === null || v > best) best = v;
+    }
+    return best;
+  };
+
+  const bestByDist = (D, alpha) => {
+    let best = null;
+    let j = 0;
+    for (let i = 0; i < n; i++) {
+      if (j < i) j = i;
+      while (j < n && d[j] - d[i] < D) j++;
+      if (j >= n) break;
+      if (alpha && haversine(p[i], p[j]) > 50) continue;
+      const dt = t[j] - t[i];
+      if (dt <= 0 || dt > (D / 2) * 3) continue; // gap / too slow to be real
+      const v = (d[j] - d[i]) / dt;
+      if (best === null || v > best) best = v;
+    }
+    return best;
+  };
+
+  const kn = (v) => (v == null ? null : r2(v * KN));
+
+  // Downsampled track with 2 s smoothed speed, max ~1200 points
+  const step = Math.max(1, Math.ceil(n / 1200));
+  const track = [];
+  let k = 0;
+  for (let i = 0; i < n; i += step) {
+    if (k < i) k = i;
+    while (k < n - 1 && t[k] - t[i] < 2) k++;
+    let v = 0;
+    if (k > i) v = (d[k] - d[i]) / (t[k] - t[i]);
+    else if (i > 0) v = (d[i] - d[i - 1]) / (t[i] - t[i - 1]);
+    track.push([
+      Math.round(p[i].lat * 1e5) / 1e5,
+      Math.round(p[i].lon * 1e5) / 1e5,
+      Math.round(v * KN * 10) / 10,
+    ]);
+  }
+
+  return {
+    start: new Date(p[0].t).toISOString(),
+    duration_s: Math.round(t[n - 1] - t[0]),
+    distance_km: r2(d[n - 1] / 1000),
+    max_2s: kn(bestByTime(2)),
+    max_10s: kn(bestByTime(10)),
+    best_hour: kn(bestByTime(3600)),
+    best_mile: kn(bestByDist(1852, false)),
+    best_alpha: kn(bestByDist(500, true)), // 500 m run, start/end within 50 m
+    track,
+  };
+}
+
+// Demo mode: a tiny in-memory stand-in for the Supabase client, used when js/config.js is not filled in.
+// Nothing is saved anywhere (reload = fresh sample data). Lets you click through the whole site.
+
+const svg = (s) => "data:image/svg+xml;utf8," + encodeURIComponent(s);
+const hsl = (h, s, l) => `hsl(${(h + 360) % 360},${s}%,${l}%)`;
+
+function artPortrait(h) {
+  return svg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${hsl(h, 75, 58)}"/><stop offset="1" stop-color="${hsl(h + 40, 80, 32)}"/></linearGradient></defs>
+  <rect width="400" height="400" fill="url(#g)"/><circle cx="320" cy="70" r="44" fill="#fff" opacity=".25"/>
+  <path d="M60 400C60 290 130 252 200 252S340 290 340 400Z" fill="#0a2a4a"/><circle cx="200" cy="165" r="64" fill="#f1c7a2"/>
+  <path d="M136 150C140 96 262 96 264 150C240 128 160 128 136 150Z" fill="${hsl(h + 180, 80, 45)}"/><rect x="134" y="140" width="132" height="14" rx="7" fill="${hsl(h + 180, 80, 55)}"/>
+  <circle cx="178" cy="172" r="5" fill="#0a2a4a"/><circle cx="222" cy="172" r="5" fill="#0a2a4a"/><path d="M178 198C192 212 208 212 222 198" stroke="#0a2a4a" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`);
+}
+function artGear(h) {
+  return svg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hsl(h, 30, 90)}"/><stop offset="1" stop-color="${hsl(h, 40, 70)}"/></linearGradient></defs>
+  <rect width="800" height="600" fill="url(#g)"/><rect y="470" width="800" height="130" fill="${hsl(h, 35, 55)}" opacity=".5"/>
+  <path d="M90 470C200 520 600 520 720 450C600 438 220 436 90 470Z" fill="#fff" stroke="${hsl(h, 70, 40)}" stroke-width="6"/>
+  <path d="M170 478C300 500 560 496 680 456" stroke="${hsl(h + 180, 80, 50)}" stroke-width="10" fill="none"/>
+  <line x1="410" y1="470" x2="400" y2="60" stroke="#445" stroke-width="9" stroke-linecap="round"/>
+  <path d="M404 70C600 130 660 300 640 450L412 458Z" fill="${hsl(h + 180, 85, 55)}"/><path d="M410 200C540 215 620 250 650 290M410 320C520 330 600 360 640 390" stroke="#fff" stroke-width="12" fill="none" opacity=".85"/>
+  <path d="M120 200l50 0 14 120-48 0z" fill="#445" opacity=".8"/><path d="M110 330C130 330 180 330 200 400L160 420Z" fill="${hsl(h, 70, 35)}"/></svg>`);
+}
+function artAction(h) {
+  return svg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600"><defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hsl(h, 70, 55)}"/><stop offset="1" stop-color="${hsl(h + 20, 85, 88)}"/></linearGradient>
+  <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hsl(190, 80, 42)}"/><stop offset="1" stop-color="${hsl(205, 85, 20)}"/></linearGradient></defs>
+  <rect width="1000" height="600" fill="url(#sky)"/><circle cx="800" cy="130" r="70" fill="#fff" opacity=".6"/><circle cx="800" cy="130" r="40" fill="#fff"/>
+  <rect y="340" width="1000" height="260" fill="url(#sea)"/>
+  <path d="M0 360c120-20 200 20 330 0s210 20 330 0 230 20 340 0v30H0z" fill="#fff" opacity=".25"/>
+  <path d="M0 430c150-26 250 26 400 0s250 26 400 0 150 20 200 6v40H0z" fill="#fff" opacity=".18"/>
+  <path d="M230 470C330 500 640 500 760 440C640 428 340 430 230 470Z" fill="#fff"/>
+  <line x1="500" y1="466" x2="486" y2="120" stroke="#e8f4fb" stroke-width="8" stroke-linecap="round"/>
+  <path d="M490 126C680 170 730 320 716 440L498 452Z" fill="${hsl(h + 170, 90, 55)}"/><path d="M492 230C620 246 700 280 722 320" stroke="#fff" stroke-width="12" fill="none" opacity=".9"/>
+  <g stroke="#0a2a4a" stroke-width="12" stroke-linecap="round" fill="none"><path d="M400 290L410 410L392 462"/><path d="M410 410L440 458"/><path d="M404 316L388 372"/><path d="M404 316L494 360"/></g>
+  <circle cx="398" cy="262" r="20" fill="#0a2a4a"/>
+  <g fill="#fff" opacity=".7"><circle cx="190" cy="480" r="12"/><circle cx="150" cy="500" r="8"/><circle cx="215" cy="508" r="7"/><circle cx="120" cy="486" r="5"/></g>
+  <path d="M230 476C150 486 90 500 20 530" stroke="#fff" stroke-width="10" fill="none" opacity=".35" stroke-linecap="round"/></svg>`);
+}
+
+const daysAgo = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+const hoursAgo = (n) => new Date(Date.now() - n * 36e5).toISOString();
+
+const RIDERS = [
+  ["u1", "Tomáš Kovář", "CZ", "Nechranice", "Slalom nadšenec z Prahy. Jezdím hlavně večerní fouknutí a sbírám desetinky uzlů.", "Prkno 99 l slalom · plachta 5.8 m² · ploutev 28 cm", 200, true],
+  ["u2", "Lena Müller", "DE", "Lake Garda", "Rychlé jízdy v ranním termickém větru. Miluju čisté gybe.", "Prkno 95 l · plachta 5.3 m² · ploutev 26 cm", 330, true],
+  ["u3", "Marek Dvořák", "CZ", "Lipno", "Víkendový závodník, rád poradím s nastavením plachty.", "Prkno 110 l freerace · plachta 6.4 m² · ploutev 32 cm", 20, true],
+  ["u4", "Sofia Rossi", "IT", "Torbole", "Ora z Garda je můj denní chleba.", "Prkno 88 l · plachta 4.7 m² · ploutev 24 cm", 280, true],
+  ["u5", "Jonas Berg", "SE", "Skåne", "Severské bouřky = nejlepší speed.", "Prkno 80 l · plachta 4.2 m² · ploutev 22 cm", 160, true],
+  ["u6", "Pierre Laurent", "FR", "Gruissan", "Tramontane a ploché moře. Co víc chtít.", "Prkno 90 l · plachta 5.0 m² · ploutev 25 cm", 10, true],
+  ["u7", "Ewa Nowak", "PL", "Hel", "Zátoka Puck – ploché a rychlé.", "Prkno 105 l · plachta 5.9 m² · ploutev 30 cm", 300, true],
+  ["u8", "Lukas Meier", "AT", "Neusiedl", "Nováček, ale učím se rychle!", "", 100, false],
+];
+
+function genTrack(seed) {
+  const pts = [];
+  let lat = 50.35 + seed * 0.004, lon = 13.35 + seed * 0.006;
+  for (let run = 0; run < 7; run++) {
+    const dir = run % 2 ? -1 : 1;
+    for (let i = 0; i < 45; i++) {
+      lat += dir * 0.00045;
+      lon += 0.00018 + Math.sin(i / 7 + run) * 0.00006;
+      const v = 14 + (seed % 5) * 2 + 14 * Math.sin((i / 45) * Math.PI) + Math.sin(i + run) * 1.2;
+      pts.push([Math.round(lat * 1e5) / 1e5, Math.round(lon * 1e5) / 1e5, Math.round(v * 10) / 10]);
+    }
+    lon += 0.0006;
+  }
+  return pts;
+}
+
+function createDemoClient() {
+  const profiles = RIDERS.map(([id, name, cc, spot, bio, gear, h, full], i) => ({
+    id, display_name: name, country: cc, home_spot: spot, bio: bio || null, gear_text: gear || null,
+    avatar_url: artPortrait(h), photo_gear: full ? artGear(h) : null, photo_action: full ? artAction(h) : null,
+    created_at: hoursAgo(500 - i * 40),
+  }));
+  const bases = [46.1, 44.9, 41.2, 43.4, 40.7, 45.2, 38.9, 27.4];
+  const sessions = [];
+  const dayList = [0, 1, 2, 3, 5, 9, 15, 22, 40, 60, 90, 120];
+  let sid = 0;
+  profiles.forEach((p, i) => {
+    [0, 1, 2].forEach((k) => {
+      if (i === 7 && k > 0) return;
+      const d = dayList[(i * 3 + k * 5) % dayList.length];
+      const base = bases[i] - k * 2.2 - (d > 30 ? 0.6 : 0);
+      sessions.push({
+        id: 100 + sid++, user_id: p.id, title: ["Evening blast", "Speed run", "Morning session"][k], location: p.home_spot, sport: "windsurf",
+        session_date: daysAgo(d), created_at: hoursAgo(d * 24 + i), max_2s: +base.toFixed(2), max_10s: +(base - 1.6).toFixed(2),
+        best_hour: i < 5 && k === 0 ? +(base - 15).toFixed(2) : null, best_mile: +(base - 4.1).toFixed(2), best_alpha: k === 1 ? +(base - 3.2).toFixed(2) : null,
+        distance_km: +(40 + i * 9 + k * 11).toFixed(1), duration_s: 5400 + i * 600 + k * 900,
+        photo_url: p.photo_action && k === 0 ? p.photo_action : null, track: genTrack(i * 3 + k),
+      });
+    });
+  });
+  const forum_threads = [
+    { id: 1, user_id: "u2", category: "gear", title: "Jakou ploutev na 5.3 plachtu při 20+ uzlech?", body: "Ahoj, řeším velikost ploutve pro rychlé jízdy na plochém jezeře. Zatím jezdím 26 cm, ale prkno občas pouští. Co používáte vy?", created_at: hoursAgo(50), last_post_at: hoursAgo(3) },
+    { id: 2, user_id: "u3", category: "spots", title: "Víkend na Lipně – kdo jede?", body: "Plánuju sobotu a neděli na Lipně, předpověď ukazuje 18–22 uzlů. Pokud někdo chce jet spolu a porovnat GPS, napište.", created_at: hoursAgo(30), last_post_at: hoursAgo(9) },
+    { id: 3, user_id: "u1", category: "gps", title: "Garmin vs. telefon – rozdíly v maximálkách", body: "Měřil jsem stejnou session hodinkami a mobilem a 2s maximum se lišilo o 0,8 uzlu. Máte podobnou zkušenost?", created_at: hoursAgo(120), last_post_at: hoursAgo(70) },
+    { id: 4, user_id: "u4", category: "tech", title: "Gybe při plném plynu – tipy", body: "Hledám tipy na rychlé gybe bez ztráty rychlosti. Máte nějaké drily?", created_at: hoursAgo(200), last_post_at: hoursAgo(200) },
+  ];
+  const forum_posts = [
+    { id: 1, thread_id: 1, user_id: "u1", created_at: hoursAgo(40), body: "Na plochém jezeře by měla 28 cm sednout líp, zkus delší a hlavně zkontroluj trim plachty." },
+    { id: 2, thread_id: 1, user_id: "u6", created_at: hoursAgo(20), body: "Potvrzuju, 28 cm u mě fungovala skvěle. A pozor na vzduchové bubliny u paty ploutve." },
+    { id: 3, thread_id: 1, user_id: "u2", created_at: hoursAgo(3), body: "Díky, v sobotu to vyzkouším a napíšu výsledky 🙌" },
+    { id: 4, thread_id: 2, user_id: "u1", created_at: hoursAgo(9), body: "Sobotu mám volnou, jedu! Dáme společnou session do žebříčku." },
+    { id: 5, thread_id: 3, user_id: "u5", created_at: hoursAgo(70), body: "Telefony mívají horší anténu a vyšší šum, hodinky se Sirf/Doppler jsou přesnější." },
+  ];
+  const db = { profiles, sessions, forum_threads, forum_posts };
+  const me = "u1";
+  let nextId = 5000;
+  const blobs = new Map();
+
+  class Q {
+    constructor(tbl) { Object.assign(this, { tbl, f: [], ord: null, lim: null, sel: "*", op: "select", payload: null, cnt: false, head: false, one: null }); }
+    select(s = "*", o = {}) { this.sel = s; if (o.count) { this.cnt = true; this.head = !!o.head; } return this; }
+    insert(p) { this.op = "insert"; this.payload = p; return this; }
+    update(p) { this.op = "update"; this.payload = p; return this; }
+    delete() { this.op = "delete"; return this; }
+    eq(c, v) { this.f.push((r) => r[c] == v); return this; }
+    gte(c, v) { this.f.push((r) => r[c] >= v); return this; }
+    lte(c, v) { this.f.push((r) => r[c] <= v); return this; }
+    not(c) { this.f.push((r) => r[c] != null); return this; }
+    order(c, { ascending = true } = {}) { this.ord = [c, ascending]; return this; }
+    limit(n) { this.lim = n; return this; }
+    maybeSingle() { this.one = "maybe"; return this; }
+    single() { this.one = "single"; return this; }
+    then(res, rej) { return Promise.resolve(this.run()).then(res, rej); }
+    run() {
+      const tbl = this.tbl;
+      let rows = db[tbl];
+      if (this.op === "insert") {
+        const now = new Date().toISOString();
+        const r = { id: nextId++, created_at: now, ...(tbl === "forum_threads" ? { last_post_at: now } : {}), ...this.payload };
+        db[tbl].unshift(r);
+        if (tbl === "forum_posts") { const th = db.forum_threads.find((x) => x.id == r.thread_id); if (th) th.last_post_at = now; }
+        rows = [r];
+      } else {
+        rows = rows.filter((r) => this.f.every((fn) => fn(r)));
+        if (this.op === "update") rows.forEach((r) => Object.assign(r, this.payload));
+        if (this.op === "delete") {
+          db[tbl] = db[tbl].filter((r) => !rows.includes(r));
+          if (tbl === "forum_threads") db.forum_posts = db.forum_posts.filter((p) => !rows.some((t) => t.id === p.thread_id));
+          rows = [];
+        }
+        if (this.op !== "select") return { data: null, error: null };
+      }
+      if (this.cnt && this.head) return { data: null, count: rows.length, error: null };
+      if (this.ord) { const [c, asc] = this.ord; rows = [...rows].sort((a, b) => (a[c] > b[c] ? 1 : a[c] < b[c] ? -1 : 0) * (asc ? 1 : -1)); }
+      if (this.lim) rows = rows.slice(0, this.lim);
+      const out = rows.map((r) => {
+        const o = { ...r };
+        if (/profiles\(/.test(this.sel)) o.profiles = db.profiles.find((p) => p.id === r.user_id) || null;
+        if (this.sel.includes("forum_posts(count)")) o.forum_posts = [{ count: db.forum_posts.filter((p) => p.thread_id === r.id).length }];
+        return o;
+      });
+      if (this.one) return { data: out[0] ?? null, error: this.one === "single" && !out[0] ? { message: "Not found" } : null };
+      return { data: out, error: null };
+    }
+  }
+
+  return {
+    from: (tbl) => new Q(tbl),
+    auth: {
+      getSession: async () => ({ data: { session: { user: { id: me } } } }),
+      onAuthStateChange: () => ({ data: { subscription: {} } }),
+      signOut: async () => {},
+      signInWithPassword: async () => ({ error: null }),
+      signUp: async () => ({ data: { session: {} }, error: null }),
+    },
+    storage: {
+      from: () => ({
+        upload: async (path, blob) => { blobs.set(path, blob); return { error: null }; },
+        getPublicUrl: (path) => ({ data: { publicUrl: URL.createObjectURL(blobs.get(path)) } }),
+      }),
+    },
+  };
+}
+
+
+/* ---------- i18n ---------- */
+const TXT = {
+  en: {
+    choose_photo: "Choose photo",
+    by: "Created by Zajda", riders: "Riders", forum: "Forum", meet: "Meet the riders", how: "How it works",
+    step1t: "Record", step1d: "Wear a GPS watch or use a phone app that exports GPX.",
+    step2t: "Upload", step2d: "Drop your GPX file – the analysis runs right in your browser.",
+    step3t: "Compete", step3d: "Climb the rankings, share photos and talk gear in the forum.",
+    edit_profile: "Edit profile", save_profile: "Save profile", bio: "About me", home_spot: "Home spot", gear_text: "My gear (board, sail, fin…)",
+    ph_me: "Me", ph_gear: "My gear", ph_action: "In action", photos_hint: "Add up to 3 photos: yourself, your gear and you in action.",
+    forum_login: "The forum is for registered riders only. Please sign in.", new_thread: "Start a new topic", topic_title: "Title", message: "Message",
+    category: "Category", post_topic: "Post topic", reply: "Reply", send: "Send", replies: "replies", back_forum: "← Back to forum",
+    cat_general: "General", cat_gear: "Gear", cat_spots: "Spots & trips", cat_tech: "Technique", cat_gps: "GPS & tracking",
+    delete_post: "Delete", confirm_post_del: "Delete this message?", profile: "Profile",
+    demo_banner: "DEMO mode – sample data, nothing is saved. Connect Supabase in js/config.js to go live.",
+    tagline: "GPS speed tracking for windsurfers", podium: "Fastest this year", surfers: "Surfers", sessions_count: "Sessions", top_speed: "Top speed", photo: "Photo (optional)", change_avatar: "Change photo", gallery: "Photos",
+    rankings: "Rankings", upload: "Post session", info: "Info", login: "Login", logout: "Logout",
+    hero_title: "Ready to go faster?", hero_text: "Post your latest session or see where you rank.",
+    explore: "Explore rankings", top_year: "Top 10 – year", top_month: "Top 10 – month", latest: "Latest sessions",
+    rank: "#", name: "Name", cc: "Country", speed: "Speed (kn)", date: "Date", distance: "Distance (km)",
+    metric: "Category", period: "Period", sport: "Sport", all_time: "All time", year: "This year", month: "This month",
+    country_filter: "Country (e.g. CZ)", empty: "Nothing here yet.", loading: "Loading…",
+    email: "E-mail", password: "Password (min. 6 chars)", display_name: "Display name", country_code: "Country code (CZ, DE…)",
+    signin: "Sign in", signup: "Create account", have_acc: "Already have an account?", no_acc: "New here?",
+    check_mail: "Account created. If e-mail confirmation is enabled, check your inbox, then sign in.",
+    choose_file: "Choose a GPX file", title: "Title", location: "Location", save: "Save session",
+    parsed: "Analysis", saved: "Session saved!", login_first: "Please sign in to post a session.",
+    setup_needed: "Supabase is not configured yet. Edit js/config.js (see README).",
+    delete: "Delete session", confirm_del: "Delete this session?", best_of: "Best session per surfer",
+    max_2s: "2 s", max_10s: "10 s", best_hour: "1 hour", best_mile: "Nautical mile", best_alpha: "Alpha 500", distance_km: "Distance",
+    duration: "Duration", sessions_of: "Sessions", pbs: "Personal bests", not_found: "Not found.",
+    track_speed: "Speed along the track", all: "All", short: "GPX file too short or has no timestamps.",
+    info_title: "How it works",
+    info_body: [
+      "1. Record your session with a GPS watch or phone app that exports GPX (Garmin, Coros, Locosys, GPSResults, Woosh…).",
+      "2. Create an account and post the GPX file. The analysis runs in your browser – only the results and a light version of the track are stored.",
+      "3. Your best 2 s, 10 s, 1 hour, nautical mile, Alpha 500 and distance appear in the rankings.",
+      "Speeds are computed from positions (haversine). Alpha 500 is approximated: a 500 m run whose start and end are within 50 m of each other.",
+    ],
+  },
+  cs: {
+    choose_photo: "Vybrat fotku",
+    by: "Vytvořil Zajda", riders: "Jezdci", forum: "Diskuse", meet: "Poznej jezdce", how: "Jak to funguje",
+    step1t: "Zaznamenej", step1d: "Použij GPS hodinky nebo mobilní aplikaci s exportem GPX.",
+    step2t: "Nahraj", step2d: "Přetáhni GPX soubor – analýza běží přímo v tvém prohlížeči.",
+    step3t: "Soutěž", step3d: "Šplhej v žebříčcích, sdílej fotky a probírej vybavení v diskusi.",
+    edit_profile: "Upravit profil", save_profile: "Uložit profil", bio: "O mně", home_spot: "Domovský spot", gear_text: "Moje vybavení (prkno, plachta, ploutev…)",
+    ph_me: "Já", ph_gear: "Můj materiál", ph_action: "V akci", photos_hint: "Přidej až 3 fotky: sebe, svůj materiál a sebe v akci.",
+    forum_login: "Diskuse je jen pro registrované jezdce. Přihlas se prosím.", new_thread: "Nové téma", topic_title: "Název tématu", message: "Zpráva",
+    category: "Kategorie", post_topic: "Přidat téma", reply: "Odpovědět", send: "Odeslat", replies: "odpovědí", back_forum: "← Zpět do diskuse",
+    cat_general: "Obecné", cat_gear: "Vybavení", cat_spots: "Spoty a výlety", cat_tech: "Technika", cat_gps: "GPS a měření",
+    delete_post: "Smazat", confirm_post_del: "Smazat tuto zprávu?", profile: "Profil",
+    demo_banner: "DEMO režim – ukázková data, nic se neukládá. Pro ostrý provoz propoj Supabase v js/config.js.",
+    tagline: "GPS měření rychlosti pro windsurfaře", podium: "Nejrychlejší letos", surfers: "Surfařů", sessions_count: "Session", top_speed: "Nejvyšší rychlost", photo: "Fotka (volitelné)", change_avatar: "Změnit fotku", gallery: "Fotky",
+    rankings: "Žebříčky", upload: "Přidat session", info: "Info", login: "Přihlásit", logout: "Odhlásit",
+    hero_title: "Chceš jezdit rychleji?", hero_text: "Nahraj svou poslední session a podívej se, kde jsi v žebříčku.",
+    explore: "Zobrazit žebříčky", top_year: "Top 10 – rok", top_month: "Top 10 – měsíc", latest: "Poslední session",
+    rank: "#", name: "Jméno", cc: "Země", speed: "Rychlost (kn)", date: "Datum", distance: "Vzdálenost (km)",
+    metric: "Kategorie", period: "Období", sport: "Sport", all_time: "Celkově", year: "Tento rok", month: "Tento měsíc",
+    country_filter: "Země (např. CZ)", empty: "Zatím tu nic není.", loading: "Načítám…",
+    email: "E-mail", password: "Heslo (min. 6 znaků)", display_name: "Zobrazované jméno", country_code: "Kód země (CZ, DE…)",
+    signin: "Přihlásit se", signup: "Vytvořit účet", have_acc: "Už máš účet?", no_acc: "Jsi tu poprvé?",
+    check_mail: "Účet vytvořen. Pokud je zapnuté potvrzení e-mailem, zkontroluj schránku a pak se přihlas.",
+    choose_file: "Vyber GPX soubor", title: "Název", location: "Místo", save: "Uložit session",
+    parsed: "Analýza", saved: "Session uložena!", login_first: "Pro přidání session se přihlas.",
+    setup_needed: "Supabase ještě není nastaven. Uprav js/config.js (viz README).",
+    delete: "Smazat session", confirm_del: "Opravdu smazat tuto session?", best_of: "Nejlepší session každého surfaře",
+    max_2s: "2 s", max_10s: "10 s", best_hour: "1 hodina", best_mile: "Námořní míle", best_alpha: "Alpha 500", distance_km: "Vzdálenost",
+    duration: "Délka", sessions_of: "Session", pbs: "Osobní rekordy", not_found: "Nenalezeno.",
+    track_speed: "Rychlost podél trasy", all: "Vše", short: "GPX soubor je příliš krátký nebo nemá časové značky.",
+    info_title: "Jak to funguje",
+    info_body: [
+      "1. Zaznamenej session v GPS hodinkách nebo mobilní aplikaci, která umí export GPX (Garmin, Coros, Locosys, GPSResults, Woosh…).",
+      "2. Vytvoř si účet a nahraj GPX soubor. Analýza běží přímo v prohlížeči – ukládají se jen výsledky a odlehčená trasa.",
+      "3. Tvoje nejlepší 2 s, 10 s, 1 hodina, námořní míle, Alpha 500 a vzdálenost se objeví v žebříčcích.",
+      "Rychlosti se počítají z poloh (haversine). Alpha 500 je aproximace: úsek 500 m, jehož začátek a konec jsou od sebe nejvýš 50 m.",
+    ],
+  },
+};
+let lang =
+  localStorage.getItem("lang") ||
+  ((navigator.language || "en").toLowerCase().startsWith("cs") ? "cs" : "en");
+const t = (k) => TXT[lang][k] ?? TXT.en[k] ?? k;
+
+/* ---------- helpers ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const app = $("#app");
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (n, d = 2) => (n == null ? "–" : Number(n).toFixed(d));
+const flag = (cc) =>
+  cc && /^[A-Za-z]{2}$/.test(cc)
+    ? String.fromCodePoint(...[...cc.toUpperCase()].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65))
+    : "🏳️";
+const METRICS = ["max_2s", "max_10s", "best_hour", "best_mile", "best_alpha", "distance_km"];
+const SPORTS = ["windsurf", "foil", "wing", "kite"];
+const secToHMS = (s) => `${Math.floor(s / 3600)}h ${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}m`;
+
+const configured = false;
+const DEMO = !configured;
+let sb;
+sb = createDemoClient();
+let user = null;
+
+/* ---------- visuals ---------- */
+const HERO_SVG = `
+<svg class="hero-art" viewBox="0 0 600 380" role="img" aria-label="Windsurfer">
+  <defs>
+    <linearGradient id="sailg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b35"/><stop offset="1" stop-color="#ffc247"/></linearGradient>
+    <linearGradient id="boardg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#bfe9f7"/></linearGradient>
+  </defs>
+  <g fill="#fff" opacity=".55">
+    <circle cx="96" cy="318" r="9"/><circle cx="66" cy="332" r="6"/><circle cx="120" cy="338" r="5"/><circle cx="40" cy="326" r="4"/><circle cx="78" cy="304" r="4"/>
+  </g>
+  <path d="M110 306 C190 330 410 330 520 292 C450 286 200 284 110 306Z" fill="url(#boardg)"/>
+  <path d="M138 308 C230 322 400 320 490 296" stroke="#18a8e0" stroke-width="4" fill="none" opacity=".7"/>
+  <line x1="300" y1="296" x2="286" y2="30" stroke="#e8f4fb" stroke-width="6" stroke-linecap="round"/>
+  <path d="M288 36 C430 80 470 190 456 280 L296 288 Z" fill="url(#sailg)"/>
+  <path d="M290 120 C380 130 440 150 466 178 M292 196 C360 200 430 214 462 236" stroke="#fff" stroke-width="7" fill="none" opacity=".85"/>
+  <path d="M296 218 L222 226" stroke="#e8f4fb" stroke-width="5" stroke-linecap="round"/>
+  <g stroke="#0a2a4a" stroke-width="9" stroke-linecap="round" fill="none">
+    <path d="M232 160 L240 250 L226 300"/><path d="M240 250 L262 298"/><path d="M236 184 L222 224"/><path d="M236 184 L292 216"/>
+  </g>
+  <circle cx="228" cy="140" r="15" fill="#0a2a4a"/>
+  <path d="M236 160 L242 252 L224 252 L220 162Z" fill="#18a8e0"/>
+</svg>`;
+const wavePath = "M0 60" + " c90 -30 270 30 360 0 s270 -30 360 0".repeat(4) + " V120 H0Z";
+const WAVES = `<svg class="waves w2" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="${wavePath}"/></svg>
+<svg class="waves" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="${wavePath}"/></svg>`;
+const initial = (n) => esc((n || "?").trim().charAt(0).toUpperCase());
+const avatar = (p, size = "") =>
+  p?.avatar_url
+    ? `<img class="av ${size}" src="${esc(p.avatar_url)}" alt="">`
+    : `<span class="av ${size}">${initial(p?.display_name)}</span>`;
+const cover = (url, id) =>
+  url
+    ? `<img class="cover-img" loading="lazy" src="${esc(url)}" alt="">`
+    : `<div class="cover-art" style="--h:${(Number(id) * 47) % 360}"></div>`;
+
+async function shrinkImage(file, max = 1600) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(bmp.width * k);
+  c.height = Math.round(bmp.height * k);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return await new Promise((res) => c.toBlob(res, "image/jpeg", 0.82));
+}
+async function uploadPhoto(file, max = 1600) {
+  const blob = await shrinkImage(file, max);
+  const path = `${user.id}/${Date.now()}.jpg`;
+  const { error } = await sb.storage.from("photos").upload(path, blob, { contentType: "image/jpeg" });
+  if (error) throw error;
+  return sb.storage.from("photos").getPublicUrl(path).data.publicUrl;
+}
+
+/* ---------- data ---------- */
+function periodRange(period) {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = now.getMonth();
+  if (period === "year") return [`${y}-01-01`, `${y}-12-31`];
+  if (period === "month") {
+    const last = new Date(y, m + 1, 0).getDate();
+    const mm = String(m + 1).padStart(2, "0");
+    return [`${y}-${mm}-01`, `${y}-${mm}-${last}`];
+  }
+  return [null, null];
+}
+
+async function fetchRanking({ metric, period = "all", sport = "", country = "", limit = 10 }) {
+  let q = sb
+    .from("sessions")
+    .select(`id,user_id,session_date,${metric},profiles(display_name,country,avatar_url)`)
+    .not(metric, "is", null)
+    .order(metric, { ascending: false })
+    .limit(400);
+  const [from, to] = periodRange(period);
+  if (from) q = q.gte("session_date", from).lte("session_date", to);
+  if (sport) q = q.eq("sport", sport);
+  const { data, error } = await q;
+  if (error) throw error;
+  const seen = new Set();
+  const out = [];
+  for (const r of data) {
+    if (country && (r.profiles?.country || "").toUpperCase() !== country.toUpperCase()) continue;
+    if (seen.has(r.user_id)) continue;
+    seen.add(r.user_id);
+    out.push(r);
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+
+function rankTable(rows, metric) {
+  if (!rows.length) return `<p class="muted">${t("empty")}</p>`;
+  return `<table class="rank"><thead><tr><th>${t("rank")}</th><th>${t("name")}</th><th>${t("cc")}</th><th>${metric === "distance_km" ? "km" : "kn"}</th><th>${t("date")}</th></tr></thead><tbody>
+  ${rows.map((r, i) => `<tr>
+    <td>${i + 1}</td>
+    <td><div class="who">${avatar(r.profiles)}<a href="#/user/${r.user_id}">${esc(r.profiles?.display_name || "?")}</a></div></td>
+    <td>${flag(r.profiles?.country)}</td>
+    <td class="num"><a href="#/session/${r.id}">${fmt(r[metric])}</a></td>
+    <td class="muted">${esc(r.session_date)}</td></tr>`).join("")}</tbody></table>`;
+}
+
+/* ---------- nav ---------- */
+function renderNav() {
+  const h = location.hash || "#/";
+  const link = (href, label) => `<a href="${href}" class="${h.startsWith(href) && (href !== "#/" || h === "#/") ? "active" : ""}">${label}</a>`;
+  $("#nav").innerHTML = `
+    ${link("#/rankings", t("rankings"))}
+    ${link("#/riders", t("riders"))}
+    ${link("#/forum", t("forum"))}
+    ${link("#/upload", t("upload"))}
+    ${link("#/info", t("info"))}
+    ${user ? `<a href="#/user/${user.id}">👤</a><button class="link" id="logout">${t("logout")}</button>` : link("#/login", t("login"))}
+    <button class="link" id="lang">${lang === "cs" ? "EN" : "CS"}</button>`;
+  $("#lang").onclick = () => { lang = lang === "cs" ? "en" : "cs"; localStorage.setItem("lang", lang); document.documentElement.lang = lang; route(); };
+  const lo = $("#logout");
+  if (lo) lo.onclick = async () => { await sb.auth.signOut(); location.hash = "#/"; };
+}
+
+/* ---------- pages ---------- */
+function podiumHtml(rows) {
+  if (!rows.length) return `<p class="muted">${t("empty")}</p>`;
+  const medal = ["🥇", "🥈", "🥉"], cls = ["gold", "silver", "bronze"];
+  return [1, 0, 2].filter((i) => rows[i]).map((i) => {
+    const r = rows[i];
+    return `<a class="pod ${cls[i]}" href="#/session/${r.id}">
+      <div class="medal">${medal[i]}</div>${avatar(r.profiles, "lg")}
+      <div class="pn">${flag(r.profiles?.country)} ${esc(r.profiles?.display_name || "?")}</div>
+      <div class="pv">${fmt(r.max_2s)}<small> kn</small></div></a>`;
+  }).join("");
+}
+
+function countUp(el) {
+  const to = +el.dataset.n, d = to % 1 ? 2 : 0, t0 = performance.now();
+  const step = (now) => {
+    const k = Math.min(1, (now - t0) / 900);
+    el.textContent = (to * (1 - Math.pow(1 - k, 3))).toFixed(d);
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+const hashHue = (s) => [...String(s)].reduce((a, c) => a + c.charCodeAt(0) * 37, 0) % 360;
+const riderCard = (p) => `<a class="rider" href="#/user/${p.id}">
+  <div class="rider-bg">${p.photo_action ? `<img src="${esc(p.photo_action)}" alt="" loading="lazy">` : `<div class="cover-art" style="--h:${hashHue(p.id)}"></div>`}</div>
+  <div class="rider-body">${avatar(p, "lg")}<b>${flag(p.country)} ${esc(p.display_name)}</b><small>${esc(p.home_spot || "")}</small></div></a>`;
+const nl2br = (s) => esc(s).replace(/\n/g, "<br>");
+const when = (d) => new Date(d).toLocaleString(lang === "cs" ? "cs-CZ" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
+const CATS = ["general", "gear", "spots", "tech", "gps"];
+
+function reveal() {
+  if (!("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.05 });
+  document.querySelectorAll(".pcard,.pod,.card,.stat,.rider,.step,.trio figure,.post,.thread").forEach((el) => { el.classList.add("reveal"); io.observe(el); });
+}
+
+async function pageHome() {
+  app.innerHTML = `
+    <section class="hero">
+      <div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div>
+      <div class="hero-text">
+        <span class="pill">⚡ ${t("tagline")}</span><span class="pill two">✍️ ${t("by")}</span>
+        <h1>${t("hero_title")}</h1>
+        <p>${t("hero_text")}</p>
+        <div class="row"><a class="btn" href="#/upload">${t("upload")}</a><a class="btn alt" href="#/rankings">${t("explore")}</a></div>
+        <div class="counters" id="counters"></div>
+      </div>
+      ${HERO_SVG}
+      ${WAVES}
+    </section>
+    <h2>🏆 ${t("podium")}</h2><div id="podium" class="podium">${t("loading")}</div>
+    <h2>🏄 ${t("meet")} <a class="btn ghost small" href="#/riders" style="margin-left:.6rem">${t("all")} →</a></h2><div id="riders" class="riders">${t("loading")}</div>
+    <h2>📸 ${t("latest")}</h2><div id="feed" class="feed">${t("loading")}</div>
+    <h2>🚀 ${t("how")}</h2>
+    <div class="steps">
+      <div class="step"><div class="ico">⌚</div><h3>${t("step1t")}</h3><p>${t("step1d")}</p></div>
+      <div class="step"><div class="ico">📤</div><h3>${t("step2t")}</h3><p>${t("step2d")}</p></div>
+      <div class="step"><div class="ico">🏁</div><h3>${t("step3t")}</h3><p>${t("step3d")}</p></div>
+    </div>
+    <div class="grid" style="margin-top:2rem">
+      <div class="card"><h3>${t("top_year")} · 2 s</h3><div id="h-year">${t("loading")}</div></div>
+      <div class="card"><h3>${t("top_month")} · 2 s</h3><div id="h-month">${t("loading")}</div></div>
+    </div>`;
+  const cnt = (tbl) => sb.from(tbl).select("id", { count: "exact", head: true });
+  const [y, m, feed, nS, nU, rd] = await Promise.all([
+    fetchRanking({ metric: "max_2s", period: "year" }),
+    fetchRanking({ metric: "max_2s", period: "month" }),
+    sb.from("sessions").select("id,title,location,sport,session_date,max_2s,photo_url,profiles(display_name,country,avatar_url)").order("created_at", { ascending: false }).limit(8),
+    cnt("sessions"),
+    cnt("profiles"),
+    sb.from("profiles").select("*").order("created_at", { ascending: false }).limit(24),
+  ]);
+  $("#counters").innerHTML = `
+    <div><b data-n="${nU.count || 0}">0</b><small>${t("surfers")}</small></div>
+    <div><b data-n="${nS.count || 0}">0</b><small>${t("sessions_count")}</small></div>
+    <div><b data-n="${y[0]?.max_2s || 0}">0</b><small>${t("top_speed")} (kn)</small></div>`;
+  document.querySelectorAll("[data-n]").forEach(countUp);
+  $("#podium").innerHTML = podiumHtml(y.slice(0, 3));
+  const riders = (rd.data || []).sort((a, b) => !!b.photo_action - !!a.photo_action).slice(0, 4);
+  $("#riders").innerHTML = riders.length ? riders.map(riderCard).join("") : `<p class="muted">${t("empty")}</p>`;
+  $("#feed").innerHTML = feed.data?.length
+    ? feed.data.map((r) => `
+      <a class="pcard" href="#/session/${r.id}">${cover(r.photo_url, r.id)}
+        <div class="badge">${fmt(r.max_2s)} kn</div>
+        <div class="pinfo"><div class="who">${avatar(r.profiles)}<b>${esc(r.profiles?.display_name || "?")}</b> ${flag(r.profiles?.country)}</div>
+        <small>${esc(r.title || r.sport)} · ${esc(r.location || r.session_date)}</small></div></a>`).join("")
+    : `<p class="muted">${t("empty")}</p>`;
+  $("#h-year").innerHTML = rankTable(y, "max_2s");
+  $("#h-month").innerHTML = rankTable(m, "max_2s");
+}
+
+async function pageRankings() {
+  const st = { metric: "max_2s", period: "year", sport: "", country: "" };
+  app.innerHTML = `
+    <h2>${t("rankings")}</h2>
+    <div class="filters">
+      <label>${t("metric")}<select id="f-metric">${METRICS.map((k) => `<option value="${k}">${t(k)}</option>`).join("")}</select></label>
+      <label>${t("period")}<select id="f-period"><option value="year">${t("year")}</option><option value="month">${t("month")}</option><option value="all">${t("all_time")}</option></select></label>
+      <label>${t("sport")}<select id="f-sport"><option value="">${t("all")}</option>${SPORTS.map((s) => `<option>${s}</option>`).join("")}</select></label>
+      <label>${t("cc")}<input id="f-country" maxlength="2" size="4" placeholder="${t("country_filter")}"></label>
+    </div>
+    <p class="muted">${t("best_of")}</p>
+    <div class="card" id="r-out">${t("loading")}</div>`;
+  const load = async () => {
+    $("#r-out").innerHTML = t("loading");
+    try { $("#r-out").innerHTML = rankTable(await fetchRanking({ ...st, limit: 100 }), st.metric); }
+    catch (e) { $("#r-out").innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+  };
+  $("#f-metric").onchange = (e) => { st.metric = e.target.value; load(); };
+  $("#f-period").onchange = (e) => { st.period = e.target.value; load(); };
+  $("#f-sport").onchange = (e) => { st.sport = e.target.value; load(); };
+  $("#f-country").oninput = (e) => { st.country = e.target.value.trim(); if (st.country.length !== 1) load(); };
+  load();
+}
+
+function colorFor(v, max) {
+  const x = Math.max(0, Math.min(1, v / (max || 1)));
+  return `hsl(${220 - x * 220}, 85%, 50%)`; // blue (slow) -> red (fast)
+}
+
+async function pageSession(id) {
+  const { data: s, error } = await sb.from("sessions").select("*, profiles(display_name,country)").eq("id", id).maybeSingle();
+  if (error || !s) { app.innerHTML = `<p>${t("not_found")}</p>`; return; }
+  const stat = (k, v, unit) => (v == null ? "" : `<div class="stat"><b>${fmt(v)}</b><small>${t(k)} ${unit}</small></div>`);
+  app.innerHTML = `
+    <h2>${esc(s.title || "Session")}</h2>
+    <p class="muted"><a href="#/user/${s.user_id}">${flag(s.profiles?.country)} ${esc(s.profiles?.display_name || "")}</a>
+      · ${esc(s.session_date)} · ${esc(s.location || "")} · ${esc(s.sport)} · ${t("duration")}: ${secToHMS(s.duration_s || 0)}</p>
+    ${s.photo_url ? `<img class="cover" src="${esc(s.photo_url)}" alt="">` : ""}
+    <div class="stats">
+      ${stat("max_2s", s.max_2s, "kn")}${stat("max_10s", s.max_10s, "kn")}${stat("best_hour", s.best_hour, "kn")}
+      ${stat("best_mile", s.best_mile, "kn")}${stat("best_alpha", s.best_alpha, "kn")}${stat("distance_km", s.distance_km, "km")}
+    </div>
+    <div id="map"></div>
+    <h3>${t("track_speed")}</h3><div id="chart"></div>
+    <div class="row" style="margin-top:1rem" id="actions"></div>`;
+  const track = s.track || [];
+  if (track.length > 1 && window.L) {
+    const map = L.map("map");
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(map);
+    const max = Math.max(...track.map((p) => p[2]), 1);
+    for (let i = 1; i < track.length; i++) {
+      L.polyline([[track[i - 1][0], track[i - 1][1]], [track[i][0], track[i][1]]], { color: colorFor(track[i][2], max), weight: 4 }).addTo(map);
+    }
+    map.fitBounds(L.latLngBounds(track.map((p) => [p[0], p[1]])), { padding: [20, 20] });
+    const W = 800, H = 160, n = track.length;
+    const pts = track.map((p, i) => `${(i / (n - 1)) * W},${H - 10 - (p[2] / max) * (H - 24)}`).join(" ");
+    $("#chart").innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#13a4d8" stroke-width="1.5"/></svg>
+      <p class="muted">max ${fmt(max, 1)} kn</p>`;
+  } else {
+    $("#map").remove();
+  }
+  if (user && user.id === s.user_id) {
+    $("#actions").innerHTML = `<button class="btn danger" id="del">${t("delete")}</button>`;
+    $("#del").onclick = async () => {
+      if (!confirm(t("confirm_del"))) return;
+      await sb.from("sessions").delete().eq("id", s.id);
+      location.hash = `#/user/${user.id}`;
+    };
+  }
+}
+
+async function pageUser(id) {
+  const [{ data: p }, { data: ss }] = await Promise.all([
+    sb.from("profiles").select("*").eq("id", id).maybeSingle(),
+    sb.from("sessions").select("id,title,session_date,sport,photo_url,max_2s,max_10s,best_hour,best_mile,best_alpha,distance_km").eq("user_id", id).order("session_date", { ascending: false }).limit(200),
+  ]);
+  if (!p) { app.innerHTML = `<p>${t("not_found")}</p>`; return; }
+  const mine = user && user.id === id;
+  const best = (k) => Math.max(...(ss || []).map((r) => r[k] ?? -1));
+  const pb = (k) => { const b = best(k); return b > 0 ? `<div class="stat"><b>${fmt(b)}</b><small>${t(k)}</small></div>` : ""; };
+  const trio = [["avatar_url", "ph_me"], ["photo_gear", "ph_gear"], ["photo_action", "ph_action"]].filter(([k]) => p[k]);
+  const photos = (ss || []).filter((r) => r.photo_url);
+  app.innerHTML = `
+    <section class="pbanner">
+      ${p.photo_action ? `<img src="${esc(p.photo_action)}" alt="">` : ""}
+      <div class="pbanner-in">${avatar(p, "xl")}
+        <div><h2>${flag(p.country)} ${esc(p.display_name)}</h2><small>${p.home_spot ? "📍 " + esc(p.home_spot) : ""}</small>
+        ${mine ? `<div style="margin-top:.5rem"><a class="btn small" href="#/editprofile">✏️ ${t("edit_profile")}</a></div>` : ""}</div></div>
+    </section>
+    ${p.bio ? `<p class="bio">${nl2br(p.bio)}</p>` : ""}
+    ${p.gear_text ? `<div class="gearline">🧰 ${esc(p.gear_text)}</div>` : ""}
+    ${trio.length ? `<div class="trio">${trio.map(([k, l]) => `<figure><img src="${esc(p[k])}" alt="${t(l)}" loading="lazy"><figcaption>${t(l)}</figcaption></figure>`).join("")}</div>` : (mine ? `<div class="msg">${t("photos_hint")} <a href="#/editprofile">${t("edit_profile")}</a></div>` : "")}
+    <h3>${t("pbs")}</h3><div class="stats">${METRICS.map(pb).join("")}</div>
+    ${photos.length ? `<h3>📸 ${t("gallery")}</h3><div class="feed">${photos.map((r) => `
+      <a class="pcard" href="#/session/${r.id}">${cover(r.photo_url, r.id)}<div class="badge">${fmt(r.max_2s)} kn</div>
+      <div class="pinfo"><b>${esc(r.title || r.sport)}</b><small>${esc(r.session_date)}</small></div></a>`).join("")}</div>` : ""}
+    <h3>${t("sessions_of")}</h3>
+    <div class="card">${ss?.length ? `<table class="rank"><thead><tr><th></th><th>${t("date")}</th><th>${t("title")}</th><th>2 s</th><th>10 s</th><th>${t("distance")}</th></tr></thead><tbody>
+      ${ss.map((r, i) => `<tr><td>${i + 1}</td><td class="muted">${esc(r.session_date)}</td><td><a href="#/session/${r.id}">${esc(r.title || r.sport)}</a></td><td class="num">${fmt(r.max_2s)}</td><td class="num">${fmt(r.max_10s)}</td><td>${fmt(r.distance_km, 1)}</td></tr>`).join("")}
+      </tbody></table>` : `<p class="muted">${t("empty")}</p>`}</div>`;
+}
+
+async function pageRiders() {
+  app.innerHTML = `<h2>🏄 ${t("riders")}</h2><div id="riders" class="riders">${t("loading")}</div>`;
+  const { data } = await sb.from("profiles").select("*").order("created_at", { ascending: false }).limit(80);
+  const rows = (data || []).sort((a, b) => !!b.photo_action - !!a.photo_action);
+  $("#riders").innerHTML = rows.length ? rows.map(riderCard).join("") : `<p class="muted">${t("empty")}</p>`;
+}
+
+async function pageEditProfile() {
+  if (!user) { app.innerHTML = `<h2>${t("edit_profile")}</h2><div class="msg">${t("login_first")} <a href="#/login">${t("login")}</a></div>`; return; }
+  const { data: p } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
+  if (!p) { app.innerHTML = `<p>${t("not_found")}</p>`; return; }
+  const slot = (k, label) => `<div class="slot"><div class="slot-img" id="pv-${k}">${p[k] ? `<img src="${esc(p[k])}" alt="">` : "📷"}</div>
+    <b>${t(label)}</b><label class="btn ghost small">${t("choose_photo")}<input type="file" accept="image/*" data-slot="${k}" hidden></label></div>`;
+  app.innerHTML = `
+    <h2>✏️ ${t("edit_profile")}</h2><p class="muted">${t("photos_hint")}</p>
+    <form class="box wide" id="f-prof">
+      <div class="slots">${slot("avatar_url", "ph_me")}${slot("photo_gear", "ph_gear")}${slot("photo_action", "ph_action")}</div>
+      <label>${t("display_name")}<input name="display_name" required maxlength="40" value="${esc(p.display_name)}"></label>
+      <label>${t("country_code")}<input name="country" maxlength="2" size="3" value="${esc(p.country || "")}"></label>
+      <label>${t("home_spot")}<input name="home_spot" maxlength="80" value="${esc(p.home_spot || "")}"></label>
+      <label>${t("bio")}<textarea name="bio" rows="4" maxlength="600">${esc(p.bio || "")}</textarea></label>
+      <label>${t("gear_text")}<textarea name="gear_text" rows="3" maxlength="400">${esc(p.gear_text || "")}</textarea></label>
+      <button class="btn" id="save-prof">${t("save_profile")}</button><div id="prof-msg"></div>
+    </form>`;
+  const files = {};
+  document.querySelectorAll("input[data-slot]").forEach((inp) => {
+    inp.onchange = () => {
+      const f = inp.files[0];
+      if (!f) return;
+      files[inp.dataset.slot] = f;
+      $(`#pv-${inp.dataset.slot}`).innerHTML = `<img src="${URL.createObjectURL(f)}" alt="">`;
+    };
+  });
+  $("#f-prof").onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = $("#save-prof");
+    btn.disabled = true;
+    try {
+      const f = Object.fromEntries(new FormData(e.target));
+      const upd = { display_name: f.display_name, country: (f.country || "").toUpperCase() || null, home_spot: f.home_spot || null, bio: f.bio || null, gear_text: f.gear_text || null };
+      for (const [k, file] of Object.entries(files)) upd[k] = await uploadPhoto(file, k === "avatar_url" ? 700 : 1600);
+      const { error } = await sb.from("profiles").update(upd).eq("id", user.id);
+      if (error) throw error;
+      location.hash = `#/user/${user.id}`;
+    } catch (err) {
+      btn.disabled = false;
+      $("#prof-msg").innerHTML = `<div class="msg err">${esc(err.message || err)}</div>`;
+    }
+  };
+}
+
+async function pageForum() {
+  if (!user) { app.innerHTML = `<h2>💬 ${t("forum")}</h2><div class="msg">${t("forum_login")} <a href="#/login">${t("login")}</a></div>`; return; }
+  const st = { cat: "" };
+  app.innerHTML = `
+    <h2>💬 ${t("forum")}</h2>
+    <div class="chips" id="chips"></div>
+    <details class="card newtopic"><summary>✍️ ${t("new_thread")}</summary>
+      <form class="box" id="f-thread" style="box-shadow:none;border:0;padding:.8rem 0 0;max-width:none">
+        <label>${t("topic_title")}<input name="title" required minlength="3" maxlength="140"></label>
+        <label>${t("category")}<select name="category">${CATS.map((c) => `<option value="${c}">${t("cat_" + c)}</option>`).join("")}</select></label>
+        <label>${t("message")}<textarea name="body" rows="5" required maxlength="5000"></textarea></label>
+        <button class="btn">${t("post_topic")}</button><div id="th-msg"></div>
+      </form></details>
+    <div id="threads" class="threads">${t("loading")}</div>`;
+  const draw = async () => {
+    $("#chips").innerHTML = ["", ...CATS].map((c) => `<button class="chip ${st.cat === c ? "on" : ""}" data-c="${c}">${c ? t("cat_" + c) : t("all")}</button>`).join("");
+    document.querySelectorAll(".chip").forEach((b) => (b.onclick = () => { st.cat = b.dataset.c; draw(); }));
+    let q = sb.from("forum_threads").select("id,title,category,created_at,last_post_at,profiles(display_name,country,avatar_url),forum_posts(count)").order("last_post_at", { ascending: false }).limit(60);
+    if (st.cat) q = q.eq("category", st.cat);
+    const { data, error } = await q;
+    if (error) { $("#threads").innerHTML = `<div class="msg err">${esc(error.message)}</div>`; return; }
+    $("#threads").innerHTML = data.length ? data.map((r) => `
+      <a class="thread" href="#/thread/${r.id}">${avatar(r.profiles, "md")}
+        <div class="tmain"><b>${esc(r.title)}</b><small>${t("cat_" + r.category)} · ${esc(r.profiles?.display_name || "?")} · ${when(r.last_post_at)}</small></div>
+        <div class="tcount"><b>${r.forum_posts?.[0]?.count ?? 0}</b><small>${t("replies")}</small></div></a>`).join("") : `<p class="muted">${t("empty")}</p>`;
+    reveal();
+  };
+  $("#f-thread").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    const { data, error } = await sb.from("forum_threads").insert({ user_id: user.id, title: f.title.trim(), category: f.category, body: f.body.trim() }).select("id").single();
+    if (error) { $("#th-msg").innerHTML = `<div class="msg err">${esc(error.message)}</div>`; return; }
+    location.hash = `#/thread/${data.id}`;
+  };
+  draw();
+}
+
+async function pageThread(id) {
+  if (!user) { app.innerHTML = `<div class="msg">${t("forum_login")} <a href="#/login">${t("login")}</a></div>`; return; }
+  const [{ data: th }, { data: posts }] = await Promise.all([
+    sb.from("forum_threads").select("*, profiles(display_name,country,avatar_url)").eq("id", id).maybeSingle(),
+    sb.from("forum_posts").select("*, profiles(display_name,country,avatar_url)").eq("thread_id", id).order("created_at", { ascending: true }),
+  ]);
+  if (!th) { app.innerHTML = `<p>${t("not_found")}</p>`; return; }
+  const post = (p, op) => `<article class="post ${op ? "op" : ""}">
+    <aside>${avatar(p.profiles, "lg")}<a href="#/user/${p.user_id}"><b>${esc(p.profiles?.display_name || "?")}</b></a><small>${flag(p.profiles?.country)}</small></aside>
+    <div class="pbody"><div class="pmeta"><span>${when(p.created_at)}</span>${user.id === p.user_id ? `<button class="link del" data-kind="${op ? "thread" : "post"}" data-id="${p.id}">${t("delete_post")}</button>` : ""}</div>
+    <p>${nl2br(p.body)}</p></div></article>`;
+  app.innerHTML = `
+    <p><a href="#/forum">${t("back_forum")}</a></p>
+    <h2 style="margin-top:.4rem">${esc(th.title)}</h2><p class="muted">${t("cat_" + th.category)}</p>
+    ${post(th, true)}${(posts || []).map((p) => post(p, false)).join("")}
+    <form class="box wide" id="f-reply"><label>${t("reply")}<textarea name="body" rows="4" required maxlength="5000"></textarea></label>
+      <button class="btn">${t("send")}</button><div id="rp-msg"></div></form>`;
+  document.querySelectorAll("button.del").forEach((b) => (b.onclick = async () => {
+    if (!confirm(t("confirm_post_del"))) return;
+    if (b.dataset.kind === "thread") { await sb.from("forum_threads").delete().eq("id", b.dataset.id); location.hash = "#/forum"; }
+    else { await sb.from("forum_posts").delete().eq("id", b.dataset.id); route(); }
+  }));
+  $("#f-reply").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    const { error } = await sb.from("forum_posts").insert({ thread_id: Number(id), user_id: user.id, body: f.body.trim() });
+    if (error) { $("#rp-msg").innerHTML = `<div class="msg err">${esc(error.message)}</div>`; return; }
+    route();
+  };
+}
+
+function pageLogin() {
+  app.innerHTML = `
+    <h2>${t("login")}</h2>
+    <form class="box" id="f-in">
+      <label>${t("email")}<input type="email" name="email" required></label>
+      <label>${t("password")}<input type="password" name="password" required minlength="6"></label>
+      <button class="btn">${t("signin")}</button>
+    </form>
+    <h2>${t("signup")}</h2>
+    <form class="box" id="f-up">
+      <label>${t("display_name")}<input name="display_name" required maxlength="40"></label>
+      <label>${t("country_code")}<input name="country" maxlength="2" size="3"></label>
+      <label>${t("email")}<input type="email" name="email" required></label>
+      <label>${t("password")}<input type="password" name="password" required minlength="6"></label>
+      <button class="btn ghost">${t("signup")}</button>
+    </form>
+    <div id="auth-msg"></div>`;
+  const show = (cls, m) => ($("#auth-msg").innerHTML = `<div class="msg ${cls}">${esc(m)}</div>`);
+  $("#f-in").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    const { error } = await sb.auth.signInWithPassword({ email: f.email, password: f.password });
+    if (error) show("err", error.message); else location.hash = "#/";
+  };
+  $("#f-up").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    const { data, error } = await sb.auth.signUp({ email: f.email, password: f.password, options: { data: { display_name: f.display_name, country: f.country } } });
+    if (error) show("err", error.message);
+    else if (data.session) location.hash = "#/";
+    else show("ok", t("check_mail"));
+  };
+}
+
+function pageUpload() {
+  if (!user) { app.innerHTML = `<h2>${t("upload")}</h2><div class="msg">${t("login_first")} <a href="#/login">${t("login")}</a></div>`; return; }
+  app.innerHTML = `
+    <h2>${t("upload")}</h2>
+    <form class="box wide" id="f-up">
+      <label>${t("choose_file")}<input type="file" id="file" accept=".gpx,application/gpx+xml,text/xml" required></label>
+      <div id="preview"></div>
+      <div id="fields" hidden>
+        <label>${t("title")}<input name="title" maxlength="80"></label>
+        <label>${t("location")}<input name="location" maxlength="80"></label>
+        <label>${t("sport")}<select name="sport">${SPORTS.map((s) => `<option>${s}</option>`).join("")}</select></label>
+        <label>${t("date")}<input type="date" name="session_date" required></label>
+        <label>${t("photo")}<input type="file" id="photo" accept="image/*"></label>
+        <button class="btn" id="save">${t("save")}</button>
+      </div>
+    </form>`;
+  let result = null;
+  $("#file").onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    $("#preview").innerHTML = `<p class="muted">${t("loading")}</p>`;
+    try {
+      const a = analyze(parseGPX(await file.text()));
+      result = a;
+      $("#preview").innerHTML = `<div class="stats">${METRICS.map((k) => (a[k] == null ? "" : `<div class="stat"><b>${fmt(a[k])}</b><small>${t(k)}</small></div>`)).join("")}</div>`;
+      $("#fields").hidden = false;
+      $("#f-up [name=session_date]").value = a.start.slice(0, 10);
+      if (!$("#f-up [name=title]").value) $("#f-up [name=title]").value = file.name.replace(/\.gpx$/i, "");
+    } catch (err) {
+      result = null; $("#fields").hidden = true;
+      $("#preview").innerHTML = `<div class="msg err">${esc(t("short"))}</div>`;
+    }
+  };
+  $("#f-up").onsubmit = async (e) => {
+    e.preventDefault();
+    if (!result) return;
+    const f = Object.fromEntries(new FormData(e.target));
+    $("#save").disabled = true;
+    let photo_url = null;
+    const pf = $("#photo").files[0];
+    if (pf) {
+      try { photo_url = await uploadPhoto(pf); }
+      catch (err) { $("#save").disabled = false; $("#preview").insertAdjacentHTML("beforeend", `<div class="msg err">${esc(err.message || err)}</div>`); return; }
+    }
+    const row = {
+      photo_url,
+      user_id: user.id, title: f.title, location: f.location, sport: f.sport, session_date: f.session_date,
+      max_2s: result.max_2s, max_10s: result.max_10s, best_hour: result.best_hour, best_mile: result.best_mile,
+      best_alpha: result.best_alpha, distance_km: result.distance_km, duration_s: result.duration_s, track: result.track,
+    };
+    const { data, error } = await sb.from("sessions").insert(row).select("id").single();
+    if (error) { $("#save").disabled = false; $("#preview").insertAdjacentHTML("beforeend", `<div class="msg err">${esc(error.message)}</div>`); return; }
+    location.hash = `#/session/${data.id}`;
+  };
+}
+
+function pageInfo() {
+  app.innerHTML = `<h2>${t("info_title")}</h2><div class="card">${t("info_body").map((p) => `<p>${esc(p)}</p>`).join("")}</div>`;
+}
+
+/* ---------- router ---------- */
+async function route() {
+  renderNav();
+  if (DEMO) {
+    if (!$("#demo")) $("header.top").insertAdjacentHTML("afterend", `<div id="demo" class="demo-banner"></div>`);
+    $("#demo").textContent = t("demo_banner");
+  }
+  const [, page, arg] = (location.hash || "#/").split("/");
+  try {
+    if (!page) await pageHome();
+    else if (page === "rankings") await pageRankings();
+    else if (page === "session") await pageSession(arg);
+    else if (page === "user") await pageUser(arg);
+    else if (page === "login") pageLogin();
+    else if (page === "upload") pageUpload();
+    else if (page === "riders") await pageRiders();
+    else if (page === "forum") await pageForum();
+    else if (page === "thread") await pageThread(arg);
+    else if (page === "editprofile") await pageEditProfile();
+    else if (page === "info") pageInfo();
+    else app.innerHTML = `<p>${t("not_found")}</p>`;
+  } catch (e) {
+    app.innerHTML = `<div class="msg err">${esc(e.message || e)}</div>`;
+  }
+  reveal();
+  window.scrollTo(0, 0);
+}
+
+window.addEventListener("hashchange", route);
+{
+  const { data } = await sb.auth.getSession();
+  user = data.session?.user ?? null;
+  sb.auth.onAuthStateChange((_e, session) => {
+    const changed = (session?.user?.id ?? null) !== (user?.id ?? null);
+    user = session?.user ?? null;
+    if (changed) route();
+  });
+}
+document.documentElement.lang = lang;
+route();
+
+</script>
+</body>
+</html>
