@@ -312,3 +312,10 @@ textarea { font: inherit; padding: .6rem .8rem; border: 2px solid var(--line); w
 .lang { display: inline-flex; margin-left: .4rem; background: rgba(255,255,255,.12); clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
 #nav .lang button { background: none; border: 0; color: #fff; font: 800 .85rem var(--body); padding: .3rem .8rem; cursor: pointer; }
 #nav .lang button.on { background: var(--sun); color: var(--ink); }
+
+#nav .cnt { background: var(--orange); color: #fff; border-radius: 99px; padding: 0 .45rem; font-size: .75rem; margin-left: .2rem; }
+.demo-banner.pend { background: var(--orange); color: #fff; }
+.arow { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; background: #fff; padding: .7rem 1rem; margin-bottom: .5rem; border-left: 5px solid var(--line); }
+.arow small { display: block; }
+.arow > div:first-child { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.arow > div:first-child small { flex-basis: 100%; }

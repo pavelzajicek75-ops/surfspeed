@@ -111,6 +111,9 @@ export function createDemoClient() {
     { id: 4, thread_id: 2, user_id: "u1", created_at: hoursAgo(9), body: "Sobotu mám volnou, jedu! Dáme společnou session do žebříčku." },
     { id: 5, thread_id: 3, user_id: "u5", created_at: hoursAgo(70), body: "Telefony mívají horší anténu a vyšší šum, hodinky se Sirf/Doppler jsou přesnější." },
   ];
+  profiles.forEach((p) => { p.approved = true; p.created_at = p.created_at || hoursAgo(500); });
+  profiles.find((p) => p.id === "u1").is_admin = true;
+  profiles.push({ id: "u99", display_name: "Nový Člen", country: "CZ", home_spot: "Lipno", approved: false, created_at: hoursAgo(3) });
   const db = { profiles, sessions, forum_threads, forum_posts };
   const me = "u1";
   let nextId = 5000;
@@ -155,7 +158,8 @@ export function createDemoClient() {
       if (this.lim) rows = rows.slice(0, this.lim);
       const out = rows.map((r) => {
         const o = { ...r };
-        if (/profiles\(/.test(this.sel)) o.profiles = db.profiles.find((p) => p.id === r.user_id) || null;
+        if (/profiles\(/.test(this.sel) && this.tbl !== "profiles") o.profiles = db.profiles.find((p) => p.id === r.user_id) || null;
+        if (this.sel.includes("profile_private")) o.profile_private = { email: (r.display_name || "user").toLowerCase().replace(/\W+/g, ".") + "@example.com" };
         if (this.sel.includes("forum_posts(count)")) o.forum_posts = [{ count: db.forum_posts.filter((p) => p.thread_id === r.id).length }];
         return o;
       });

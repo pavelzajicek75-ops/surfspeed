@@ -24,6 +24,10 @@ const TXT = {
     verified: "GPS verified", self_reported: "Self-reported", max_speed: "Top speed (kn)", max10_opt: "10 s average (kn, optional)", wind_avg: "Average wind (kn)", wind_gust: "Gusts (kn)",
     big_day: "Big day – it really blew!", big_day_hint: "Shows your photos in the Big days section on the home page.", notes: "Notes (optional)", photos_multi: "Photos (up to 3)", bigdays: "Big days", bigdays_sub: "When it really blew",
     src: "Source", src_gps: "GPS verified", src_manual: "Self-reported", wind: "Wind", speed_needed: "Enter the top speed.", too_fast: "Speed looks unrealistic (max 70 kn).",
+    admin: "Admin", admin_title: "Account approval", admin_pending: "Waiting for approval", admin_approved: "Approved members", approve: "Approve", block: "Block", unblock: "Revoke",
+    pending_banner: "Your account is waiting for approval by the administrator. You can fill in your profile; posting and the forum unlock after approval.", pending_msg: "Available after the administrator approves your account.",
+    adm_members: "Members", adm_sessions: "Sessions", adm_threads: "Forum topics", adm_bigdays: "Big days", adm_latest_sessions: "Latest sessions", adm_latest_threads: "Latest forum topics", del: "Delete", confirm_del: "Delete permanently?", adm_users: "Members",
+    joined: "Joined", nobody_pending: "Nobody is waiting.", admin_only: "Administrators only.", is_admin_tag: "admin",
     explore: "Explore rankings", top_year: "Top 10 – year", top_month: "Top 10 – month", latest: "Latest sessions",
     rank: "#", name: "Name", cc: "Country", speed: "Speed (kn)", date: "Date", distance: "Distance (km)",
     metric: "Category", period: "Period", sport: "Sport", all_time: "All time", year: "This year", month: "This month",
@@ -67,6 +71,10 @@ const TXT = {
     verified: "GPS ověřeno", self_reported: "Zadáno ručně", max_speed: "Maximální rychlost (kn)", max10_opt: "Průměr 10 s (kn, nepovinné)", wind_avg: "Průměrný vítr (kn)", wind_gust: "Nárazy (kn)",
     big_day: "Big day – opravdu foukalo!", big_day_hint: "Tvoje fotky se ukážou v sekci Big days na úvodní straně.", notes: "Poznámky (nepovinné)", photos_multi: "Fotky (až 3)", bigdays: "Big days", bigdays_sub: "Když opravdu foukalo",
     src: "Zdroj", src_gps: "GPS ověřeno", src_manual: "Zadáno ručně", wind: "Vítr", speed_needed: "Zadej maximální rychlost.", too_fast: "Rychlost vypadá nereálně (max 70 kn).",
+    admin: "Správa", admin_title: "Schvalování účtů", admin_pending: "Čekají na schválení", admin_approved: "Schválení členové", approve: "Schválit", block: "Zablokovat", unblock: "Odebrat schválení",
+    pending_banner: "Tvůj účet čeká na schválení správcem. Profil si můžeš vyplnit; přidávání session a fórum se odemknou po schválení.", pending_msg: "Bude dostupné po schválení účtu správcem.",
+    adm_members: "Členů", adm_sessions: "Session", adm_threads: "Témat ve fóru", adm_bigdays: "Big days", adm_latest_sessions: "Poslední session", adm_latest_threads: "Poslední témata ve fóru", del: "Smazat", confirm_del: "Smazat nenávratně?", adm_users: "Členové",
+    joined: "Registrace", nobody_pending: "Nikdo nečeká.", admin_only: "Jen pro správce.", is_admin_tag: "správce",
     explore: "Zobrazit žebříčky", top_year: "Top 10 – rok", top_month: "Top 10 – měsíc", latest: "Poslední session",
     rank: "#", name: "Jméno", cc: "Země", speed: "Rychlost (kn)", date: "Datum", distance: "Vzdálenost (km)",
     metric: "Kategorie", period: "Období", sport: "Sport", all_time: "Celkově", year: "Tento rok", month: "Tento měsíc",
@@ -131,6 +139,17 @@ if (configured) {
 }
 /*END_SB_INIT*/
 let user = null;
+let me = null; // own profile row (approved / is_admin)
+let pendingCount = 0;
+const isApproved = () => !!me && me.approved !== false;
+const isAdmin = () => !!me && !!me.is_admin;
+async function loadMe() {
+  me = null; pendingCount = 0;
+  if (!user) return;
+  const { data } = await sb.from("profiles").select("id,approved,is_admin").eq("id", user.id).maybeSingle();
+  me = data || null;
+  if (isAdmin()) { const r = await sb.from("profiles").select("id").eq("approved", false); pendingCount = r.data?.length || 0; }
+}
 
 /* ---------- visuals ---------- */
 const gaugeSvg = () => {
@@ -252,6 +271,7 @@ function renderNav() {
     ${link("#/forum", t("forum"))}
     ${link("#/upload", t("upload"))}
     ${link("#/info", t("info"))}
+    ${isAdmin() ? link("#/admin", t("admin") + (pendingCount ? ` <span class="cnt">${pendingCount}</span>` : "")) : ""}
     ${user ? `<a href="#/user/${user.id}">👤</a><button class="link" id="logout">${t("logout")}</button>` : link("#/login", t("login"))}
     <button class="link" id="unit" title="Units">${ul()}</button>
     <span class="lang" role="group" aria-label="Language"><button data-l="cs" class="${lang === "cs" ? "on" : ""}">CZ</button><button data-l="en" class="${lang === "en" ? "on" : ""}">EN</button></span>`;
@@ -474,7 +494,7 @@ async function pageUser(id) {
 async function pageRiders() {
   app.innerHTML = `<h2>${t("riders")}</h2><div id="riders" class="riders">${t("loading")}</div>`;
   const { data } = await sb.from("profiles").select("*").order("created_at", { ascending: false }).limit(80);
-  const rows = (data || []).sort((a, b) => !!b.photo_action - !!a.photo_action);
+  const rows = (data || []).filter((p) => p.approved !== false).sort((a, b) => !!b.photo_action - !!a.photo_action);
   $("#riders").innerHTML = rows.length ? rows.map(riderCard).join("") : `<p class="muted">${t("empty")}</p>`;
 }
 
@@ -523,6 +543,7 @@ async function pageEditProfile() {
 }
 
 async function pageForum() {
+  if (user && !isApproved()) { app.innerHTML = `<h2>${t("forum")}</h2><div class="msg warn">${t("pending_msg")}</div>`; return; }
   if (!user) { app.innerHTML = `<h2>${t("forum")}</h2><div class="msg">${t("forum_login")} <a href="#/login">${t("login")}</a></div>`; return; }
   const st = { cat: "" };
   app.innerHTML = `
@@ -625,6 +646,7 @@ function pageLogin() {
 }
 
 function pageUpload() {
+  if (user && !isApproved()) { app.innerHTML = `<h2>${t("upload")}</h2><div class="msg warn">${t("pending_msg")}</div>`; return; }
   if (!user) { app.innerHTML = `<h2>${t("upload")}</h2><div class="msg">${t("login_first")} <a href="#/login">${t("login")}</a></div>`; return; }
   let mode = "gpx", result = null;
   app.innerHTML = `
@@ -710,6 +732,52 @@ function pageUpload() {
   };
 }
 
+async function pageAdmin() {
+  if (!isAdmin()) { app.innerHTML = `<h2>${t("admin")}</h2><div class="msg err">${t("admin_only")}</div>`; return; }
+  app.innerHTML = `<h2>${t("admin_title")}</h2><div id="adm">${t("loading")}</div>`;
+  const { data, error } = await sb.from("profiles").select("id,display_name,country,home_spot,approved,is_admin,created_at,profile_private(email)").order("created_at", { ascending: false }).limit(300);
+  if (error) throw error;
+  const rows = data || [];
+  const row = (p) => `<div class="arow" data-id="${esc(p.id)}">
+    <div>${avatar(p)}<b>${esc(p.display_name)}</b> ${flag(p.country)} ${p.is_admin ? `<span class="tag ok">${t("is_admin_tag")}</span>` : ""}
+      <small class="muted">${esc(p.profile_private?.email || "")} · ${t("joined")} ${esc((p.created_at || "").slice(0, 10))}${p.home_spot ? " · " + esc(p.home_spot) : ""}</small></div>
+    <div>${p.approved ? (p.id === user.id ? "" : `<button class="btn small danger" data-a="0">${t("unblock")}</button>`) : `<button class="btn small" data-a="1">${t("approve")}</button>`}
+      <a class="btn small ghost" href="#/user/${esc(p.id)}">👤</a></div></div>`;
+  const pend = rows.filter((p) => p.approved === false), ok = rows.filter((p) => p.approved !== false);
+  pendingCount = pend.length; renderNav();
+  const [ss, th, bd] = await Promise.all([
+    sb.from("sessions").select("id,title,sport,session_date,max_2s,source,big_day,profiles(display_name)").order("created_at", { ascending: false }).limit(30),
+    sb.from("forum_threads").select("id,title,category,created_at,profiles(display_name)").order("created_at", { ascending: false }).limit(30),
+    sb.from("sessions").select("id").eq("big_day", true),
+  ]);
+  const sRows = ss.data || [], tRows = th.data || [];
+  const drow = (kind, id, main, sub) => `<div class="arow" data-kind="${kind}" data-id="${esc(id)}"><div><a href="#/${kind === "sessions" ? "session" : "thread"}/${esc(id)}"><b>${esc(main)}</b></a><small class="muted">${esc(sub)}</small></div><div><button class="btn small danger" data-del="1">${t("del")}</button></div></div>`;
+  $("#adm").innerHTML = `<div class="stats">
+      <div class="stat"><b>${ok.length}</b><small>${t("adm_members")}</small></div>
+      <div class="stat"><b>${pend.length}</b><small>${t("admin_pending")}</small></div>
+      <div class="stat"><b>${sRows.length >= 30 ? "30+" : sRows.length}</b><small>${t("adm_sessions")}</small></div>
+      <div class="stat"><b>${bd.data?.length || 0}</b><small>${t("adm_bigdays")}</small></div>
+      <div class="stat"><b>${tRows.length >= 30 ? "30+" : tRows.length}</b><small>${t("adm_threads")}</small></div></div>
+    <h3>${t("admin_pending")} (${pend.length})</h3>${pend.map(row).join("") || `<p class="muted">${t("nobody_pending")}</p>`}
+    <h3>${t("admin_approved")} (${ok.length})</h3>${ok.map(row).join("")}
+    <h3>${t("adm_latest_sessions")}</h3>${sRows.map((r) => drow("sessions", r.id, `${sp(r.max_2s)} ${ul()} · ${r.title || r.sport}`, `${r.profiles?.display_name || "?"} · ${r.session_date}${r.source === "manual" ? " · " + t("self_reported") : ""}${r.big_day ? " · 💨" : ""}`)).join("")}
+    <h3>${t("adm_latest_threads")}</h3>${tRows.map((r) => drow("forum_threads", r.id, r.title, `${r.profiles?.display_name || "?"} · ${(r.created_at || "").slice(0, 10)}`)).join("") || `<p class="muted">${t("empty")}</p>`}`;
+  $$("#adm [data-del]").forEach((b) => (b.onclick = async () => {
+    const r = b.closest(".arow");
+    if (!confirm(t("confirm_del"))) return;
+    const { error: e } = await sb.from(r.dataset.kind).delete().eq("id", r.dataset.id);
+    if (e) return alert(e.message);
+    pageAdmin();
+  }));
+  $$("#adm [data-a]").forEach((b) => (b.onclick = async () => {
+    const id = b.closest(".arow").dataset.id;
+    b.disabled = true;
+    const { error: e } = await sb.from("profiles").update({ approved: b.dataset.a === "1" }).eq("id", id);
+    if (e) { alert(e.message); b.disabled = false; return; }
+    pageAdmin();
+  }));
+}
+
 function pageInfo() {
   app.innerHTML = `<h2>${t("info_title")}</h2><div class="card">${t("info_body").map((p) => `<p>${esc(p)}</p>`).join("")}</div>`;
 }
@@ -721,6 +789,8 @@ async function route() {
     if (!$("#demo")) $("header.top").insertAdjacentHTML("afterend", `<div id="demo" class="demo-banner"></div>`);
     $("#demo").textContent = t("demo_banner");
   }
+  $("#pending")?.remove();
+  if (user && me && !isApproved()) $("header.top").insertAdjacentHTML("afterend", `<div id="pending" class="demo-banner pend">${esc(t("pending_banner"))}</div>`);
   const [, page, arg] = (location.hash || "#/").split("/");
   try {
     if (!page) await pageHome();
@@ -733,6 +803,7 @@ async function route() {
     else if (page === "forum") await pageForum();
     else if (page === "thread") await pageThread(arg);
     else if (page === "editprofile") await pageEditProfile();
+    else if (page === "admin") await pageAdmin();
     else if (page === "info") pageInfo();
     else app.innerHTML = `<p>${t("not_found")}</p>`;
   } catch (e) {
@@ -746,10 +817,11 @@ window.addEventListener("hashchange", route);
 {
   const { data } = await sb.auth.getSession();
   user = data.session?.user ?? null;
-  sb.auth.onAuthStateChange((_e, session) => {
+  await loadMe();
+  sb.auth.onAuthStateChange(async (_e, session) => {
     const changed = (session?.user?.id ?? null) !== (user?.id ?? null);
     user = session?.user ?? null;
-    if (changed) route();
+    if (changed) { await loadMe(); route(); }
   });
 }
 document.documentElement.lang = lang;
