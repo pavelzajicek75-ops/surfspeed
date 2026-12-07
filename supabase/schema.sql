@@ -137,3 +137,12 @@ end $$;
 drop trigger if exists on_forum_post on public.forum_posts;
 create trigger on_forum_post after insert on public.forum_posts
   for each row execute function public.bump_thread();
+
+-- ===== v5: manual (no-GPS) sessions, wind info, "big day" photos =====
+alter table public.sessions add column if not exists source text not null default 'gpx';   -- 'gpx' | 'manual'
+alter table public.sessions add column if not exists wind_avg real;
+alter table public.sessions add column if not exists wind_gust real;
+alter table public.sessions add column if not exists big_day boolean not null default false;
+alter table public.sessions add column if not exists notes text;
+alter table public.sessions add column if not exists photos jsonb not null default '[]'::jsonb;
+create index if not exists sessions_bigday_idx on public.sessions (big_day, session_date desc);

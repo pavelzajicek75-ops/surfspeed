@@ -91,6 +91,13 @@ export function createDemoClient() {
       });
     });
   });
+  // manual (no GPS) + big day samples
+  const pf = (i) => profiles[i];
+  sessions.push(
+    { id: 900, user_id: "u2", title: "Storm day on the lake", location: pf(1).home_spot, sport: "windsurf", session_date: daysAgo(2), created_at: hoursAgo(40), source: "gpx", big_day: true, wind_avg: 28, wind_gust: 38, notes: "Konečně pořádná fouknutí – 5.0 plachta a skoro nešlo udržet prkno.", max_2s: 45.3, max_10s: 43.7, best_mile: 41.1, distance_km: 74.2, duration_s: 7200, photo_url: pf(1).photo_action, photos: [pf(1).photo_action, pf(1).photo_gear].filter(Boolean), track: genTrack(40) },
+    { id: 901, user_id: "u3", title: "Big day Lipno", location: pf(2).home_spot, sport: "windsurf", session_date: daysAgo(4), created_at: hoursAgo(90), source: "manual", big_day: true, wind_avg: 25, wind_gust: 33, notes: "Hodinky zapomenuté doma, ale foukalo jako blázen. Měřeno podle kamarádova Garminu.", max_2s: 38.5, max_10s: null, photo_url: pf(2).photo_action, photos: [pf(2).photo_action, pf(2).photo_gear].filter(Boolean), track: null },
+    { id: 902, user_id: "u4", title: "Večerní fofr bez GPS", location: pf(3).home_spot, sport: "foil", session_date: daysAgo(8), created_at: hoursAgo(190), source: "manual", big_day: false, wind_avg: 18, max_2s: 30.2, photos: [], photo_url: null, track: null },
+  );
   const forum_threads = [
     { id: 1, user_id: "u2", category: "gear", title: "Jakou ploutev na 5.3 plachtu při 20+ uzlech?", body: "Ahoj, řeším velikost ploutve pro rychlé jízdy na plochém jezeře. Zatím jezdím 26 cm, ale prkno občas pouští. Co používáte vy?", created_at: hoursAgo(50), last_post_at: hoursAgo(3) },
     { id: 2, user_id: "u3", category: "spots", title: "Víkend na Lipně – kdo jede?", body: "Plánuju sobotu a neděli na Lipně, předpověď ukazuje 18–22 uzlů. Pokud někdo chce jet spolu a porovnat GPS, napište.", created_at: hoursAgo(30), last_post_at: hoursAgo(9) },

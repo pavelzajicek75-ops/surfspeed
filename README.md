@@ -39,3 +39,14 @@ Data zůstanou, projekt se jednoduše znovu spustí tlačítkem v dashboardu. P�
 
 - Import FIT souborů (Garmin/Coros), události (eventy), novinky, odznaky
 - Skutečný Alpha 500 s gybe-detekcí, porovnání s přesnými Doppler rychlostmi
+
+## Deploy (GitHub Pages)
+
+Repozitář: `surfspeed` → web poběží na `https://<owner>.github.io/surfspeed/`.
+
+1. Nahraj všechny soubory do kořene repozitáře (včetně `.nojekyll`, `404.html`, složek `js`, `css`, `supabase`).
+2. **Settings → Pages** → *Deploy from a branch* → `main` → `/ (root)`.
+3. Dokud je `js/config.js` s placeholdery, web běží v **DEMO režimu** (žlutý pruh, ukázková data).
+4. Po vyplnění `config.js` (Supabase URL + anon/publishable klíč) se demo vypne samo.
+5. V Supabase nastav **Authentication → URL Configuration → Site URL** na adresu webu.
+6. Volitelně: secrets `SUPABASE_URL` a `SUPABASE_ANON_KEY` pro workflow `keepalive.yml` (zabrání pozastavení free projektu).

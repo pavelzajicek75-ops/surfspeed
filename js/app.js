@@ -18,7 +18,12 @@ const TXT = {
     demo_banner: "DEMO mode – sample data, nothing is saved. Connect Supabase in js/config.js to go live.",
     tagline: "GPS speed tracking for windsurfers", podium: "Fastest this year", surfers: "Surfers", sessions_count: "Sessions", top_speed: "Top speed", photo: "Photo (optional)", change_avatar: "Change photo", gallery: "Photos",
     rankings: "Rankings", upload: "Post session", info: "Info", login: "Login", logout: "Logout",
-    hero_title: "Ready to go faster?", hero_text: "Post your latest session or see where you rank.",
+    hero_title: "How fast are you?", hero_text: "Upload a GPS session, see your 2 s, 10 s and nautical mile speeds and take a spot on the podium.",
+    up_gps: "GPS file", up_manual: "Without GPS", gps_hint: "Verified – speeds are calculated from your track and count in the main rankings.",
+    manual_hint: "Self-reported – no track, so it is shown with a “self-reported” tag and is NOT in the main GPS rankings. Great for sharing a big day with photos.",
+    verified: "GPS verified", self_reported: "Self-reported", max_speed: "Top speed (kn)", max10_opt: "10 s average (kn, optional)", wind_avg: "Average wind (kn)", wind_gust: "Gusts (kn)",
+    big_day: "Big day – it really blew!", big_day_hint: "Shows your photos in the Big days section on the home page.", notes: "Notes (optional)", photos_multi: "Photos (up to 3)", bigdays: "Big days", bigdays_sub: "When it really blew",
+    src: "Source", src_gps: "GPS verified", src_manual: "Self-reported", wind: "Wind", speed_needed: "Enter the top speed.", too_fast: "Speed looks unrealistic (max 70 kn).",
     explore: "Explore rankings", top_year: "Top 10 – year", top_month: "Top 10 – month", latest: "Latest sessions",
     rank: "#", name: "Name", cc: "Country", speed: "Speed (kn)", date: "Date", distance: "Distance (km)",
     metric: "Category", period: "Period", sport: "Sport", all_time: "All time", year: "This year", month: "This month",
@@ -56,7 +61,12 @@ const TXT = {
     demo_banner: "DEMO režim – ukázková data, nic se neukládá. Pro ostrý provoz propoj Supabase v js/config.js.",
     tagline: "GPS měření rychlosti pro windsurfaře", podium: "Nejrychlejší letos", surfers: "Surfařů", sessions_count: "Session", top_speed: "Nejvyšší rychlost", photo: "Fotka (volitelné)", change_avatar: "Změnit fotku", gallery: "Fotky",
     rankings: "Žebříčky", upload: "Přidat session", info: "Info", login: "Přihlásit", logout: "Odhlásit",
-    hero_title: "Chceš jezdit rychleji?", hero_text: "Nahraj svou poslední session a podívej se, kde jsi v žebříčku.",
+    hero_title: "Jak rychlý jsi?", hero_text: "Nahraj GPS session, zjisti své 2 s, 10 s i námořní míli a vyšplhej na stupně vítězů.",
+    up_gps: "GPS soubor", up_manual: "Bez GPS", gps_hint: "Ověřeno – rychlosti se počítají z tvé stopy a započítávají se do hlavních žebříčků.",
+    manual_hint: "Zadáno ručně – bez stopy, proto má štítek „zadáno ručně“ a NEZAPOČÍTÁVÁ se do hlavních GPS žebříčků. Ideální pro sdílení big day s fotkami.",
+    verified: "GPS ověřeno", self_reported: "Zadáno ručně", max_speed: "Maximální rychlost (kn)", max10_opt: "Průměr 10 s (kn, nepovinné)", wind_avg: "Průměrný vítr (kn)", wind_gust: "Nárazy (kn)",
+    big_day: "Big day – opravdu foukalo!", big_day_hint: "Tvoje fotky se ukážou v sekci Big days na úvodní straně.", notes: "Poznámky (nepovinné)", photos_multi: "Fotky (až 3)", bigdays: "Big days", bigdays_sub: "Když opravdu foukalo",
+    src: "Zdroj", src_gps: "GPS ověřeno", src_manual: "Zadáno ručně", wind: "Vítr", speed_needed: "Zadej maximální rychlost.", too_fast: "Rychlost vypadá nereálně (max 70 kn).",
     explore: "Zobrazit žebříčky", top_year: "Top 10 – rok", top_month: "Top 10 – měsíc", latest: "Poslední session",
     rank: "#", name: "Jméno", cc: "Země", speed: "Rychlost (kn)", date: "Datum", distance: "Vzdálenost (km)",
     metric: "Kategorie", period: "Období", sport: "Sport", all_time: "Celkově", year: "Tento rok", month: "Tento měsíc",
@@ -87,9 +97,19 @@ const t = (k) => TXT[lang][k] ?? TXT.en[k] ?? k;
 
 /* ---------- helpers ---------- */
 const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const app = $("#app");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = (n, d = 2) => (n == null ? "–" : Number(n).toFixed(d));
+/* speed units: data is stored in knots, converted only for display */
+const UNITS = { kmh: { f: 1.852, l: "km/h", max: 120 }, kn: { f: 1, l: "kn", max: 60 }, mph: { f: 1.15078, l: "mph", max: 72 } };
+let unit = (() => { try { const u = localStorage.getItem("unit"); return UNITS[u] ? u : "kmh"; } catch { return "kmh"; } })();
+const F = () => UNITS[unit].f;
+const ul = () => UNITS[unit].l;
+const SPEED_KEYS = ["max_2s", "max_10s", "best_hour", "best_mile", "best_alpha"];
+const sp = (kn, d = 2) => (kn == null ? "–" : fmt(kn * F(), d));          // knots -> display unit
+const sv = (k, v, d = 2) => (SPEED_KEYS.includes(k) ? sp(v, d) : fmt(v, d)); // by metric key
+const toKn = (v) => v / F();                                              // display unit -> knots
 const flag = (cc) =>
   cc && /^[A-Za-z]{2}$/.test(cc)
     ? String.fromCodePoint(...[...cc.toUpperCase()].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65))
@@ -113,30 +133,27 @@ if (configured) {
 let user = null;
 
 /* ---------- visuals ---------- */
-const HERO_SVG = `
-<svg class="hero-art" viewBox="0 0 600 380" role="img" aria-label="Windsurfer">
-  <defs>
-    <linearGradient id="sailg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b35"/><stop offset="1" stop-color="#ffc247"/></linearGradient>
-    <linearGradient id="boardg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#bfe9f7"/></linearGradient>
-  </defs>
-  <g fill="#fff" opacity=".55">
-    <circle cx="96" cy="318" r="9"/><circle cx="66" cy="332" r="6"/><circle cx="120" cy="338" r="5"/><circle cx="40" cy="326" r="4"/><circle cx="78" cy="304" r="4"/>
-  </g>
-  <path d="M110 306 C190 330 410 330 520 292 C450 286 200 284 110 306Z" fill="url(#boardg)"/>
-  <path d="M138 308 C230 322 400 320 490 296" stroke="#18a8e0" stroke-width="4" fill="none" opacity=".7"/>
-  <line x1="300" y1="296" x2="286" y2="30" stroke="#e8f4fb" stroke-width="6" stroke-linecap="round"/>
-  <path d="M288 36 C430 80 470 190 456 280 L296 288 Z" fill="url(#sailg)"/>
-  <path d="M290 120 C380 130 440 150 466 178 M292 196 C360 200 430 214 462 236" stroke="#fff" stroke-width="7" fill="none" opacity=".85"/>
-  <path d="M296 218 L222 226" stroke="#e8f4fb" stroke-width="5" stroke-linecap="round"/>
-  <g stroke="#0a2a4a" stroke-width="9" stroke-linecap="round" fill="none">
-    <path d="M232 160 L240 250 L226 300"/><path d="M240 250 L262 298"/><path d="M236 184 L222 224"/><path d="M236 184 L292 216"/>
-  </g>
-  <circle cx="228" cy="140" r="15" fill="#0a2a4a"/>
-  <path d="M236 160 L242 252 L224 252 L220 162Z" fill="#18a8e0"/>
-</svg>`;
-const wavePath = "M0 60" + " c90 -30 270 30 360 0 s270 -30 360 0".repeat(4) + " V120 H0Z";
-const WAVES = `<svg class="waves w2" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="${wavePath}"/></svg>
-<svg class="waves" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="${wavePath}"/></svg>`;
+const gaugeSvg = () => {
+  const GMAX = UNITS[unit].max;
+  let ticks = "";
+  for (let k = 0; k <= 12; k++) {
+    const a = ((135 + (270 * k) / 12) * Math.PI) / 180, big = k % 2 === 0;
+    const px = (r) => (200 + r * Math.cos(a)).toFixed(1);
+    const py = (r) => (200 + r * Math.sin(a)).toFixed(1);
+    const r2 = big ? 130 : 138;
+    ticks += `<line class="g-tick${big ? " big" : ""}" x1="${px(146)}" y1="${py(146)}" x2="${px(r2)}" y2="${py(r2)}"/>`;
+    if (big) ticks += `<text class="g-num" x="${px(112)}" y="${(+py(112) + 5).toFixed(1)}">${Math.round((k * GMAX) / 12)}</text>`;
+  }
+  return `<svg viewBox="0 0 400 400" aria-hidden="true">
+    <defs><linearGradient id="gg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff5a1f"/></linearGradient></defs>
+    ${ticks}
+    <path class="g-track" d="M81.2 318.8 A168 168 0 1 1 318.8 318.8"/>
+    <path class="g-fill" d="M81.2 318.8 A168 168 0 1 1 318.8 318.8"/>
+    <g class="g-tip"><circle cx="200" cy="32" r="13"/><circle cx="200" cy="32" r="5"/></g>
+  </svg>`;
+};
+const streaksHtml = (n = 18) =>
+  Array.from({ length: n }, () => `<i style="--y:${(Math.random() * 100).toFixed(1)}%;--w:${(80 + Math.random() * 280) | 0}px;--d:${(1.5 + Math.random() * 3.3).toFixed(2)}s;--s:${(-Math.random() * 5).toFixed(2)}s;--o:${(0.15 + Math.random() * 0.3).toFixed(2)}"></i>`).join("");
 const initial = (n) => esc((n || "?").trim().charAt(0).toUpperCase());
 const avatar = (p, size = "") =>
   p?.avatar_url
@@ -178,10 +195,10 @@ function periodRange(period) {
   return [null, null];
 }
 
-async function fetchRanking({ metric, period = "all", sport = "", country = "", limit = 10 }) {
+async function fetchRanking({ metric, period = "all", sport = "", country = "", source = "gpx", limit = 10 }) {
   let q = sb
     .from("sessions")
-    .select(`id,user_id,session_date,${metric},profiles(display_name,country,avatar_url)`)
+    .select(`id,user_id,session_date,source,${metric},profiles(display_name,country,avatar_url)`)
     .not(metric, "is", null)
     .order(metric, { ascending: false })
     .limit(400);
@@ -193,6 +210,7 @@ async function fetchRanking({ metric, period = "all", sport = "", country = "", 
   const seen = new Set();
   const out = [];
   for (const r of data) {
+    if ((r.source || "gpx") !== source) continue;
     if (country && (r.profiles?.country || "").toUpperCase() !== country.toUpperCase()) continue;
     if (seen.has(r.user_id)) continue;
     seen.add(r.user_id);
@@ -202,14 +220,25 @@ async function fetchRanking({ metric, period = "all", sport = "", country = "", 
   return out;
 }
 
+const srcTag = (r) => ((r.source || "gpx") === "manual" ? `<span class="tag self">${t("self_reported")}</span>` : `<span class="tag ok">${t("verified")}</span>`);
+const galleryOf = (r) => [...new Set([...(r.photos || []), r.photo_url].filter(Boolean))];
+function bigDayCard(r) {
+  const ph = galleryOf(r);
+  return `<a class="pcard big" href="#/session/${r.id}">${cover(ph[0], r.id)}
+    <div class="badge">${r.wind_avg ? sp(r.wind_avg, 0) + (r.wind_gust ? "–" + sp(r.wind_gust, 0) : "") + " " + ul() : "💨"}</div>
+    <div class="pinfo"><div class="who">${avatar(r.profiles)}<b>${esc(r.profiles?.display_name || "?")}</b> ${flag(r.profiles?.country)}</div>
+    <small>${esc(r.title || r.sport)} · ${esc(r.location || r.session_date)}</small></div></a>`;
+}
+
 function rankTable(rows, metric) {
   if (!rows.length) return `<p class="muted">${t("empty")}</p>`;
-  return `<table class="rank"><thead><tr><th>${t("rank")}</th><th>${t("name")}</th><th>${t("cc")}</th><th>${metric === "distance_km" ? "km" : "kn"}</th><th>${t("date")}</th></tr></thead><tbody>
+  const max = Math.max(...rows.map((r) => r[metric] || 0)) || 1;
+  return `<table class="rank"><thead><tr><th>${t("rank")}</th><th>${t("name")}</th><th>${t("cc")}</th><th>${metric === "distance_km" ? "km" : ul()}</th><th>${t("date")}</th></tr></thead><tbody>
   ${rows.map((r, i) => `<tr>
-    <td>${i + 1}</td>
+    <td class="rk-n">${i + 1}</td>
     <td><div class="who">${avatar(r.profiles)}<a href="#/user/${r.user_id}">${esc(r.profiles?.display_name || "?")}</a></div></td>
     <td>${flag(r.profiles?.country)}</td>
-    <td class="num"><a href="#/session/${r.id}">${fmt(r[metric])}</a></td>
+    <td class="num"><div class="bar"><span class="trk"><i style="--w:${(((r[metric] || 0) / max) * 100).toFixed(1)}%"></i></span><a href="#/session/${r.id}">${sv(metric, r[metric])}</a></div></td>
     <td class="muted">${esc(r.session_date)}</td></tr>`).join("")}</tbody></table>`;
 }
 
@@ -224,8 +253,11 @@ function renderNav() {
     ${link("#/upload", t("upload"))}
     ${link("#/info", t("info"))}
     ${user ? `<a href="#/user/${user.id}">👤</a><button class="link" id="logout">${t("logout")}</button>` : link("#/login", t("login"))}
-    <button class="link" id="lang">${lang === "cs" ? "EN" : "CS"}</button>`;
-  $("#lang").onclick = () => { lang = lang === "cs" ? "en" : "cs"; localStorage.setItem("lang", lang); document.documentElement.lang = lang; route(); };
+    <button class="link" id="unit" title="Units">${ul()}</button>
+    <span class="lang" role="group" aria-label="Language"><button data-l="cs" class="${lang === "cs" ? "on" : ""}">CZ</button><button data-l="en" class="${lang === "en" ? "on" : ""}">EN</button></span>`;
+  $$("#nav .lang button").forEach((b) => (b.onclick = () => { lang = b.dataset.l; localStorage.setItem("lang", lang); document.documentElement.lang = lang; route(); }));
+  const ft = $("footer"); if (ft) ft.innerHTML = lang === "cs" ? "Vytvořil <b>Zajda</b> · SpeedLog · rychlost v km/h, uzlech nebo mph · zdarma &amp; open" : "Made by <b>Zajda</b> · SpeedLog · speeds in km/h, kn or mph · free &amp; open";
+  $("#unit").onclick = () => { const o = Object.keys(UNITS); unit = o[(o.indexOf(unit) + 1) % o.length]; try { localStorage.setItem("unit", unit); } catch {} route(); };
   const lo = $("#logout");
   if (lo) lo.onclick = async () => { await sb.auth.signOut(); location.hash = "#/"; };
 }
@@ -233,20 +265,19 @@ function renderNav() {
 /* ---------- pages ---------- */
 function podiumHtml(rows) {
   if (!rows.length) return `<p class="muted">${t("empty")}</p>`;
-  const medal = ["🥇", "🥈", "🥉"], cls = ["gold", "silver", "bronze"];
+  const cls = ["gold", "silver", "bronze"];
   return [1, 0, 2].filter((i) => rows[i]).map((i) => {
     const r = rows[i];
-    return `<a class="pod ${cls[i]}" href="#/session/${r.id}">
-      <div class="medal">${medal[i]}</div>${avatar(r.profiles, "lg")}
+    return `<a class="pod ${cls[i]}" href="#/session/${r.id}"><span class="rk">${i + 1}</span>${avatar(r.profiles, "lg")}
       <div class="pn">${flag(r.profiles?.country)} ${esc(r.profiles?.display_name || "?")}</div>
-      <div class="pv">${fmt(r.max_2s)}<small> kn</small></div></a>`;
+      <div class="pv">${sp(r.max_2s)}<small> ${ul()}</small></div></a>`;
   }).join("");
 }
 
-function countUp(el) {
+function countUp(el, dur = 900) {
   const to = +el.dataset.n, d = to % 1 ? 2 : 0, t0 = performance.now();
   const step = (now) => {
-    const k = Math.min(1, (now - t0) / 900);
+    const k = Math.min(1, (now - t0) / dur);
     el.textContent = (to * (1 - Math.pow(1 - k, 3))).toFixed(d);
     if (k < 1) requestAnimationFrame(step);
   };
@@ -261,75 +292,86 @@ const nl2br = (s) => esc(s).replace(/\n/g, "<br>");
 const when = (d) => new Date(d).toLocaleString(lang === "cs" ? "cs-CZ" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
 const CATS = ["general", "gear", "spots", "tech", "gps"];
 
-function reveal() {
-  if (!("IntersectionObserver" in window)) return;
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.05 });
-  document.querySelectorAll(".pcard,.pod,.card,.stat,.rider,.step,.trio figure,.post,.thread").forEach((el) => { el.classList.add("reveal"); io.observe(el); });
-}
+function reveal() {}
 
 async function pageHome() {
   app.innerHTML = `
     <section class="hero">
-      <div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div>
+      <div class="streaks">${streaksHtml()}</div>
       <div class="hero-text">
-        <span class="pill">⚡ ${t("tagline")}</span><span class="pill two">✍️ ${t("by")}</span>
         <h1>${t("hero_title")}</h1>
         <p>${t("hero_text")}</p>
         <div class="row"><a class="btn" href="#/upload">${t("upload")}</a><a class="btn alt" href="#/rankings">${t("explore")}</a></div>
         <div class="counters" id="counters"></div>
       </div>
-      ${HERO_SVG}
-      ${WAVES}
+      <div class="gauge" id="gauge">${gaugeSvg()}
+        <div class="g-read"><b id="g-num" data-n="0">0</b><span>${ul()}</span><small id="g-who">${t("podium")}</small></div></div>
     </section>
-    <h2>🏆 ${t("podium")}</h2><div id="podium" class="podium">${t("loading")}</div>
-    <h2>🏄 ${t("meet")} <a class="btn ghost small" href="#/riders" style="margin-left:.6rem">${t("all")} →</a></h2><div id="riders" class="riders">${t("loading")}</div>
-    <h2>📸 ${t("latest")}</h2><div id="feed" class="feed">${t("loading")}</div>
-    <h2>🚀 ${t("how")}</h2>
+    <div class="ticker" id="ticker" hidden><div class="tk-track" id="tk"></div></div>
+    <h2>${t("podium")}</h2><div id="podium" class="podium">${t("loading")}</div>
+    <h2>${t("meet")}<a class="btn ghost small" href="#/riders">${t("all")}</a></h2><div id="riders" class="riders">${t("loading")}</div>
+    <h2>${t("bigdays")}<small class="sub">${t("bigdays_sub")}</small></h2><div id="bigdays" class="feed">${t("loading")}</div>
+    <h2>${t("latest")}</h2><div id="feed" class="feed">${t("loading")}</div>
+    <h2>${t("how")}</h2>
     <div class="steps">
-      <div class="step"><div class="ico">⌚</div><h3>${t("step1t")}</h3><p>${t("step1d")}</p></div>
-      <div class="step"><div class="ico">📤</div><h3>${t("step2t")}</h3><p>${t("step2d")}</p></div>
-      <div class="step"><div class="ico">🏁</div><h3>${t("step3t")}</h3><p>${t("step3d")}</p></div>
+      <div class="step"><b class="n">1</b><h3>${t("step1t")}</h3><p>${t("step1d")}</p></div>
+      <div class="step"><b class="n">2</b><h3>${t("step2t")}</h3><p>${t("step2d")}</p></div>
+      <div class="step"><b class="n">3</b><h3>${t("step3t")}</h3><p>${t("step3d")}</p></div>
     </div>
-    <div class="grid" style="margin-top:2rem">
+    <div class="grid" style="margin-top:2.4rem">
       <div class="card"><h3>${t("top_year")} · 2 s</h3><div id="h-year">${t("loading")}</div></div>
       <div class="card"><h3>${t("top_month")} · 2 s</h3><div id="h-month">${t("loading")}</div></div>
     </div>`;
   const cnt = (tbl) => sb.from(tbl).select("id", { count: "exact", head: true });
-  const [y, m, feed, nS, nU, rd] = await Promise.all([
+  const [y, m, feed, nS, nU, rd, bd] = await Promise.all([
     fetchRanking({ metric: "max_2s", period: "year" }),
     fetchRanking({ metric: "max_2s", period: "month" }),
-    sb.from("sessions").select("id,title,location,sport,session_date,max_2s,photo_url,profiles(display_name,country,avatar_url)").order("created_at", { ascending: false }).limit(8),
+    sb.from("sessions").select("id,title,location,sport,session_date,max_2s,photo_url,photos,source,profiles(display_name,country,avatar_url)").order("created_at", { ascending: false }).limit(8),
     cnt("sessions"),
     cnt("profiles"),
     sb.from("profiles").select("*").order("created_at", { ascending: false }).limit(24),
+    sb.from("sessions").select("id,title,location,sport,session_date,photo_url,photos,wind_avg,wind_gust,big_day,profiles(display_name,country,avatar_url)").eq("big_day", true).order("session_date", { ascending: false }).limit(6),
   ]);
   $("#counters").innerHTML = `
     <div><b data-n="${nU.count || 0}">0</b><small>${t("surfers")}</small></div>
     <div><b data-n="${nS.count || 0}">0</b><small>${t("sessions_count")}</small></div>
-    <div><b data-n="${y[0]?.max_2s || 0}">0</b><small>${t("top_speed")} (kn)</small></div>`;
-  document.querySelectorAll("[data-n]").forEach(countUp);
+    <div><b data-n="${((y[0]?.max_2s || 0) * F()).toFixed(2)}">0</b><small>${t("top_speed")} (${ul()})</small></div>`;
+  document.querySelectorAll("#counters [data-n]").forEach((el) => countUp(el));
+  const top = y[0];
+  if (top) {
+    const g = $("#gauge"), num = $("#g-num");
+    num.dataset.n = (top.max_2s * F()).toFixed(2);
+    $("#g-who").textContent = `${top.profiles?.display_name || ""} ${flag(top.profiles?.country)}`;
+    requestAnimationFrame(() => requestAnimationFrame(() => g.style.setProperty("--f", Math.min(1, (top.max_2s * F()) / UNITS[unit].max))));
+    countUp(num, 2400);
+    const items = y.slice(0, 8).map((r) => `<span><b>${sp(r.max_2s)}</b> ${ul()} ${esc(r.profiles?.display_name || "")} ${flag(r.profiles?.country)}</span>`).join("");
+    $("#tk").innerHTML = items + items;
+    $("#ticker").hidden = false;
+  }
   $("#podium").innerHTML = podiumHtml(y.slice(0, 3));
-  const riders = (rd.data || []).sort((a, b) => !!b.photo_action - !!a.photo_action).slice(0, 4);
+  const riders = (rd.data || []).sort((a, b) => !!b.photo_action - !!a.photo_action).slice(0, 3);
   $("#riders").innerHTML = riders.length ? riders.map(riderCard).join("") : `<p class="muted">${t("empty")}</p>`;
   $("#feed").innerHTML = feed.data?.length
     ? feed.data.map((r) => `
       <a class="pcard" href="#/session/${r.id}">${cover(r.photo_url, r.id)}
-        <div class="badge">${fmt(r.max_2s)} kn</div>
+        <div class="badge${r.source === "manual" ? " self" : ""}">${sp(r.max_2s)} ${ul()}</div>
         <div class="pinfo"><div class="who">${avatar(r.profiles)}<b>${esc(r.profiles?.display_name || "?")}</b> ${flag(r.profiles?.country)}</div>
         <small>${esc(r.title || r.sport)} · ${esc(r.location || r.session_date)}</small></div></a>`).join("")
     : `<p class="muted">${t("empty")}</p>`;
+  $("#bigdays").innerHTML = bd.data?.length ? bd.data.map(bigDayCard).join("") : `<p class="muted">${t("empty")}</p>`;
   $("#h-year").innerHTML = rankTable(y, "max_2s");
   $("#h-month").innerHTML = rankTable(m, "max_2s");
 }
 
 async function pageRankings() {
-  const st = { metric: "max_2s", period: "year", sport: "", country: "" };
+  const st = { metric: "max_2s", period: "year", sport: "", country: "", source: "gpx" };
   app.innerHTML = `
     <h2>${t("rankings")}</h2>
     <div class="filters">
       <label>${t("metric")}<select id="f-metric">${METRICS.map((k) => `<option value="${k}">${t(k)}</option>`).join("")}</select></label>
       <label>${t("period")}<select id="f-period"><option value="year">${t("year")}</option><option value="month">${t("month")}</option><option value="all">${t("all_time")}</option></select></label>
       <label>${t("sport")}<select id="f-sport"><option value="">${t("all")}</option>${SPORTS.map((s) => `<option>${s}</option>`).join("")}</select></label>
+      <label>${t("src")}<select id="f-source"><option value="gpx">${t("src_gps")}</option><option value="manual">${t("src_manual")}</option></select></label>
       <label>${t("cc")}<input id="f-country" maxlength="2" size="4" placeholder="${t("country_filter")}"></label>
     </div>
     <p class="muted">${t("best_of")}</p>
@@ -342,6 +384,7 @@ async function pageRankings() {
   $("#f-metric").onchange = (e) => { st.metric = e.target.value; load(); };
   $("#f-period").onchange = (e) => { st.period = e.target.value; load(); };
   $("#f-sport").onchange = (e) => { st.sport = e.target.value; load(); };
+  $("#f-source").onchange = (e) => { st.source = e.target.value; load(); };
   $("#f-country").oninput = (e) => { st.country = e.target.value.trim(); if (st.country.length !== 1) load(); };
   load();
 }
@@ -354,18 +397,22 @@ function colorFor(v, max) {
 async function pageSession(id) {
   const { data: s, error } = await sb.from("sessions").select("*, profiles(display_name,country)").eq("id", id).maybeSingle();
   if (error || !s) { app.innerHTML = `<p>${t("not_found")}</p>`; return; }
-  const stat = (k, v, unit) => (v == null ? "" : `<div class="stat"><b>${fmt(v)}</b><small>${t(k)} ${unit}</small></div>`);
+  const stat = (k, v, u) => (v == null ? "" : `<div class="stat"><b>${sv(k, v)}</b><small>${t(k)} ${u}</small></div>`);
   app.innerHTML = `
     <h2>${esc(s.title || "Session")}</h2>
     <p class="muted"><a href="#/user/${s.user_id}">${flag(s.profiles?.country)} ${esc(s.profiles?.display_name || "")}</a>
-      · ${esc(s.session_date)} · ${esc(s.location || "")} · ${esc(s.sport)} · ${t("duration")}: ${secToHMS(s.duration_s || 0)}</p>
-    ${s.photo_url ? `<img class="cover" src="${esc(s.photo_url)}" alt="">` : ""}
+      · ${esc(s.session_date)} · ${esc(s.location || "")} · ${esc(s.sport)} ${s.duration_s ? ` · ${t("duration")}: ${secToHMS(s.duration_s)}` : ""}</p>
+    <p>${srcTag(s)} ${s.big_day ? `<span class="tag big">💨 ${t("bigdays")}</span>` : ""}
+      ${s.wind_avg ? `<span class="tag">${t("wind")} ${sp(s.wind_avg, 0)}${s.wind_gust ? "–" + sp(s.wind_gust, 0) : ""} ${ul()}</span>` : ""}</p>
+    ${(s.source === "manual") ? `<div class="msg warn">${t("manual_hint")}</div>` : ""}
+    ${s.notes ? `<p class="bio">${nl2br(s.notes)}</p>` : ""}
+    ${galleryOf(s).length ? `<div class="gal n${Math.min(3, galleryOf(s).length)}">${galleryOf(s).map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="" loading="lazy"></a>`).join("")}</div>` : ""}
     <div class="stats">
-      ${stat("max_2s", s.max_2s, "kn")}${stat("max_10s", s.max_10s, "kn")}${stat("best_hour", s.best_hour, "kn")}
-      ${stat("best_mile", s.best_mile, "kn")}${stat("best_alpha", s.best_alpha, "kn")}${stat("distance_km", s.distance_km, "km")}
+      ${stat("max_2s", s.max_2s, ul())}${stat("max_10s", s.max_10s, ul())}${stat("best_hour", s.best_hour, ul())}
+      ${stat("best_mile", s.best_mile, ul())}${stat("best_alpha", s.best_alpha, ul())}${stat("distance_km", s.distance_km, "km")}
     </div>
     <div id="map"></div>
-    <h3>${t("track_speed")}</h3><div id="chart"></div>
+    <div id="chartbox"><h3>${t("track_speed")}</h3><div id="chart"></div></div>
     <div class="row" style="margin-top:1rem" id="actions"></div>`;
   const track = s.track || [];
   if (track.length > 1 && window.L) {
@@ -379,9 +426,9 @@ async function pageSession(id) {
     const W = 800, H = 160, n = track.length;
     const pts = track.map((p, i) => `${(i / (n - 1)) * W},${H - 10 - (p[2] / max) * (H - 24)}`).join(" ");
     $("#chart").innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#13a4d8" stroke-width="1.5"/></svg>
-      <p class="muted">max ${fmt(max, 1)} kn</p>`;
+      <p class="muted">max ${sp(max, 1)} ${ul()}</p>`;
   } else {
-    $("#map").remove();
+    $("#map").remove(); $("#chartbox").remove();
   }
   if (user && user.id === s.user_id) {
     $("#actions").innerHTML = `<button class="btn danger" id="del">${t("delete")}</button>`;
@@ -396,36 +443,36 @@ async function pageSession(id) {
 async function pageUser(id) {
   const [{ data: p }, { data: ss }] = await Promise.all([
     sb.from("profiles").select("*").eq("id", id).maybeSingle(),
-    sb.from("sessions").select("id,title,session_date,sport,photo_url,max_2s,max_10s,best_hour,best_mile,best_alpha,distance_km").eq("user_id", id).order("session_date", { ascending: false }).limit(200),
+    sb.from("sessions").select("id,title,session_date,sport,photo_url,max_2s,max_10s,best_hour,best_mile,best_alpha,distance_km,source,photos,big_day").eq("user_id", id).order("session_date", { ascending: false }).limit(200),
   ]);
   if (!p) { app.innerHTML = `<p>${t("not_found")}</p>`; return; }
   const mine = user && user.id === id;
-  const best = (k) => Math.max(...(ss || []).map((r) => r[k] ?? -1));
-  const pb = (k) => { const b = best(k); return b > 0 ? `<div class="stat"><b>${fmt(b)}</b><small>${t(k)}</small></div>` : ""; };
+  const best = (k) => Math.max(...(ss || []).filter((r) => (r.source || "gpx") !== "manual").map((r) => r[k] ?? -1));
+  const pb = (k) => { const b = best(k); return b > 0 ? `<div class="stat"><b>${sv(k, b)}</b><small>${t(k)}${SPEED_KEYS.includes(k) ? " " + ul() : k === "distance_km" ? " km" : ""}</small></div>` : ""; };
   const trio = [["avatar_url", "ph_me"], ["photo_gear", "ph_gear"], ["photo_action", "ph_action"]].filter(([k]) => p[k]);
-  const photos = (ss || []).filter((r) => r.photo_url);
+  const photos = (ss || []).filter((r) => galleryOf(r).length);
   app.innerHTML = `
     <section class="pbanner">
       ${p.photo_action ? `<img src="${esc(p.photo_action)}" alt="">` : ""}
       <div class="pbanner-in">${avatar(p, "xl")}
         <div><h2>${flag(p.country)} ${esc(p.display_name)}</h2><small>${p.home_spot ? "📍 " + esc(p.home_spot) : ""}</small>
-        ${mine ? `<div style="margin-top:.5rem"><a class="btn small" href="#/editprofile">✏️ ${t("edit_profile")}</a></div>` : ""}</div></div>
+        ${mine ? `<div style="margin-top:.5rem"><a class="btn small" href="#/editprofile">${t("edit_profile")}</a></div>` : ""}</div></div>
     </section>
     ${p.bio ? `<p class="bio">${nl2br(p.bio)}</p>` : ""}
     ${p.gear_text ? `<div class="gearline">🧰 ${esc(p.gear_text)}</div>` : ""}
     ${trio.length ? `<div class="trio">${trio.map(([k, l]) => `<figure><img src="${esc(p[k])}" alt="${t(l)}" loading="lazy"><figcaption>${t(l)}</figcaption></figure>`).join("")}</div>` : (mine ? `<div class="msg">${t("photos_hint")} <a href="#/editprofile">${t("edit_profile")}</a></div>` : "")}
     <h3>${t("pbs")}</h3><div class="stats">${METRICS.map(pb).join("")}</div>
-    ${photos.length ? `<h3>📸 ${t("gallery")}</h3><div class="feed">${photos.map((r) => `
-      <a class="pcard" href="#/session/${r.id}">${cover(r.photo_url, r.id)}<div class="badge">${fmt(r.max_2s)} kn</div>
+    ${photos.length ? `<h3>${t("gallery")}</h3><div class="feed">${photos.map((r) => `
+      <a class="pcard" href="#/session/${r.id}">${cover(galleryOf(r)[0], r.id)}<div class="badge${r.source === "manual" ? " self" : ""}">${sp(r.max_2s)} ${ul()}</div>
       <div class="pinfo"><b>${esc(r.title || r.sport)}</b><small>${esc(r.session_date)}</small></div></a>`).join("")}</div>` : ""}
     <h3>${t("sessions_of")}</h3>
-    <div class="card">${ss?.length ? `<table class="rank"><thead><tr><th></th><th>${t("date")}</th><th>${t("title")}</th><th>2 s</th><th>10 s</th><th>${t("distance")}</th></tr></thead><tbody>
-      ${ss.map((r, i) => `<tr><td>${i + 1}</td><td class="muted">${esc(r.session_date)}</td><td><a href="#/session/${r.id}">${esc(r.title || r.sport)}</a></td><td class="num">${fmt(r.max_2s)}</td><td class="num">${fmt(r.max_10s)}</td><td>${fmt(r.distance_km, 1)}</td></tr>`).join("")}
+    <div class="card">${ss?.length ? `<table class="rank"><thead><tr><th></th><th>${t("date")}</th><th>${t("title")}</th><th>2 s (${ul()})</th><th>10 s (${ul()})</th><th>${t("distance")}</th></tr></thead><tbody>
+      ${ss.map((r, i) => `<tr><td>${i + 1}</td><td class="muted">${esc(r.session_date)}</td><td><a href="#/session/${r.id}">${esc(r.title || r.sport)}</a> ${r.source === "manual" ? `<span class="tag self">${t("self_reported")}</span>` : ""}${r.big_day ? " 💨" : ""}</td><td class="num">${sp(r.max_2s)}</td><td class="num">${sp(r.max_10s)}</td><td>${fmt(r.distance_km, 1)}</td></tr>`).join("")}
       </tbody></table>` : `<p class="muted">${t("empty")}</p>`}</div>`;
 }
 
 async function pageRiders() {
-  app.innerHTML = `<h2>🏄 ${t("riders")}</h2><div id="riders" class="riders">${t("loading")}</div>`;
+  app.innerHTML = `<h2>${t("riders")}</h2><div id="riders" class="riders">${t("loading")}</div>`;
   const { data } = await sb.from("profiles").select("*").order("created_at", { ascending: false }).limit(80);
   const rows = (data || []).sort((a, b) => !!b.photo_action - !!a.photo_action);
   $("#riders").innerHTML = rows.length ? rows.map(riderCard).join("") : `<p class="muted">${t("empty")}</p>`;
@@ -438,7 +485,7 @@ async function pageEditProfile() {
   const slot = (k, label) => `<div class="slot"><div class="slot-img" id="pv-${k}">${p[k] ? `<img src="${esc(p[k])}" alt="">` : "📷"}</div>
     <b>${t(label)}</b><label class="btn ghost small">${t("choose_photo")}<input type="file" accept="image/*" data-slot="${k}" hidden></label></div>`;
   app.innerHTML = `
-    <h2>✏️ ${t("edit_profile")}</h2><p class="muted">${t("photos_hint")}</p>
+    <h2>${t("edit_profile")}</h2><p class="muted">${t("photos_hint")}</p>
     <form class="box wide" id="f-prof">
       <div class="slots">${slot("avatar_url", "ph_me")}${slot("photo_gear", "ph_gear")}${slot("photo_action", "ph_action")}</div>
       <label>${t("display_name")}<input name="display_name" required maxlength="40" value="${esc(p.display_name)}"></label>
@@ -476,12 +523,12 @@ async function pageEditProfile() {
 }
 
 async function pageForum() {
-  if (!user) { app.innerHTML = `<h2>💬 ${t("forum")}</h2><div class="msg">${t("forum_login")} <a href="#/login">${t("login")}</a></div>`; return; }
+  if (!user) { app.innerHTML = `<h2>${t("forum")}</h2><div class="msg">${t("forum_login")} <a href="#/login">${t("login")}</a></div>`; return; }
   const st = { cat: "" };
   app.innerHTML = `
-    <h2>💬 ${t("forum")}</h2>
+    <h2>${t("forum")}</h2>
     <div class="chips" id="chips"></div>
-    <details class="card newtopic"><summary>✍️ ${t("new_thread")}</summary>
+    <details class="card newtopic"><summary>${t("new_thread")}</summary>
       <form class="box" id="f-thread" style="box-shadow:none;border:0;padding:.8rem 0 0;max-width:none">
         <label>${t("topic_title")}<input name="title" required minlength="3" maxlength="140"></label>
         <label>${t("category")}<select name="category">${CATS.map((c) => `<option value="${c}">${t("cat_" + c)}</option>`).join("")}</select></label>
@@ -579,21 +626,43 @@ function pageLogin() {
 
 function pageUpload() {
   if (!user) { app.innerHTML = `<h2>${t("upload")}</h2><div class="msg">${t("login_first")} <a href="#/login">${t("login")}</a></div>`; return; }
+  let mode = "gpx", result = null;
   app.innerHTML = `
     <h2>${t("upload")}</h2>
+    <div class="chips" id="modes"><button type="button" class="chip on" data-m="gpx">${t("up_gps")}</button><button type="button" class="chip" data-m="manual">${t("up_manual")}</button></div>
     <form class="box wide" id="f-up">
-      <label>${t("choose_file")}<input type="file" id="file" accept=".gpx,application/gpx+xml,text/xml" required></label>
+      <div class="msg" id="mode-hint">${t("gps_hint")}</div>
+      <label id="gpx-row">${t("choose_file")}<input type="file" id="file" accept=".gpx,application/gpx+xml,text/xml" required></label>
       <div id="preview"></div>
+      <div id="manual-row" hidden>
+        <label>${t("max_speed").replace("kn", ul())}<input type="number" name="max_2s" step="0.1" min="1" max="130"></label>
+        <label>${t("max10_opt").replace("kn", ul())}<input type="number" name="max_10s" step="0.1" min="1" max="130"></label>
+      </div>
       <div id="fields" hidden>
         <label>${t("title")}<input name="title" maxlength="80"></label>
         <label>${t("location")}<input name="location" maxlength="80"></label>
         <label>${t("sport")}<select name="sport">${SPORTS.map((s) => `<option>${s}</option>`).join("")}</select></label>
         <label>${t("date")}<input type="date" name="session_date" required></label>
-        <label>${t("photo")}<input type="file" id="photo" accept="image/*"></label>
+        <div class="two"><label>${t("wind_avg").replace("kn", ul())}<input type="number" name="wind_avg" step="1" min="0" max="80"></label>
+        <label>${t("wind_gust").replace("kn", ul())}<input type="number" name="wind_gust" step="1" min="0" max="100"></label></div>
+        <label class="check"><input type="checkbox" name="big_day"> <span><b>${t("big_day")}</b><small>${t("big_day_hint")}</small></span></label>
+        <label>${t("notes")}<textarea name="notes" rows="3" maxlength="800"></textarea></label>
+        <label>${t("photos_multi")}<input type="file" id="photos" accept="image/*" multiple></label>
         <button class="btn" id="save">${t("save")}</button>
       </div>
     </form>`;
-  let result = null;
+  const fieldsShow = () => { $("#fields").hidden = mode === "gpx" ? !result : false; };
+  $$("#modes .chip").forEach((c) => (c.onclick = () => {
+    mode = c.dataset.m;
+    $$("#modes .chip").forEach((x) => x.classList.toggle("on", x === c));
+    $("#gpx-row").hidden = $("#preview").hidden = mode !== "gpx";
+    $("#file").required = mode === "gpx";
+    $("#manual-row").hidden = mode !== "manual";
+    $("#mode-hint").className = "msg" + (mode === "manual" ? " warn" : "");
+    $("#mode-hint").textContent = t(mode === "manual" ? "manual_hint" : "gps_hint");
+    if (mode === "manual" && !$("#f-up [name=session_date]").value) $("#f-up [name=session_date]").value = new Date().toISOString().slice(0, 10);
+    fieldsShow();
+  }));
   $("#file").onchange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -601,34 +670,42 @@ function pageUpload() {
     try {
       const a = analyze(parseGPX(await file.text()));
       result = a;
-      $("#preview").innerHTML = `<div class="stats">${METRICS.map((k) => (a[k] == null ? "" : `<div class="stat"><b>${fmt(a[k])}</b><small>${t(k)}</small></div>`)).join("")}</div>`;
-      $("#fields").hidden = false;
+      $("#preview").innerHTML = `<div class="stats">${METRICS.map((k) => (a[k] == null ? "" : `<div class="stat"><b>${sv(k, a[k])}</b><small>${t(k)}</small></div>`)).join("")}</div>`;
       $("#f-up [name=session_date]").value = a.start.slice(0, 10);
       if (!$("#f-up [name=title]").value) $("#f-up [name=title]").value = file.name.replace(/\.gpx$/i, "");
     } catch (err) {
-      result = null; $("#fields").hidden = true;
+      result = null;
       $("#preview").innerHTML = `<div class="msg err">${esc(t("short"))}</div>`;
     }
+    fieldsShow();
   };
+  const fail = (m) => { $("#save").disabled = false; $("#preview").hidden = false; $("#preview").insertAdjacentHTML("beforeend", `<div class="msg err">${esc(m)}</div>`); };
   $("#f-up").onsubmit = async (e) => {
     e.preventDefault();
-    if (!result) return;
     const f = Object.fromEntries(new FormData(e.target));
-    $("#save").disabled = true;
-    let photo_url = null;
-    const pf = $("#photo").files[0];
-    if (pf) {
-      try { photo_url = await uploadPhoto(pf); }
-      catch (err) { $("#save").disabled = false; $("#preview").insertAdjacentHTML("beforeend", `<div class="msg err">${esc(err.message || err)}</div>`); return; }
+    const num = (v) => (v === "" || v == null ? null : +v);
+    let row;
+    if (mode === "gpx") {
+      if (!result) return;
+      row = { source: "gpx", max_2s: result.max_2s, max_10s: result.max_10s, best_hour: result.best_hour, best_mile: result.best_mile,
+        best_alpha: result.best_alpha, distance_km: result.distance_km, duration_s: result.duration_s, track: result.track };
+    } else {
+      const v = num(f.max_2s) && toKn(num(f.max_2s));
+      if (!v) return alert(t("speed_needed"));
+      if (v > 70) return alert(t("too_fast").replace("70 kn", sp(70, 0) + " " + ul()));
+      row = { source: "manual", max_2s: v, max_10s: num(f.max_10s) && toKn(num(f.max_10s)) };
     }
-    const row = {
-      photo_url,
+    $("#save").disabled = true;
+    const photos = [];
+    try { for (const pf of [...$("#photos").files].slice(0, 3)) photos.push(await uploadPhoto(pf)); }
+    catch (err) { return fail(err.message || err); }
+    Object.assign(row, {
       user_id: user.id, title: f.title, location: f.location, sport: f.sport, session_date: f.session_date,
-      max_2s: result.max_2s, max_10s: result.max_10s, best_hour: result.best_hour, best_mile: result.best_mile,
-      best_alpha: result.best_alpha, distance_km: result.distance_km, duration_s: result.duration_s, track: result.track,
-    };
+      wind_avg: num(f.wind_avg) && toKn(num(f.wind_avg)), wind_gust: num(f.wind_gust) && toKn(num(f.wind_gust)), big_day: !!f.big_day, notes: f.notes || null,
+      photos, photo_url: photos[0] || null,
+    });
     const { data, error } = await sb.from("sessions").insert(row).select("id").single();
-    if (error) { $("#save").disabled = false; $("#preview").insertAdjacentHTML("beforeend", `<div class="msg err">${esc(error.message)}</div>`); return; }
+    if (error) return fail(error.message);
     location.hash = `#/session/${data.id}`;
   };
 }
