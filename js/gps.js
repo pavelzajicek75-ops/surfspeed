@@ -29,6 +29,27 @@ export function parseGPX(text) {
   return pts;
 }
 
+// Parses Garmin/Strava TCX text into [{lat, lon, t(ms)}]
+export function parseTCX(text) {
+  const pts = [];
+  const re = /<Trackpoint>([\s\S]*?)<\/Trackpoint>/g;
+  let m;
+  while ((m = re.exec(text))) {
+    const tm = /<Time>\s*([^<\s]+)\s*<\/Time>/.exec(m[1]);
+    const la = /<LatitudeDegrees>\s*([^<\s]+)\s*<\/LatitudeDegrees>/.exec(m[1]);
+    const lo = /<LongitudeDegrees>\s*([^<\s]+)\s*<\/LongitudeDegrees>/.exec(m[1]);
+    if (!tm || !la || !lo) continue;
+    const t = Date.parse(tm[1]);
+    if (!Number.isNaN(t)) pts.push({ lat: +la[1], lon: +lo[1], t });
+  }
+  return pts;
+}
+
+// GPX or TCX, detected from the content
+export function parseTrack(text) {
+  return /<TrainingCenterDatabase|<Trackpoint>/.test(text) ? parseTCX(text) : parseGPX(text);
+}
+
 const r2 = (x) => (x == null ? null : Math.round(x * 100) / 100);
 
 // Returns best speeds in knots, distance in km, and a downsampled track.
@@ -106,6 +127,7 @@ export function analyze(raw) {
     start: new Date(p[0].t).toISOString(),
     duration_s: Math.round(t[n - 1] - t[0]),
     distance_km: r2(d[n - 1] / 1000),
+    max_peak: kn(bestByTime(1)), // top speed over a 1 s window
     max_2s: kn(bestByTime(2)),
     max_10s: kn(bestByTime(10)),
     best_hour: kn(bestByTime(3600)),

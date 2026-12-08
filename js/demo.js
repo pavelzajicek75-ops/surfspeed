@@ -111,10 +111,14 @@ export function createDemoClient() {
     { id: 4, thread_id: 2, user_id: "u1", created_at: hoursAgo(9), body: "Sobotu mám volnou, jedu! Dáme společnou session do žebříčku." },
     { id: 5, thread_id: 3, user_id: "u5", created_at: hoursAgo(70), body: "Telefony mívají horší anténu a vyšší šum, hodinky se Sirf/Doppler jsou přesnější." },
   ];
+  sessions.forEach((x) => { if (x.source !== "manual" && x.max_2s) x.max_peak = Math.round(x.max_2s * 106) / 100; });
   profiles.forEach((p) => { p.approved = true; p.created_at = p.created_at || hoursAgo(500); });
   profiles.find((p) => p.id === "u1").is_admin = true;
   profiles.push({ id: "u99", display_name: "Nový Člen", country: "CZ", home_spot: "Lipno", approved: false, created_at: hoursAgo(3) });
-  const db = { profiles, sessions, forum_threads, forum_posts };
+  sessions.forEach((x, i) => { x.sail_m2 = [4.7, 5.3, 6.2, 7.0][i % 4]; });
+  profiles.forEach((x, i) => { x.weight_kg = [68, 75, 82, 90][i % 4]; });
+  sessions.forEach((x) => { if (Array.isArray(x.track) && x.track.length) { const m = x.track[Math.floor(x.track.length / 2)]; x.lat = m[0]; x.lon = m[1]; } });
+  const db = { profiles, sessions, forum_threads, forum_posts, session_likes: [], session_comments: [{ id: 1, session_id: 900, user_id: "u2", body: "Pecka! Kolik jsi měl plachtu?", created_at: hoursAgo(5) }], reports: [{ id: 1, user_id: "u3", kind: "session", target_id: "901", reason: "Ruční zadání, pochybný údaj", resolved: false, created_at: hoursAgo(2) }] };
   const me = "u1";
   let nextId = 5000;
   const blobs = new Map();
@@ -139,10 +143,11 @@ export function createDemoClient() {
       let rows = db[tbl];
       if (this.op === "insert") {
         const now = new Date().toISOString();
-        const r = { id: nextId++, created_at: now, ...(tbl === "forum_threads" ? { last_post_at: now } : {}), ...this.payload };
-        db[tbl].unshift(r);
+        const made = (Array.isArray(this.payload) ? this.payload : [this.payload]).map((pl) => ({ id: nextId++, created_at: now, ...(tbl === "forum_threads" ? { last_post_at: now } : {}), ...pl }));
+        made.forEach((m) => db[tbl].unshift(m));
+        const r = made[0];
         if (tbl === "forum_posts") { const th = db.forum_threads.find((x) => x.id == r.thread_id); if (th) th.last_post_at = now; }
-        rows = [r];
+        rows = made;
       } else {
         rows = rows.filter((r) => this.f.every((fn) => fn(r)));
         if (this.op === "update") rows.forEach((r) => Object.assign(r, this.payload));
