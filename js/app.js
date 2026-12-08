@@ -36,6 +36,14 @@ const TXT = {
     b_first: "First session", b_s10: "10 sessions", b_s50: "50 sessions", b_k40: "40 km/h", b_k60: "60 km/h", b_k80: "80 km/h", b_k100: "100 km/h", b_big: "Big day", b_photo: "Photographer", b_km100: "100 km sailed",
     likes: "Likes", comments: "Comments", comment_ph: "Write a comment…", send: "Send", report: "Report", reported: "Thanks – the administrator will have a look.", report_reason: "What is wrong? (short reason)", login_to_react: "Sign in (and get approved) to like and comment.",
     reports: "Reports", resolve: "Resolved", delete_target: "Delete content", export: "Export", export_members: "Members (CSV)", export_sessions: "Sessions (CSV)", no_reports: "No open reports.",
+    theme_dark: "Dark mode", search: "Search…", invite_link: "Invite link", invite_new: "New invite link (10 uses)", invite_copy: "Copy", invite_copied: "Copied!", invites: "Invitations", uses: "uses",
+    my_stats: "My progress", days_water: "Days on the water", total_km: "Total distance (km)", fav_spot: "Favourite spot", progress: "Top speed per session",
+    teams: "Teams", team_new: "Create a team", team_name: "Team name", team_desc: "Short description", team_join: "Join", team_leave: "Leave", team_members: "Members", team_rank: "Team ranking", create: "Create",
+    challenges: "Challenges", challenge_new: "New challenge", ch_title: "Title", ch_desc: "Description", ch_from: "From", ch_to: "To", ch_active: "Challenge of the week", ch_open: "Show ranking", ch_ended: "ended", ch_winner: "Winner",
+    follow: "Follow", unfollow: "Following ✓", following_feed: "From riders you follow", new_pb: "New personal best! 🎉",
+    inactive: "no sessions", inactive_all: "Revoke approval of all inactive", inactive_note: "Members without a session for 30+ days",
+    record: "Record with phone", rec_start: "Start recording", rec_stop: "Stop and save", rec_now: "Now", rec_max: "Max", rec_pts: "points", rec_hint: "Keep this screen open and the phone in a waterproof pouch. Phone GPS is less accurate than a watch – use it for fun and to try the site.", rec_nogps: "This device or browser has no GPS access.", rec_denied: "Location permission was denied.",
+    more: "More", home: "Home", install_app: "Install the app", install_ios: "On iPhone: Share → Add to Home Screen", close: "Close", back: "Back", theme: "Theme",
     explore: "Explore rankings", top_year: "Top 10 – year", top_month: "Top 10 – month", latest: "Latest sessions",
     rank: "#", name: "Name", cc: "Country", speed: "Speed (kn)", date: "Date", distance: "Distance (km)",
     metric: "Category", period: "Period", sport: "Sport", all_time: "All time", year: "This year", month: "This month",
@@ -90,6 +98,14 @@ const TXT = {
     b_first: "První session", b_s10: "10 session", b_s50: "50 session", b_k40: "40 km/h", b_k60: "60 km/h", b_k80: "80 km/h", b_k100: "100 km/h", b_big: "Big day", b_photo: "Fotograf", b_km100: "100 km najeto",
     likes: "Líbí se", comments: "Komentáře", comment_ph: "Napiš komentář…", send: "Odeslat", report: "Nahlásit", reported: "Díky – správce se na to podívá.", report_reason: "Co je špatně? (stručný důvod)", login_to_react: "Přihlas se (a nech si schválit účet), abys mohl dávat lajky a komentovat.",
     reports: "Hlášení", resolve: "Vyřešeno", delete_target: "Smazat obsah", export: "Export", export_members: "Členové (CSV)", export_sessions: "Session (CSV)", no_reports: "Žádná otevřená hlášení.",
+    theme_dark: "Tmavý režim", search: "Hledat…", invite_link: "Pozvánkový odkaz", invite_new: "Nový pozvánkový odkaz (10 použití)", invite_copy: "Kopírovat", invite_copied: "Zkopírováno!", invites: "Pozvánky", uses: "použití",
+    my_stats: "Můj vývoj", days_water: "Dní na vodě", total_km: "Najeto celkem (km)", fav_spot: "Oblíbený spot", progress: "Nejvyšší rychlost v čase",
+    teams: "Týmy", team_new: "Založit tým", team_name: "Název týmu", team_desc: "Krátký popis", team_join: "Vstoupit", team_leave: "Odejít", team_members: "Členové", team_rank: "Žebříček týmu", create: "Vytvořit",
+    challenges: "Výzvy", challenge_new: "Nová výzva", ch_title: "Název", ch_desc: "Popis", ch_from: "Od", ch_to: "Do", ch_active: "Výzva týdne", ch_open: "Ukázat žebříček", ch_ended: "skončila", ch_winner: "Vítěz",
+    follow: "Sledovat", unfollow: "Sleduješ ✓", following_feed: "Od jezdců, které sleduješ", new_pb: "Nový osobní rekord! 🎉",
+    inactive: "bez session", inactive_all: "Odebrat schválení všem neaktivním", inactive_note: "Členové bez session déle než 30 dní",
+    record: "Nahrát z telefonu", rec_start: "Spustit záznam", rec_stop: "Ukončit a uložit", rec_now: "Teď", rec_max: "Max", rec_pts: "bodů", rec_hint: "Nech tuto obrazovku otevřenou a telefon v nepromokavém pouzdru. GPS v telefonu je méně přesná než v hodinkách – hodí se pro zábavu a vyzkoušení webu.", rec_nogps: "Toto zařízení nebo prohlížeč nemá přístup ke GPS.", rec_denied: "Přístup k poloze byl zamítnut.",
+    more: "Více", home: "Domů", install_app: "Nainstalovat aplikaci", install_ios: "Na iPhonu: Sdílet → Přidat na plochu", close: "Zavřít", back: "Zpět", theme: "Vzhled",
     explore: "Zobrazit žebříčky", top_year: "Top 10 – rok", top_month: "Top 10 – měsíc", latest: "Poslední session",
     rank: "#", name: "Jméno", cc: "Země", speed: "Rychlost (kn)", date: "Datum", distance: "Vzdálenost (km)",
     metric: "Kategorie", period: "Období", sport: "Sport", all_time: "Celkově", year: "Tento rok", month: "Tento měsíc",
@@ -176,6 +192,11 @@ if (configured) {
   sb = createDemoClient();
 }
 /*END_SB_INIT*/
+let theme = (() => { try { return localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); } catch { return "light"; } })();
+document.documentElement.dataset.theme = theme;
+let deferredInstall = null;
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstall = e; try { renderNav(); } catch {} });
+const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone;
 let user = null;
 let me = null; // own profile row (approved / is_admin)
 let pendingCount = 0;
@@ -186,6 +207,12 @@ async function loadMe() {
   if (!user) return;
   const { data } = await sb.from("profiles").select("id,approved,is_admin").eq("id", user.id).maybeSingle();
   me = data || null;
+  let inv = null; try { inv = localStorage.getItem("invite"); } catch {}
+  if (inv && me && me.approved === false) {
+    const r = await sb.rpc("redeem_invite", { p_code: inv });
+    if (r.data === true) { me.approved = true; }
+    try { localStorage.removeItem("invite"); } catch {}
+  }
   if (isAdmin()) { const r = await sb.from("profiles").select("id").eq("approved", false); pendingCount = r.data?.length || 0; }
 }
 
@@ -306,21 +333,55 @@ function renderNav() {
   const h = location.hash || "#/";
   const link = (href, label) => `<a href="${href}" class="${h.startsWith(href) && (href !== "#/" || h === "#/") ? "active" : ""}">${label}</a>`;
   $("#nav").innerHTML = `
+    <span class="navlinks">
     ${link("#/rankings", t("rankings"))}
     ${link("#/riders", t("riders"))}
     ${link("#/spots", t("spots"))}
+    ${link("#/teams", t("teams"))}
     ${link("#/forum", t("forum"))}
     ${link("#/upload", t("upload"))}
     ${link("#/info", t("info"))}
     ${isAdmin() ? link("#/admin", t("admin") + (pendingCount ? ` <span class="cnt">${pendingCount}</span>` : "")) : ""}
     ${user ? `<a href="#/user/${user.id}">👤</a><button class="link" id="logout">${t("logout")}</button>` : link("#/login", t("login"))}
+    </span>
+    <button class="link" id="theme" title="${t("theme")}">${theme === "dark" ? "☀️" : "🌙"}</button>
     <button class="link" id="unit" title="Units">${ul()}</button>
     <span class="lang" role="group" aria-label="Language"><button data-l="cs" class="${lang === "cs" ? "on" : ""}">CZ</button><button data-l="en" class="${lang === "en" ? "on" : ""}">EN</button></span>`;
   $$("#nav .lang button").forEach((b) => (b.onclick = () => { lang = b.dataset.l; localStorage.setItem("lang", lang); document.documentElement.lang = lang; route(); }));
   const ft = $("footer"); if (ft) ft.innerHTML = lang === "cs" ? "Vytvořil <b>Zajda</b> · SpeedLog · rychlost v km/h, uzlech nebo mph · zdarma &amp; open" : "Made by <b>Zajda</b> · SpeedLog · speeds in km/h, kn or mph · free &amp; open";
   $("#unit").onclick = () => { const o = Object.keys(UNITS); unit = o[(o.indexOf(unit) + 1) % o.length]; try { localStorage.setItem("unit", unit); } catch {} route(); };
+  $("#theme").onclick = () => { theme = theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = theme; try { localStorage.setItem("theme", theme); } catch {} renderNav(); };
   const lo = $("#logout");
   if (lo) lo.onclick = async () => { await sb.auth.signOut(); location.hash = "#/"; };
+  renderTabbar(h);
+}
+
+/* ---------- mobile bottom bar ---------- */
+function renderTabbar(h) {
+  let bar = $("#tabbar");
+  if (!bar) { bar = document.createElement("nav"); bar.id = "tabbar"; document.body.appendChild(bar); }
+  const tab = (href, ic, label, extra = "") => `<a href="${href}" class="${extra}${h === href || (href !== "#/" && h.startsWith(href)) ? " on" : ""}"><i>${ic}</i><span>${label}</span></a>`;
+  bar.innerHTML = `${tab("#/", "🏠", t("home"))}${tab("#/rankings", "🏆", t("rankings"))}${tab("#/upload", "＋", t("upload"), "plus")}${tab("#/spots", "📍", t("spots"))}<button id="more"><i>☰</i><span>${t("more")}</span></button>`;
+  $("#more").onclick = openMore;
+}
+function openMore() {
+  $("#sheet")?.remove();
+  const l = (href, ic, label) => `<a href="${href}"><i>${ic}</i>${label}</a>`;
+  const sh = document.createElement("div");
+  sh.id = "sheet";
+  sh.innerHTML = `<div class="sheet-bg"></div><div class="sheet-body">
+    ${l("#/riders", "🏄", t("riders"))}${l("#/forum", "💬", t("forum"))}${l("#/teams", "👥", t("teams"))}${l("#/challenges", "🎯", t("challenges"))}${l("#/record", "📱", t("record"))}${l("#/info", "ℹ️", t("info"))}
+    ${user ? l("#/user/" + user.id, "👤", t("my_stats")) : l("#/login", "🔑", t("login"))}
+    ${isAdmin() ? l("#/admin", "🛠", t("admin") + (pendingCount ? ` (${pendingCount})` : "")) : ""}
+    ${deferredInstall ? `<button id="inst"><i>📲</i>${t("install_app")}</button>` : (!isStandalone() && /iphone|ipad/i.test(navigator.userAgent) ? `<p class="muted">${t("install_ios")}</p>` : "")}
+    ${user ? `<button id="lo2"><i>🚪</i>${t("logout")}</button>` : ""}
+    <button id="shclose" class="btn ghost">${t("close")}</button></div>`;
+  document.body.appendChild(sh);
+  const close = () => sh.remove();
+  sh.querySelector(".sheet-bg").onclick = close; $("#shclose").onclick = close;
+  sh.querySelectorAll("a").forEach((a) => (a.onclick = close));
+  if ($("#inst")) $("#inst").onclick = async () => { close(); deferredInstall.prompt(); deferredInstall = null; };
+  if ($("#lo2")) $("#lo2").onclick = async () => { close(); await sb.auth.signOut(); location.hash = "#/"; };
 }
 
 /* ---------- pages ---------- */
@@ -369,6 +430,8 @@ async function pageHome() {
         <div class="g-read"><b id="g-num" data-n="0">0</b><span>${ul()}</span><small id="g-who">${t("podium")}</small></div></div>
     </section>
     <div class="ticker" id="ticker" hidden><div class="tk-track" id="tk"></div></div>
+    <div id="chbanner"></div>
+    <div id="follfeed"></div>
     <h2>${t("podium")}</h2><div id="podium" class="podium">${t("loading")}</div>
     <h2>${t("meet")}<a class="btn ghost small" href="#/riders">${t("all")}</a></h2><div id="riders" class="riders">${t("loading")}</div>
     <h2>${t("bigdays")}<small class="sub">${t("bigdays_sub")}</small></h2><div id="bigdays" class="feed">${t("loading")}</div>
@@ -421,6 +484,18 @@ async function pageHome() {
     : `<p class="muted">${t("empty")}</p>`;
   $("#bigdays").innerHTML = bd.data?.length ? bd.data.map(bigDayCard).join("") : `<p class="muted">${t("empty")}</p>`;
   { const im = new Image(); im.onload = () => { const h = $(".hero"); if (h) { h.style.setProperty("--hero-img", `url(${im.src})`); h.classList.add("photo"); } }; im.src = "img/hero.jpg"; }
+  const today = new Date().toISOString().slice(0, 10);
+  sb.from("challenges").select("*").lte("starts", today).gte("ends", today).order("ends", { ascending: true }).limit(1).then(({ data: ch }) => {
+    if (ch?.[0] && $("#chbanner")) $("#chbanner").innerHTML = `<a class="chbanner" href="#/challenge/${ch[0].id}"><b>🎯 ${t("ch_active")}</b> ${esc(ch[0].title)} <span class="btn small">${t("ch_open")}</span></a>`;
+  });
+  if (user && isApproved()) {
+    sb.from("follows").select("followed_id").eq("follower_id", user.id).then(async ({ data: fw }) => {
+      const ids = (fw || []).map((x) => x.followed_id);
+      if (!ids.length || !$("#follfeed")) return;
+      const { data: fs } = await sb.from("sessions").select("id,title,location,sport,session_date,max_2s,photo_url,photos,source,profiles(display_name,country,avatar_url)").in("user_id", ids).order("created_at", { ascending: false }).limit(6);
+      if (fs?.length && $("#follfeed")) $("#follfeed").innerHTML = `<h2>${t("following_feed")}</h2><div class="feed">${fs.map((r) => `<a class="pcard" href="#/session/${r.id}">${cover(galleryOf(r)[0], r.id)}<div class="badge">${sp(r.max_2s)} ${ul()}</div><div class="pinfo"><div class="who">${avatar(r.profiles)}<b>${esc(r.profiles?.display_name || "?")}</b></div><small>${esc(r.title || r.sport)} · ${esc(r.session_date)}</small></div></a>`).join("")}</div>`;
+    });
+  }
   $("#h-year").innerHTML = rankTable(y, "max_2s");
   $("#h-month").innerHTML = rankTable(m, "max_2s");
 }
@@ -513,6 +588,7 @@ async function pageSession(id) {
   });
   $("#cmp").onchange = (e) => { if (e.target.value) location.hash = `#/compare/${s.id}/${e.target.value}`; };
   socialBlock(s);
+  try { if (sessionStorage.getItem("pb") === String(s.id)) { sessionStorage.removeItem("pb"); confetti(); $("#social").insertAdjacentHTML("beforebegin", `<div class="msg pbmsg">🏆 ${t("new_pb")}</div>`); } } catch {}
 }
 
 async function reportIt(kind, id) {
@@ -626,6 +702,117 @@ async function pageCompare(a, b) {
     <div class="card"><table class="rank"><thead><tr><th></th><th>${esc(A.profiles?.display_name || "A")}</th><th>${esc(B.profiles?.display_name || "B")}</th></tr></thead><tbody>${METRICS.map(row).join("")}</tbody></table></div>`;
 }
 
+
+/* ---------- teams ---------- */
+async function bestPerUser(ids, from, to) {
+  if (!ids.length) return [];
+  let q = sb.from("sessions").select("id,user_id,session_date,max_2s,source,profiles(display_name,country,avatar_url)").in("user_id", ids).not("max_2s", "is", null).order("max_2s", { ascending: false }).limit(1000);
+  if (from) q = q.gte("session_date", from).lte("session_date", to);
+  const { data } = await q;
+  const seen = new Set(), out = [];
+  for (const r of data || []) { if ((r.source || "gpx") === "manual" || seen.has(r.user_id)) continue; seen.add(r.user_id); out.push(r); }
+  return out;
+}
+async function pageTeams() {
+  app.innerHTML = `<h2>${t("teams")}</h2><div id="tl">${t("loading")}</div>`;
+  const [tm, mb] = await Promise.all([sb.from("teams").select("id,name,description").order("name", { ascending: true }).limit(200), sb.from("team_members").select("team_id,user_id")]);
+  const n = {}; (mb.data || []).forEach((m) => (n[m.team_id] = (n[m.team_id] || 0) + 1));
+  const can = user && isApproved();
+  $("#tl").innerHTML = `<div class="grid">${(tm.data || []).map((x) => `<a class="card teamcard" href="#/team/${x.id}"><h3>👥 ${esc(x.name)}</h3><p class="muted">${esc(x.description || "")}</p><b>${n[x.id] || 0}</b> ${t("team_members")}</a>`).join("") || `<p class="muted">${t("empty")}</p>`}</div>
+    ${can ? `<h3>${t("team_new")}</h3><form class="box" id="f-team"><label>${t("team_name")}<input name="name" required minlength="2" maxlength="40"></label><label>${t("team_desc")}<input name="description" maxlength="140"></label><button class="btn">${t("create")}</button></form>` : ""}`;
+  if (can) $("#f-team").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    const { data, error } = await sb.from("teams").insert({ name: f.name.trim(), description: f.description || null, created_by: user.id }).select("id").single();
+    if (error) return alert(error.message);
+    await sb.from("team_members").insert({ team_id: data.id, user_id: user.id });
+    location.hash = `#/team/${data.id}`;
+  };
+}
+async function pageTeam(id) {
+  const [{ data: tm }, { data: mb }] = await Promise.all([sb.from("teams").select("*").eq("id", id).maybeSingle(), sb.from("team_members").select("user_id,profiles(display_name,country,avatar_url)").eq("team_id", id)]);
+  if (!tm) { app.innerHTML = `<p>${t("not_found")}</p>`; return; }
+  const ids = (mb || []).map((m) => m.user_id);
+  const mine = user && ids.includes(user.id);
+  const rank = await bestPerUser(ids);
+  app.innerHTML = `<h2>👥 ${esc(tm.name)}</h2><p class="muted">${esc(tm.description || "")}</p><p><a href="#/teams">← ${t("teams")}</a></p>
+    ${user && isApproved() ? `<p><button class="btn small ${mine ? "ghost" : ""}" id="tj">${mine ? t("team_leave") : t("team_join")}</button>${(user.id === tm.created_by || isAdmin()) ? ` <button class="btn small danger" id="td">${t("del")}</button>` : ""}</p>` : ""}
+    <h3>${t("team_rank")}</h3><div class="card">${rankTable(rank, "max_2s")}</div>
+    <h3>${t("team_members")} (${ids.length})</h3><div class="riders">${(mb || []).map((m) => riderCard({ id: m.user_id, ...m.profiles })).join("")}</div>`;
+  if ($("#tj")) $("#tj").onclick = async () => {
+    if (mine) await sb.from("team_members").delete().eq("team_id", id).eq("user_id", user.id);
+    else await sb.from("team_members").insert({ team_id: +id, user_id: user.id });
+    pageTeam(id);
+  };
+  if ($("#td")) $("#td").onclick = async () => { if (!confirm(t("confirm_del"))) return; await sb.from("teams").delete().eq("id", id); location.hash = "#/teams"; };
+}
+
+/* ---------- challenges ---------- */
+async function pageChallenges() {
+  const { data } = await sb.from("challenges").select("*").order("ends", { ascending: false }).limit(50);
+  const today = new Date().toISOString().slice(0, 10);
+  app.innerHTML = `<h2>${t("challenges")}</h2>${(data || []).map((c) => `<a class="arow" href="#/challenge/${c.id}"><div><b>🎯 ${esc(c.title)}</b><small class="muted">${esc(c.starts)} → ${esc(c.ends)}${c.ends < today ? " · " + t("ch_ended") : ""}</small></div></a>`).join("") || `<p class="muted">${t("empty")}</p>`}`;
+}
+async function pageChallenge(id) {
+  const { data: c } = await sb.from("challenges").select("*").eq("id", id).maybeSingle();
+  if (!c) { app.innerHTML = `<p>${t("not_found")}</p>`; return; }
+  const { data } = await sb.from("sessions").select("id,user_id,session_date,max_2s,source,profiles(display_name,country,avatar_url)").gte("session_date", c.starts).lte("session_date", c.ends).not("max_2s", "is", null).order("max_2s", { ascending: false }).limit(500);
+  const seen = new Set(), rank = [];
+  for (const r of data || []) { if ((r.source || "gpx") === "manual" || seen.has(r.user_id)) continue; seen.add(r.user_id); rank.push(r); }
+  const ended = c.ends < new Date().toISOString().slice(0, 10);
+  app.innerHTML = `<h2>🎯 ${esc(c.title)}</h2><p class="muted">${esc(c.starts)} → ${esc(c.ends)}${ended ? " · " + t("ch_ended") : ""}</p><p>${nl2br(c.description || "")}</p>
+    ${ended && rank[0] ? `<div class="msg">👑 ${t("ch_winner")}: <b>${esc(rank[0].profiles?.display_name || "?")}</b> – ${sp(rank[0].max_2s)} ${ul()}</div>` : ""}
+    <div class="card">${rankTable(rank, "max_2s")}</div><p><a href="#/challenges">← ${t("challenges")}</a></p>`;
+}
+
+/* ---------- confetti ---------- */
+function confetti() {
+  const c = document.createElement("canvas");
+  c.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:99";
+  c.width = innerWidth; c.height = innerHeight; document.body.appendChild(c);
+  const g = c.getContext("2d"), cols = ["#ff5a1f", "#ffd23f", "#1d2cf0", "#4b63ff", "#fff"];
+  const ps = Array.from({ length: 160 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * 0.5, vx: (Math.random() - 0.5) * 4, vy: 2 + Math.random() * 5, w: 6 + Math.random() * 8, h: 4 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, c: cols[(Math.random() * cols.length) | 0] }));
+  const t0 = performance.now();
+  (function tick(now) {
+    g.clearRect(0, 0, c.width, c.height);
+    ps.forEach((p) => { p.x += p.vx; p.y += p.vy; p.r += p.vr; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); g.restore(); });
+    if (now - t0 < 3800) requestAnimationFrame(tick); else c.remove();
+  })(t0);
+}
+
+/* ---------- record with the phone ---------- */
+function pageRecord() {
+  if (!user) { app.innerHTML = `<h2>${t("record")}</h2><div class="msg">${t("login_first")} <a href="#/login">${t("login")}</a></div>`; return; }
+  app.innerHTML = `<h2>${t("record")}</h2><div class="msg warn">${t("rec_hint")}</div>
+    <div class="recbox"><div class="rec-big"><b id="rc-now">0.0</b><small>${ul()}</small></div>
+    <p class="muted">${t("rec_max")}: <b id="rc-max">0.0</b> ${ul()} · <span id="rc-n">0</span> ${t("rec_pts")}</p>
+    <button class="btn" id="rc-go">${t("rec_start")}</button></div><div id="rc-msg"></div>`;
+  let pts = [], wid = null, lock = null, mx = 0;
+  const stop = async () => {
+    if (wid != null) navigator.geolocation.clearWatch(wid);
+    try { await lock?.release(); } catch {}
+    wid = null;
+    if (pts.length < 10) { $("#rc-msg").innerHTML = `<div class="msg err">${t("short")}</div>`; $("#rc-go").textContent = t("rec_start"); return; }
+    try {
+      const a = analyze(pts);
+      sessionStorage.setItem("recorded", JSON.stringify([{ name: "Phone " + new Date().toISOString().slice(0, 16).replace("T", " "), a }]));
+      location.hash = "#/upload";
+    } catch { $("#rc-msg").innerHTML = `<div class="msg err">${t("short")}</div>`; }
+  };
+  $("#rc-go").onclick = async () => {
+    if (wid != null) return stop();
+    if (!navigator.geolocation) { $("#rc-msg").innerHTML = `<div class="msg err">${t("rec_nogps")}</div>`; return; }
+    try { lock = await navigator.wakeLock?.request("screen"); } catch {}
+    pts = []; mx = 0; $("#rc-go").textContent = t("rec_stop");
+    wid = navigator.geolocation.watchPosition((pos) => {
+      pts.push({ lat: pos.coords.latitude, lon: pos.coords.longitude, t: pos.timestamp });
+      const v = (pos.coords.speed || 0) * 1.943844;
+      mx = Math.max(mx, v);
+      $("#rc-now").textContent = sp(v, 1); $("#rc-max").textContent = sp(mx, 1); $("#rc-n").textContent = pts.length;
+    }, () => { $("#rc-msg").innerHTML = `<div class="msg err">${t("rec_denied")}</div>`; }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+  };
+}
+
 /* ---------- spots ---------- */
 const spotKey = (l) => String(l || "").trim().toLowerCase();
 async function spotRows() {
@@ -634,7 +821,7 @@ async function spotRows() {
   return (data || []).filter((r) => spotKey(r.location));
 }
 async function pageSpots() {
-  app.innerHTML = `<h2>${t("spots")}<small class="sub">${t("spots_sub")}</small></h2><div id="smap" class="smap" hidden></div><div id="spots" class="feed">${t("loading")}</div>`;
+  app.innerHTML = `<h2>${t("spots")}<small class="sub">${t("spots_sub")}</small></h2><input id="q" class="search" type="search" placeholder="${t("search")}"><div id="smap" class="smap" hidden></div><div id="spots" class="feed">${t("loading")}</div>`;
   const rows = await spotRows();
   const g = new Map();
   for (const r of rows) {
@@ -647,9 +834,11 @@ async function pageSpots() {
     g.set(k, o);
   }
   const list = [...g.values()].sort((a, b) => b.n - a.n);
-  $("#spots").innerHTML = list.length ? list.map((o) => `<a class="pcard" href="#/spot/${encodeURIComponent(o.name)}">${cover(o.photo, o.name)}
+  const drawSpots = () => { const q = $("#q").value.trim().toLowerCase(); const fl = list.filter((o) => !q || o.name.toLowerCase().includes(q));
+  $("#spots").innerHTML = fl.length ? fl.map((o) => `<a class="pcard" href="#/spot/${encodeURIComponent(o.name)}">${cover(o.photo, o.name)}
       <div class="badge">${o.best ? sp(o.best, 1) + " " + ul() : "–"}</div>
-      <div class="pinfo"><b>📍 ${esc(o.name)}</b><small>${o.n} ${t("spot_sessions")} · ${o.riders.size} ${t("spot_riders")}</small></div></a>`).join("") : `<p class="muted">${t("empty")}</p>`;
+      <div class="pinfo"><b>📍 ${esc(o.name)}</b><small>${o.n} ${t("spot_sessions")} · ${o.riders.size} ${t("spot_riders")}</small></div></a>`).join("") : `<p class="muted">${t("empty")}</p>`; };
+  $("#q").oninput = drawSpots; drawSpots();
   const pts = list.filter((o) => o.lat != null);
   if (pts.length && window.L) {
     $("#smap").hidden = false;
@@ -678,12 +867,14 @@ async function pageSpot(name) {
 async function pageUser(id) {
   const [{ data: p }, { data: ss }] = await Promise.all([
     sb.from("profiles").select("*").eq("id", id).maybeSingle(),
-    sb.from("sessions").select("id,title,session_date,sport,photo_url,duration_s,max_peak,max_2s,max_10s,best_hour,best_mile,best_alpha,distance_km,source,photos,big_day").eq("user_id", id).order("session_date", { ascending: false }).limit(200),
+    sb.from("sessions").select("id,title,session_date,sport,location,photo_url,duration_s,max_peak,max_2s,max_10s,best_hour,best_mile,best_alpha,distance_km,source,photos,big_day").eq("user_id", id).order("session_date", { ascending: false }).limit(200),
   ]);
   if (!p) { app.innerHTML = `<p>${t("not_found")}</p>`; return; }
   const mine = user && user.id === id;
   const best = (k) => Math.max(...(ss || []).filter((r) => (r.source || "gpx") !== "manual").map((r) => r[k] ?? -1));
   const pb = (k) => { const b = best(k); return b > 0 ? `<div class="stat"><b>${sv(k, b)}</b><small>${t(k)}${SPEED_KEYS.includes(k) ? " " + ul() : k === "distance_km" ? " km" : ""}</small></div>` : ""; };
+  const fl = user && !mine ? await sb.from("follows").select("followed_id").eq("follower_id", user.id).eq("followed_id", id) : { data: [] };
+  const following = !!fl.data?.length;
   const trio = [["avatar_url", "ph_me"], ["photo_gear", "ph_gear"], ["photo_action", "ph_action"]].filter(([k]) => p[k]);
   const photos = (ss || []).filter((r) => galleryOf(r).length);
   app.innerHTML = `
@@ -691,27 +882,56 @@ async function pageUser(id) {
       ${p.photo_action ? `<img src="${esc(p.photo_action)}" alt="">` : ""}
       <div class="pbanner-in">${avatar(p, "xl")}
         <div><h2>${flag(p.country)} ${esc(p.display_name)}</h2><small>${p.home_spot ? "📍 " + esc(p.home_spot) : ""}</small>
-        ${mine ? `<div style="margin-top:.5rem"><a class="btn small" href="#/editprofile">${t("edit_profile")}</a></div>` : ""}</div></div>
+        ${mine ? `<div style="margin-top:.5rem"><a class="btn small" href="#/editprofile">${t("edit_profile")}</a></div>` : (user && isApproved() ? `<div style="margin-top:.5rem"><button class="btn small ${following ? "alt" : ""}" id="follow">${following ? t("unfollow") : t("follow")}</button></div>` : "")}</div></div>
     </section>
     ${p.bio ? `<p class="bio">${nl2br(p.bio)}</p>` : ""}
     ${p.gear_text ? `<div class="gearline">🧰 ${esc(p.gear_text)}</div>` : ""}
     ${trio.length ? `<div class="trio">${trio.map(([k, l]) => `<figure><img src="${esc(p[k])}" alt="${t(l)}" loading="lazy"><figcaption>${t(l)}</figcaption></figure>`).join("")}</div>` : (mine ? `<div class="msg">${t("photos_hint")} <a href="#/editprofile">${t("edit_profile")}</a></div>` : "")}
     <h3>${t("badges")}</h3>${badgesHtml(ss)}
+    ${statsBlock(ss)}
     <h3>${t("pbs")}</h3><div class="stats">${METRICS.map(pb).join("")}</div>
     ${photos.length ? `<h3>${t("gallery")}</h3><div class="feed">${photos.map((r) => `
       <a class="pcard" href="#/session/${r.id}">${cover(galleryOf(r)[0], r.id)}<div class="badge${r.source === "manual" ? " self" : ""}">${sp(r.max_2s)} ${ul()}</div>
       <div class="pinfo"><b>${esc(r.title || r.sport)}</b><small>${esc(r.session_date)}</small></div></a>`).join("")}</div>` : ""}
     <h3>${t("sessions_of")}</h3>
-    <div class="card">${ss?.length ? `<table class="rank"><thead><tr><th></th><th>${t("date")}</th><th>${t("title")}</th><th>2 s (${ul()})</th><th>10 s (${ul()})</th><th>${t("distance")}</th></tr></thead><tbody>
+    <div class="card"><div class="tscroll">${ss?.length ? `<table class="rank"><thead><tr><th></th><th>${t("date")}</th><th>${t("title")}</th><th>2 s (${ul()})</th><th>10 s (${ul()})</th><th>${t("distance")}</th></tr></thead><tbody>
       ${ss.map((r, i) => `<tr><td>${i + 1}</td><td class="muted">${esc(r.session_date)}</td><td><a href="#/session/${r.id}">${esc(r.title || r.sport)}</a> ${r.source === "manual" ? `<span class="tag self">${t("self_reported")}</span>` : ""}${r.big_day ? " 💨" : ""}</td><td class="num">${sp(r.max_2s)}</td><td class="num">${sp(r.max_10s)}</td><td>${fmt(r.distance_km, 1)}</td></tr>`).join("")}
-      </tbody></table>` : `<p class="muted">${t("empty")}</p>`}</div>`;
+      </tbody></table>` : `<p class="muted">${t("empty")}</p>`}</div></div>`;
+  if ($("#follow")) $("#follow").onclick = async () => {
+    if (following) await sb.from("follows").delete().eq("follower_id", user.id).eq("followed_id", id);
+    else await sb.from("follows").insert({ follower_id: user.id, followed_id: id });
+    pageUser(id);
+  };
+}
+
+function statsBlock(ss) {
+  const gpx = (ss || []).filter((r) => (r.source || "gpx") !== "manual" && r.max_2s).slice().sort((a, b) => String(a.session_date).localeCompare(b.session_date));
+  if (!(ss || []).length) return "";
+  const days = new Set((ss || []).map((r) => r.session_date)).size;
+  const km = gpx.reduce((a, r) => a + (r.distance_km || 0), 0);
+  const cnt = {}; (ss || []).forEach((r) => { if (r.location) cnt[r.location] = (cnt[r.location] || 0) + 1; });
+  const fav = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0]?.[0];
+  let chart = "";
+  if (gpx.length > 1) {
+    const W = 800, H = 160, mx = Math.max(...gpx.map((r) => r.max_2s)), mn = Math.min(...gpx.map((r) => r.max_2s)) * 0.9;
+    const pt = (r, i) => `${(i / (gpx.length - 1)) * (W - 20) + 10},${H - 14 - ((r.max_2s - mn) / (mx - mn || 1)) * (H - 34)}`;
+    chart = `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline fill="none" stroke="#1d2cf0" stroke-width="3" points="${gpx.map(pt).join(" ")}"/>${gpx.map((r, i) => `<circle cx="${pt(r, i).split(",")[0]}" cy="${pt(r, i).split(",")[1]}" r="4" fill="#ff5a1f"/>`).join("")}</svg>
+      <p class="muted">${t("progress")} (${ul()}): ${sp(mn / 0.9, 1)} → ${sp(mx, 1)}</p>`;
+  }
+  return `<h3>${t("my_stats")}</h3><div class="stats"><div class="stat"><b>${days}</b><small>${t("days_water")}</small></div><div class="stat"><b>${fmt(km, 0)}</b><small>${t("total_km")}</small></div>
+    <div class="stat"><b style="font-size:1.2rem">${esc(fav || "–")}</b><small>${t("fav_spot")}</small></div></div>${chart}`;
 }
 
 async function pageRiders() {
-  app.innerHTML = `<h2>${t("riders")}</h2><div id="riders" class="riders">${t("loading")}</div>`;
-  const { data } = await sb.from("profiles").select("*").order("created_at", { ascending: false }).limit(80);
+  app.innerHTML = `<h2>${t("riders")}</h2><input id="q" class="search" type="search" placeholder="${t("search")}"><div id="riders" class="riders">${t("loading")}</div>`;
+  const { data } = await sb.from("profiles").select("*").order("created_at", { ascending: false }).limit(300);
   const rows = (data || []).filter((p) => p.approved !== false).sort((a, b) => !!b.photo_action - !!a.photo_action);
-  $("#riders").innerHTML = rows.length ? rows.map(riderCard).join("") : `<p class="muted">${t("empty")}</p>`;
+  const draw = () => {
+    const q = $("#q").value.trim().toLowerCase();
+    const f = rows.filter((p) => !q || [p.display_name, p.home_spot, p.country, p.gear_text].some((x) => String(x || "").toLowerCase().includes(q)));
+    $("#riders").innerHTML = f.length ? f.map(riderCard).join("") : `<p class="muted">${t("empty")}</p>`;
+  };
+  $("#q").oninput = draw; draw();
 }
 
 async function pageEditProfile() {
@@ -866,6 +1086,8 @@ function pageUpload() {
   if (user && !isApproved()) { app.innerHTML = `<h2>${t("upload")}</h2><div class="msg warn">${t("pending_msg")}</div>`; return; }
   if (!user) { app.innerHTML = `<h2>${t("upload")}</h2><div class="msg">${t("login_first")} <a href="#/login">${t("login")}</a></div>`; return; }
   let mode = "gpx", results = [];
+  let priorBest = 0;
+  sb.from("sessions").select("max_2s").eq("user_id", user.id).not("max_2s", "is", null).order("max_2s", { ascending: false }).limit(1).then(({ data }) => { priorBest = data?.[0]?.max_2s || 0; });
   app.innerHTML = `
     <h2>${t("upload")}</h2>
     <div class="chips" id="modes"><button type="button" class="chip on" data-m="gpx">${t("up_gps")}</button><button type="button" class="chip" data-m="manual">${t("up_manual")}</button></div>
@@ -905,18 +1127,7 @@ function pageUpload() {
     if (mode === "manual" && !$("#f-up [name=session_date]").value) $("#f-up [name=session_date]").value = new Date().toISOString().slice(0, 10);
     fieldsShow();
   }));
-  $("#file").onchange = async (e) => {
-    const files = [...e.target.files];
-    results = [];
-    if (!files.length) return fieldsShow();
-    $("#preview").innerHTML = `<p class="muted">${t("loading")}</p>`;
-    const bad = [];
-    for (const file of files) {
-      try {
-        const a = analyze(parseTrack(await file.text()));
-        results.push({ name: file.name.replace(/\.(gpx|tcx)$/i, ""), a });
-      } catch (err) { bad.push(file.name); }
-    }
+  const showResults = (bad = []) => {
     if (results.length === 1) {
       const a = results[0].a;
       $("#preview").innerHTML = `<div class="stats">${METRICS.map((k) => (a[k] == null ? "" : `<div class="stat"><b>${sv(k, a[k])}</b><small>${t(k)}</small></div>`)).join("")}</div>`;
@@ -929,6 +1140,22 @@ function pageUpload() {
     if (bad.length) $("#preview").insertAdjacentHTML("beforeend", `<div class="msg err">${esc(t("short"))}: ${esc(bad.join(", "))}</div>`);
     fieldsShow();
   };
+  $("#file").onchange = async (e) => {
+    const files = [...e.target.files];
+    results = [];
+    if (!files.length) return fieldsShow();
+    $("#preview").innerHTML = `<p class="muted">${t("loading")}</p>`;
+    const bad = [];
+    for (const file of files) {
+      try { results.push({ name: file.name.replace(/\.(gpx|tcx)$/i, ""), a: analyze(parseTrack(await file.text())) }); }
+      catch (err) { bad.push(file.name); }
+    }
+    showResults(bad);
+  };
+  try {
+    const rec = sessionStorage.getItem("recorded");
+    if (rec) { sessionStorage.removeItem("recorded"); results = JSON.parse(rec); $("#file").required = false; showResults(); }
+  } catch {}
   const fail = (m) => { $("#save").disabled = false; $("#preview").hidden = false; $("#preview").insertAdjacentHTML("beforeend", `<div class="msg err">${esc(m)}</div>`); };
   $("#f-up").onsubmit = async (e) => {
     e.preventDefault();
@@ -958,6 +1185,8 @@ function pageUpload() {
     });
     const { data, error } = await sb.from("sessions").insert(rows).select("id");
     if (error) return fail(error.message);
+    const newBest = Math.max(0, ...rows.filter((r) => r.source === "gpx").map((r) => r.max_2s || 0));
+    if (newBest > priorBest && priorBest > 0 && data[0]) try { sessionStorage.setItem("pb", String(data[0].id)); } catch {}
     location.hash = rows.length > 1 ? `#/user/${user.id}` : `#/session/${data[0].id}`;
   };
 }
@@ -968,8 +1197,12 @@ async function pageAdmin() {
   const { data, error } = await sb.from("profiles").select("id,display_name,country,home_spot,approved,is_admin,created_at,profile_private(email)").order("created_at", { ascending: false }).limit(300);
   if (error) throw error;
   const rows = data || [];
+  const sc = await sb.from("sessions").select("user_id").limit(5000);
+  const cntBy = new Map(); (sc.data || []).forEach((x) => cntBy.set(x.user_id, (cntBy.get(x.user_id) || 0) + 1));
+  const old = (p) => Date.now() - new Date(p.created_at || Date.now()).getTime() > 30 * 864e5;
+  const inactive = rows.filter((p) => p.approved !== false && !p.is_admin && !cntBy.get(p.id) && old(p));
   const row = (p) => `<div class="arow" data-id="${esc(p.id)}">
-    <div>${avatar(p)}<b>${esc(p.display_name)}</b> ${flag(p.country)} ${p.is_admin ? `<span class="tag ok">${t("is_admin_tag")}</span>` : ""}
+    <div>${avatar(p)}<b>${esc(p.display_name)}</b> ${flag(p.country)} ${p.is_admin ? `<span class="tag ok">${t("is_admin_tag")}</span>` : ""}${inactive.includes(p) ? `<span class="tag self">${t("inactive")}</span>` : ""}
       <small class="muted">${esc(p.profile_private?.email || "")} · ${t("joined")} ${esc((p.created_at || "").slice(0, 10))}${p.home_spot ? " · " + esc(p.home_spot) : ""}</small></div>
     <div>${p.approved ? (p.id === user.id ? "" : `<button class="btn small danger" data-a="0">${t("unblock")}</button>`) : `<button class="btn small" data-a="1">${t("approve")}</button>`}
       <a class="btn small ghost" href="#/user/${esc(p.id)}">👤</a></div></div>`;
@@ -995,9 +1228,45 @@ async function pageAdmin() {
         <small class="muted">${esc(r.profiles?.display_name || "?")} · ${esc((r.created_at || "").slice(0, 10))} · ${esc(r.reason || "")}</small></div>
         <div><button class="btn small" data-res="1">${t("resolve")}</button> <button class="btn small danger" data-res="del">${t("delete_target")}</button></div></div>`).join("") || `<p class="muted">${t("no_reports")}</p>`}
     <h3>${t("admin_pending")} (${pend.length})</h3>${pend.map(row).join("") || `<p class="muted">${t("nobody_pending")}</p>`}
-    <h3>${t("admin_approved")} (${ok.length})</h3>${ok.map(row).join("")}
+    <h3>${t("admin_approved")} (${ok.length})</h3>${inactive.length ? `<p><button class="btn small danger" id="inact">${t("inactive_all")} (${inactive.length})</button> <small class="muted">${t("inactive_note")}</small></p>` : ""}${ok.map(row).join("")}
+    <h3>🔗 ${t("invites")}</h3><div id="inv-box"></div>
+    <h3>🎯 ${t("challenges")}</h3><div id="ch-box"></div>
     <h3>${t("adm_latest_sessions")}</h3>${sRows.map((r) => drow("sessions", r.id, `${sp(r.max_2s)} ${ul()} · ${r.title || r.sport}`, `${r.profiles?.display_name || "?"} · ${r.session_date}${r.source === "manual" ? " · " + t("self_reported") : ""}${r.big_day ? " · 💨" : ""}`)).join("")}
     <h3>${t("adm_latest_threads")}</h3>${tRows.map((r) => drow("forum_threads", r.id, r.title, `${r.profiles?.display_name || "?"} · ${(r.created_at || "").slice(0, 10)}`)).join("") || `<p class="muted">${t("empty")}</p>`}`;
+  if ($("#inact")) $("#inact").onclick = async () => {
+    if (!confirm(t("inactive_all") + "?")) return;
+    for (const p of inactive) await sb.from("profiles").update({ approved: false }).eq("id", p.id);
+    pageAdmin();
+  };
+  const base = location.origin + location.pathname;
+  const drawInv = async () => {
+    const { data: iv } = await sb.from("invites").select("code,uses,max_uses,created_at").order("created_at", { ascending: false }).limit(20);
+    $("#inv-box").innerHTML = `<button class="btn small" id="inv-new">${t("invite_new")}</button>${(iv || []).map((i) => `<div class="arow" data-code="${esc(i.code)}"><div><code>${esc(base)}#/join/${esc(i.code)}</code><small class="muted">${i.uses}/${i.max_uses} ${t("uses")}</small></div><div><button class="btn small ghost" data-cp="1">${t("invite_copy")}</button> <button class="btn small danger" data-idel="1">${t("del")}</button></div></div>`).join("")}`;
+    $("#inv-new").onclick = async () => {
+      const code = Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => "abcdefghjkmnpqrstuvwxyz23456789"[b % 31]).join("");
+      const { error } = await sb.from("invites").insert({ code, created_by: user.id, max_uses: 10 });
+      if (error) return alert(error.message);
+      drawInv();
+    };
+    $$("#inv-box [data-cp]").forEach((b) => (b.onclick = async () => { const code = b.closest(".arow").dataset.code; try { await navigator.clipboard.writeText(`${base}#/join/${code}`); b.textContent = t("invite_copied"); } catch { prompt("", `${base}#/join/${code}`); } }));
+    $$("#inv-box [data-idel]").forEach((b) => (b.onclick = async () => { await sb.from("invites").delete().eq("code", b.closest(".arow").dataset.code); drawInv(); }));
+  };
+  drawInv();
+  const drawCh = async () => {
+    const { data: ch } = await sb.from("challenges").select("*").order("ends", { ascending: false }).limit(10);
+    $("#ch-box").innerHTML = `<form class="box wide" id="f-ch"><label>${t("ch_title")}<input name="title" required maxlength="80"></label><label>${t("ch_desc")}<textarea name="description" rows="2" maxlength="400"></textarea></label>
+      <div class="two"><label>${t("ch_from")}<input type="date" name="starts" required></label><label>${t("ch_to")}<input type="date" name="ends" required></label></div><button class="btn small">${t("challenge_new")}</button></form>
+      ${(ch || []).map((c) => `<div class="arow" data-cid="${c.id}"><div><a href="#/challenge/${c.id}"><b>${esc(c.title)}</b></a><small class="muted">${esc(c.starts)} → ${esc(c.ends)}</small></div><div><button class="btn small danger" data-cdel="1">${t("del")}</button></div></div>`).join("")}`;
+    $("#f-ch").onsubmit = async (e) => {
+      e.preventDefault();
+      const f = Object.fromEntries(new FormData(e.target));
+      const { error } = await sb.from("challenges").insert({ title: f.title, description: f.description || null, starts: f.starts, ends: f.ends });
+      if (error) return alert(error.message);
+      drawCh();
+    };
+    $$("#ch-box [data-cdel]").forEach((b) => (b.onclick = async () => { await sb.from("challenges").delete().eq("id", b.closest(".arow").dataset.cid); drawCh(); }));
+  };
+  drawCh();
   $$("#adm [data-res]").forEach((b) => (b.onclick = async () => {
     const r = b.closest(".arow");
     if (b.dataset.res === "del") {
@@ -1055,6 +1324,12 @@ async function route() {
     else if (page === "forum") await pageForum();
     else if (page === "thread") await pageThread(arg);
     else if (page === "editprofile") await pageEditProfile();
+    else if (page === "teams") await pageTeams();
+    else if (page === "team") await pageTeam(arg);
+    else if (page === "challenges") await pageChallenges();
+    else if (page === "challenge") await pageChallenge(arg);
+    else if (page === "record") pageRecord();
+    else if (page === "join") { try { localStorage.setItem("invite", arg || ""); } catch {} location.hash = "#/login"; return; }
     else if (page === "spots") await pageSpots();
     else if (page === "spot") await pageSpot(decodeURIComponent(arg || ""));
     else if (page === "compare") await pageCompare(arg, (location.hash.split("/")[3] || ""));
