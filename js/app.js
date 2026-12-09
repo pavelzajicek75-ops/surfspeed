@@ -33,7 +33,7 @@ const TXT = {
     sail_class: "Sail size", weight_class: "Weight", any: "Any", sail_s: "under 5 m²", sail_m: "5 – 6.5 m²", sail_l: "over 6.5 m²", w_l: "under 70 kg", w_m: "70 – 85 kg", w_h: "over 85 kg",
     spots: "Spots", spots_sub: "Where the speed happens", spot_best: "Best here", spot_sessions: "sessions", spot_riders: "riders", spot_ranking: "Spot ranking", spot_photos: "Photos from this spot",
     share_card: "Share card", compare: "Compare", compare_with: "Compare with…", compare_title: "Session comparison", badges: "Badges", badges_next: "Still to unlock",
-    b_first: "First session", b_s10: "10 sessions", b_s50: "50 sessions", b_k40: "40 km/h", b_k60: "60 km/h", b_k80: "80 km/h", b_k100: "100 km/h", b_big: "Big day", b_photo: "Photographer", b_km100: "100 km sailed",
+    b_first: "First session", b_s10: "10 sessions", b_s50: "50 sessions", b_k40: "40 km/h", b_k60: "60 km/h", b_k70: "70 km/h", b_max: "Max – speed record holder", b_big: "Big day", b_photo: "Photographer", b_km100: "100 km sailed",
     likes: "Likes", comments: "Comments", comment_ph: "Write a comment…", send: "Send", report: "Report", reported: "Thanks – the administrator will have a look.", report_reason: "What is wrong? (short reason)", login_to_react: "Sign in (and get approved) to like and comment.",
     reports: "Reports", resolve: "Resolved", delete_target: "Delete content", export: "Export", export_members: "Members (CSV)", export_sessions: "Sessions (CSV)", no_reports: "No open reports.",
     theme_dark: "Dark mode", search: "Search…", invite_link: "Invite link", invite_new: "New invite link (10 uses)", invite_copy: "Copy", invite_copied: "Copied!", invites: "Invitations", uses: "uses",
@@ -95,7 +95,7 @@ const TXT = {
     sail_class: "Velikost plachty", weight_class: "Váha", any: "Libovolná", sail_s: "do 5 m²", sail_m: "5 – 6,5 m²", sail_l: "nad 6,5 m²", w_l: "do 70 kg", w_m: "70 – 85 kg", w_h: "nad 85 kg",
     spots: "Spoty", spots_sub: "Kde se jezdí rychle", spot_best: "Nejlepší tady", spot_sessions: "session", spot_riders: "jezdců", spot_ranking: "Žebříček spotu", spot_photos: "Fotky z tohoto spotu",
     share_card: "Sdílecí karta", compare: "Porovnat", compare_with: "Porovnat s…", compare_title: "Porovnání session", badges: "Odznaky", badges_next: "Ještě k získání",
-    b_first: "První session", b_s10: "10 session", b_s50: "50 session", b_k40: "40 km/h", b_k60: "60 km/h", b_k80: "80 km/h", b_k100: "100 km/h", b_big: "Big day", b_photo: "Fotograf", b_km100: "100 km najeto",
+    b_first: "První session", b_s10: "10 session", b_s50: "50 session", b_k40: "40 km/h", b_k60: "60 km/h", b_k70: "70 km/h", b_max: "Max – držitel rekordu", b_big: "Big day", b_photo: "Fotograf", b_km100: "100 km najeto",
     likes: "Líbí se", comments: "Komentáře", comment_ph: "Napiš komentář…", send: "Odeslat", report: "Nahlásit", reported: "Díky – správce se na to podívá.", report_reason: "Co je špatně? (stručný důvod)", login_to_react: "Přihlas se (a nech si schválit účet), abys mohl dávat lajky a komentovat.",
     reports: "Hlášení", resolve: "Vyřešeno", delete_target: "Smazat obsah", export: "Export", export_members: "Členové (CSV)", export_sessions: "Session (CSV)", no_reports: "Žádná otevřená hlášení.",
     theme_dark: "Tmavý režim", search: "Hledat…", invite_link: "Pozvánkový odkaz", invite_new: "Nový pozvánkový odkaz (10 použití)", invite_copy: "Kopírovat", invite_copied: "Zkopírováno!", invites: "Pozvánky", uses: "použití",
@@ -159,14 +159,16 @@ const SPORTS = ["windsurf", "foil", "wing", "kite"];
 /* ---------- badges ---------- */
 const BADGES = [
   ["b_first", "🌊", (c) => c.n >= 1], ["b_s10", "🔟", (c) => c.n >= 10], ["b_s50", "🏅", (c) => c.n >= 50],
-  ["b_k40", "⚡", (c) => c.kmh >= 40], ["b_k60", "🔥", (c) => c.kmh >= 60], ["b_k80", "🚀", (c) => c.kmh >= 80], ["b_k100", "👑", (c) => c.kmh >= 100],
+  ["b_k40", "⚡", (c) => c.kmh >= 40], ["b_k60", "🔥", (c) => c.kmh >= 60], ["b_k70", "🚀", (c) => c.kmh >= 70], ["b_max", "👑", (c) => c.kmh > 0 && c.kmh >= c.siteMax - 0.05],
   ["b_big", "💨", (c) => c.big > 0], ["b_photo", "📸", (c) => c.photos > 0], ["b_km100", "🗺️", (c) => c.km >= 100],
 ];
+let siteMaxKmh = 0;
 function badgesHtml(ss) {
   const gpx = (ss || []).filter((r) => (r.source || "gpx") !== "manual");
   const c = {
     n: (ss || []).length, kmh: Math.max(0, ...gpx.map((r) => (r.max_2s || 0) * 1.852)),
     big: (ss || []).filter((r) => r.big_day).length, photos: (ss || []).filter((r) => galleryOf(r).length).length,
+    siteMax: siteMaxKmh,
     km: gpx.reduce((a, r) => a + (r.distance_km || 0), 0),
   };
   return `<div class="badges">${BADGES.map(([k, ic, f]) => `<span class="bdg${f(c) ? "" : " off"}" title="${t(k)}"><i>${ic}</i>${t(k)}</span>`).join("")}</div>`;
@@ -883,6 +885,10 @@ async function pageUser(id) {
     sb.from("sessions").select("id,title,session_date,sport,location,photo_url,duration_s,max_peak,max_2s,max_10s,best_hour,best_mile,best_alpha,distance_km,source,photos,big_day").eq("user_id", id).order("session_date", { ascending: false }).limit(200),
   ]);
   if (!p) { app.innerHTML = `<p>${t("not_found")}</p>`; return; }
+  try {
+    const top = await sb.from("sessions").select("max_2s,source").not("max_2s", "is", null).order("max_2s", { ascending: false }).limit(40);
+    siteMaxKmh = Math.max(0, ...(top.data || []).filter((r) => (r.source || "gpx") !== "manual").map((r) => r.max_2s * 1.852));
+  } catch { siteMaxKmh = 0; }
   const mine = user && user.id === id;
   const best = (k) => Math.max(...(ss || []).filter((r) => (r.source || "gpx") !== "manual").map((r) => r[k] ?? -1));
   const pb = (k) => { const b = best(k); return b > 0 ? `<div class="stat"><b>${sv(k, b)}</b><small>${t(k)}${SPEED_KEYS.includes(k) ? " " + ul() : k === "distance_km" ? " km" : ""}</small></div>` : ""; };

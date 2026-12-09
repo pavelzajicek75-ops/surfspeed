@@ -1,0 +1,6 @@
+v14 - odznaky 40 / 60 / 70 km/h + Max
+GitHub -> repo surfspeed -> Upload files:
+ - js/app.js  -> do slozky js (prepise stary)
+ - sw.js      -> do korene repa
+Commit changes, po ~1 min Ctrl+F5.
+(Predpoklada, ze uz mas nahrany balik v13.)
