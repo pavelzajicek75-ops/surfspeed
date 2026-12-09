@@ -50,7 +50,7 @@ const TXT = {
     country_filter: "Country (e.g. CZ)", empty: "Nothing here yet.", loading: "Loading…",
     email: "E-mail", password: "Password (min. 6 chars)", display_name: "Display name", country_code: "Country code (CZ, DE…)",
     signin: "Sign in", signup: "Create account", have_acc: "Already have an account?", no_acc: "New here?",
-    check_mail: "Account created. If e-mail confirmation is enabled, check your inbox, then sign in. A new account is unlocked after the administrator approves it (or right away with an invite link).", be_first: "Nothing here yet – be the first to add a session!",
+    check_mail: "Account created. If e-mail confirmation is enabled, check your inbox, then sign in. A new account is unlocked after the administrator approves it (or right away with an invite link).", forgot: "Forgot password?", resend: "Resend confirmation e-mail", reset_sent: "Password reset e-mail sent. Check your inbox (and spam).", resend_sent: "Confirmation e-mail sent again. Check your inbox (and spam).", need_email: "Fill in your e-mail first.", show_pw: "Show password", err_bad: "Wrong e-mail or password. If you just registered, confirm the e-mail first (button below).", err_unconf: "E-mail is not confirmed yet. Click the link in the e-mail, or resend it below.", err_exists: "This e-mail is already registered – sign in instead.", err_rate: "Too many attempts. Wait a minute and try again.", quick: "Quick entry (no GPS)", quick_hint: "Just the speed + photos – takes 20 seconds.", be_first: "Nothing here yet – be the first to add a session!",
     choose_file: "Choose a GPX file", title: "Title", location: "Location", save: "Save session",
     parsed: "Analysis", saved: "Session saved!", login_first: "Please sign in to post a session.",
     setup_needed: "Supabase is not configured yet. Edit js/config.js (see README).",
@@ -112,7 +112,7 @@ const TXT = {
     country_filter: "Země (např. CZ)", empty: "Zatím tu nic není.", loading: "Načítám…",
     email: "E-mail", password: "Heslo (min. 6 znaků)", display_name: "Zobrazované jméno", country_code: "Kód země (CZ, DE…)",
     signin: "Přihlásit se", signup: "Vytvořit účet", have_acc: "Už máš účet?", no_acc: "Jsi tu poprvé?",
-    check_mail: "Účet vytvořen. Pokud je zapnuté potvrzení e-mailem, zkontroluj schránku a pak se přihlas. Nový účet se odemkne po schválení správcem (nebo hned, pokud ses registroval přes pozvánku).", be_first: "Zatím tu nic není – buď první, kdo přidá session!",
+    check_mail: "Účet vytvořen. Pokud je zapnuté potvrzení e-mailem, zkontroluj schránku a pak se přihlas. Nový účet se odemkne po schválení správcem (nebo hned, pokud ses registroval přes pozvánku).", forgot: "Zapomenuté heslo?", resend: "Poslat potvrzovací e-mail znovu", reset_sent: "E-mail pro obnovu hesla odeslán. Zkontroluj schránku (i spam).", resend_sent: "Potvrzovací e-mail odeslán znovu. Zkontroluj schránku (i spam).", need_email: "Nejdřív vyplň e-mail.", show_pw: "Zobrazit heslo", err_bad: "Špatný e-mail nebo heslo. Pokud ses právě registroval, nejdřív potvrď e-mail (tlačítko níže).", err_unconf: "E-mail ještě není potvrzený. Klikni na odkaz v e-mailu, nebo ho pošli znovu níže.", err_exists: "Tento e-mail už je registrovaný – přihlas se.", err_rate: "Příliš mnoho pokusů. Počkej minutu a zkus to znovu.", quick: "Rychlý zápis (bez GPS)", quick_hint: "Jen rychlost + fotky – zabere 20 vteřin.", be_first: "Zatím tu nic není – buď první, kdo přidá session!",
     choose_file: "Vyber GPX soubor", title: "Název", location: "Místo", save: "Uložit session",
     parsed: "Analýza", saved: "Session uložena!", login_first: "Pro přidání session se přihlas.",
     setup_needed: "Supabase ještě není nastaven. Uprav js/config.js (viz README).",
@@ -425,7 +425,7 @@ async function pageHome() {
       <div class="hero-text">
         <h1>${t("hero_title")}</h1>
         <p>${t("hero_text")}</p>
-        <div class="row"><a class="btn" href="#/upload">${t("upload")}</a><a class="btn alt" href="#/rankings">${t("explore")}</a></div>
+        <div class="row"><a class="btn" href="#/upload">${t("upload")}</a><a class="btn alt" href="#/upload/manual">${t("quick")}</a><a class="btn alt" href="#/rankings">${t("explore")}</a></div>
         <div class="counters" id="counters"></div>
       </div>
       <div class="gauge" id="gauge">${gaugeSvg()}
@@ -1051,13 +1051,23 @@ async function pageThread(id) {
   };
 }
 
+function niceErr(e) {
+  const m = (e && e.message || "").toLowerCase();
+  if (m.includes("not confirmed")) return t("err_unconf");
+  if (m.includes("invalid login")) return t("err_bad");
+  if (m.includes("already")) return t("err_exists");
+  if (m.includes("rate") || m.includes("seconds")) return t("err_rate");
+  return e.message;
+}
 function pageLogin() {
   app.innerHTML = `
     <h2>${t("login")}</h2>
     <form class="box" id="f-in">
       <label>${t("email")}<input type="email" name="email" required></label>
       <label>${t("password")}<input type="password" name="password" required minlength="6"></label>
+      <label class="check"><input type="checkbox" id="showpw"> <span>${t("show_pw")}</span></label>
       <button class="btn">${t("signin")}</button>
+      <p class="muted" style="margin-top:.8rem"><a href="#" id="forgot">${t("forgot")}</a> &nbsp;·&nbsp; <a href="#" id="resend">${t("resend")}</a></p>
     </form>
     <h2>${t("signup")}</h2>
     <form class="box" id="f-up">
@@ -1073,19 +1083,32 @@ function pageLogin() {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.target));
     const { error } = await sb.auth.signInWithPassword({ email: f.email, password: f.password });
-    if (error) show("err", error.message); else location.hash = "#/";
+    if (error) show("err", niceErr(error)); else location.hash = "#/";
+  };
+  $("#showpw").onchange = (e) => ($("#f-in [name=password]").type = e.target.checked ? "text" : "password");
+  const mailVal = () => ($("#f-in [name=email]").value || $("#f-up [name=email]").value || "").trim();
+  $("#forgot").onclick = async (e) => {
+    e.preventDefault(); const em = mailVal(); if (!em) return show("err", t("need_email"));
+    const { error } = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname });
+    error ? show("err", niceErr(error)) : show("ok", t("reset_sent"));
+  };
+  $("#resend").onclick = async (e) => {
+    e.preventDefault(); const em = mailVal(); if (!em) return show("err", t("need_email"));
+    const { error } = await sb.auth.resend({ type: "signup", email: em, options: { emailRedirectTo: location.origin + location.pathname } });
+    error ? show("err", niceErr(error)) : show("ok", t("resend_sent"));
   };
   $("#f-up").onsubmit = async (e) => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.target));
     const { data, error } = await sb.auth.signUp({ email: f.email, password: f.password, options: { data: { display_name: f.display_name, country: f.country } } });
-    if (error) show("err", error.message);
+    if (error) show("err", niceErr(error));
+    else if (data.user && data.user.identities && data.user.identities.length === 0) show("err", t("err_exists"));
     else if (data.session) location.hash = "#/";
     else show("ok", t("check_mail"));
   };
 }
 
-function pageUpload() {
+function pageUpload(startMode) {
   if (user && !isApproved()) { app.innerHTML = `<h2>${t("upload")}</h2><div class="msg warn">${t("pending_msg")}</div>`; return; }
   if (!user) { app.innerHTML = `<h2>${t("upload")}</h2><div class="msg">${t("login_first")} <a href="#/login">${t("login")}</a></div>`; return; }
   let mode = "gpx", results = [];
@@ -1130,6 +1153,7 @@ function pageUpload() {
     if (mode === "manual" && !$("#f-up [name=session_date]").value) $("#f-up [name=session_date]").value = new Date().toISOString().slice(0, 10);
     fieldsShow();
   }));
+  if (startMode === "manual") $("#modes .chip[data-m=manual]").click();
   const showResults = (bad = []) => {
     if (results.length === 1) {
       const a = results[0].a;
@@ -1322,7 +1346,7 @@ async function route() {
     else if (page === "session") await pageSession(arg);
     else if (page === "user") await pageUser(arg);
     else if (page === "login") pageLogin();
-    else if (page === "upload") pageUpload();
+    else if (page === "upload") pageUpload(arg);
     else if (page === "riders") await pageRiders();
     else if (page === "forum") await pageForum();
     else if (page === "thread") await pageThread(arg);

@@ -182,6 +182,8 @@ export function createDemoClient() {
       onAuthStateChange: () => ({ data: { subscription: {} } }),
       signOut: async () => {},
       signInWithPassword: async () => ({ error: null }),
+      resetPasswordForEmail: async () => ({ error: null }),
+      resend: async () => ({ error: null }),
       signUp: async () => ({ data: { session: {} }, error: null }),
     },
     storage: {
