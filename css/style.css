@@ -407,3 +407,10 @@ code { word-break: break-all; font-size: .85rem; }
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 @media (max-width: 1180px) and (min-width: 861px) { #nav .navlinks a { padding: .45rem .6rem; font-size: .9rem; } #nav .tools { padding-left: .5rem; margin-left: .2rem; } }
 @media (max-width: 860px) { #nav .tools { border-left: 0; padding-left: 0; margin-left: 0; } }
+
+/* v14 sortable tables */
+table.sortable th { cursor: pointer; user-select: none; white-space: nowrap; }
+table.sortable th:hover { color: var(--ink); }
+table.sortable th[data-dir]::after { content: " ▲"; font-size: .7em; color: var(--orange); }
+table.sortable th[data-dir="desc"]::after { content: " ▼"; }
+table.sortable tr[data-href] { cursor: pointer; }

@@ -50,7 +50,7 @@ const TXT = {
     country_filter: "Country (e.g. CZ)", empty: "Nothing here yet.", loading: "Loading…",
     email: "E-mail", password: "Password (min. 6 chars)", display_name: "Display name", country_code: "Country code (CZ, DE…)",
     signin: "Sign in", signup: "Create account", have_acc: "Already have an account?", no_acc: "New here?",
-    check_mail: "Account created. If e-mail confirmation is enabled, check your inbox, then sign in. A new account is unlocked after the administrator approves it (or right away with an invite link).", pw_reset: "Reset password", pw_temp: "Temporary password for", pw_temp_hint: "Send it to the member. After signing in they are asked to choose their own password.", pw_title: "Choose a new password", pw_new: "New password (min. 8 characters)", pw_new2: "Repeat the password", pw_save: "Save password", pw_saved: "Password changed.", pw_mismatch: "The passwords do not match.", pw_short: "At least 8 characters.", pw_forced: "Your password was reset by the administrator. Choose your own now.", pw_change: "Change password", signup_steps: "Account created. 1) If you got an e-mail, click the link in it. 2) Sign in. 3) The administrator approves your account – until then you can fill in your profile.", err_timeout: "No answer from the server (15 s). Reload the page with Ctrl+F5 and try again.", forgot: "Forgot password?", resend: "Resend confirmation e-mail", reset_sent: "Password reset e-mail sent. Check your inbox (and spam).", resend_sent: "Confirmation e-mail sent again. Check your inbox (and spam).", need_email: "Fill in your e-mail first.", show_pw: "Show password", err_bad: "Wrong e-mail or password. If you just registered, confirm the e-mail first (button below).", err_unconf: "E-mail is not confirmed yet. Click the link in the e-mail, or resend it below.", err_exists: "This e-mail is already registered – sign in instead.", err_rate: "Too many attempts. Wait a minute and try again.", quick: "Quick entry (no GPS)", quick_hint: "Just the speed + photos – takes 20 seconds.", be_first: "Nothing here yet – be the first to add a session!",
+    check_mail: "Account created. If e-mail confirmation is enabled, check your inbox, then sign in. A new account is unlocked after the administrator approves it (or right away with an invite link).", pw_reset: "Reset password", pw_temp: "Temporary password for", pw_temp_hint: "Send it to the member. After signing in they are asked to choose their own password.", pw_title: "Choose a new password", pw_new: "New password (min. 8 characters)", pw_new2: "Repeat the password", pw_save: "Save password", pw_saved: "Password changed.", pw_mismatch: "The passwords do not match.", pw_short: "At least 8 characters.", pw_forced: "Your password was reset by the administrator. Choose your own now.", pw_change: "Change password", signup_steps: "Account created. 1) If you got an e-mail, click the link in it. 2) Sign in. 3) The administrator approves your account – until then you can fill in your profile.", err_timeout: "No answer from the server (15 s). Reload the page with Ctrl+F5 and try again.", value: "Value", forgot: "Forgot password?", resend: "Resend confirmation e-mail", reset_sent: "Password reset e-mail sent. Check your inbox (and spam).", resend_sent: "Confirmation e-mail sent again. Check your inbox (and spam).", need_email: "Fill in your e-mail first.", show_pw: "Show password", err_bad: "Wrong e-mail or password. If you just registered, confirm the e-mail first (button below).", err_unconf: "E-mail is not confirmed yet. Click the link in the e-mail, or resend it below.", err_exists: "This e-mail is already registered – sign in instead.", err_rate: "Too many attempts. Wait a minute and try again.", quick: "Quick entry (no GPS)", quick_hint: "Just the speed + photos – takes 20 seconds.", be_first: "Nothing here yet – be the first to add a session!",
     choose_file: "Choose a GPX file", title: "Title", location: "Location", save: "Save session",
     parsed: "Analysis", saved: "Session saved!", login_first: "Please sign in to post a session.",
     setup_needed: "Supabase is not configured yet. Edit js/config.js (see README).",
@@ -112,7 +112,7 @@ const TXT = {
     country_filter: "Země (např. CZ)", empty: "Zatím tu nic není.", loading: "Načítám…",
     email: "E-mail", password: "Heslo (min. 6 znaků)", display_name: "Zobrazované jméno", country_code: "Kód země (CZ, DE…)",
     signin: "Přihlásit se", signup: "Vytvořit účet", have_acc: "Už máš účet?", no_acc: "Jsi tu poprvé?",
-    check_mail: "Účet vytvořen. Pokud je zapnuté potvrzení e-mailem, zkontroluj schránku a pak se přihlas. Nový účet se odemkne po schválení správcem (nebo hned, pokud ses registroval přes pozvánku).", pw_reset: "Reset hesla", pw_temp: "Dočasné heslo pro", pw_temp_hint: "Pošli ho členovi. Po přihlášení si hned zvolí vlastní heslo.", pw_title: "Zvol si nové heslo", pw_new: "Nové heslo (min. 8 znaků)", pw_new2: "Heslo ještě jednou", pw_save: "Uložit heslo", pw_saved: "Heslo změněno.", pw_mismatch: "Hesla se neshodují.", pw_short: "Aspoň 8 znaků.", pw_forced: "Správce ti heslo resetoval. Zvol si teď vlastní.", pw_change: "Změnit heslo", signup_steps: "Účet vytvořen. 1) Pokud ti přišel e-mail, klikni na odkaz v něm. 2) Přihlas se. 3) Správce ti účet schválí – do té doby si můžeš vyplnit profil.", err_timeout: "Server neodpovídá (15 s). Obnov stránku (Ctrl+F5) a zkus to znovu.", forgot: "Zapomenuté heslo?", resend: "Poslat potvrzovací e-mail znovu", reset_sent: "E-mail pro obnovu hesla odeslán. Zkontroluj schránku (i spam).", resend_sent: "Potvrzovací e-mail odeslán znovu. Zkontroluj schránku (i spam).", need_email: "Nejdřív vyplň e-mail.", show_pw: "Zobrazit heslo", err_bad: "Špatný e-mail nebo heslo. Pokud ses právě registroval, nejdřív potvrď e-mail (tlačítko níže).", err_unconf: "E-mail ještě není potvrzený. Klikni na odkaz v e-mailu, nebo ho pošli znovu níže.", err_exists: "Tento e-mail už je registrovaný – přihlas se.", err_rate: "Příliš mnoho pokusů. Počkej minutu a zkus to znovu.", quick: "Rychlý zápis (bez GPS)", quick_hint: "Jen rychlost + fotky – zabere 20 vteřin.", be_first: "Zatím tu nic není – buď první, kdo přidá session!",
+    check_mail: "Účet vytvořen. Pokud je zapnuté potvrzení e-mailem, zkontroluj schránku a pak se přihlas. Nový účet se odemkne po schválení správcem (nebo hned, pokud ses registroval přes pozvánku).", pw_reset: "Reset hesla", pw_temp: "Dočasné heslo pro", pw_temp_hint: "Pošli ho členovi. Po přihlášení si hned zvolí vlastní heslo.", pw_title: "Zvol si nové heslo", pw_new: "Nové heslo (min. 8 znaků)", pw_new2: "Heslo ještě jednou", pw_save: "Uložit heslo", pw_saved: "Heslo změněno.", pw_mismatch: "Hesla se neshodují.", pw_short: "Aspoň 8 znaků.", pw_forced: "Správce ti heslo resetoval. Zvol si teď vlastní.", pw_change: "Změnit heslo", signup_steps: "Účet vytvořen. 1) Pokud ti přišel e-mail, klikni na odkaz v něm. 2) Přihlas se. 3) Správce ti účet schválí – do té doby si můžeš vyplnit profil.", err_timeout: "Server neodpovídá (15 s). Obnov stránku (Ctrl+F5) a zkus to znovu.", value: "Hodnota", forgot: "Zapomenuté heslo?", resend: "Poslat potvrzovací e-mail znovu", reset_sent: "E-mail pro obnovu hesla odeslán. Zkontroluj schránku (i spam).", resend_sent: "Potvrzovací e-mail odeslán znovu. Zkontroluj schránku (i spam).", need_email: "Nejdřív vyplň e-mail.", show_pw: "Zobrazit heslo", err_bad: "Špatný e-mail nebo heslo. Pokud ses právě registroval, nejdřív potvrď e-mail (tlačítko níže).", err_unconf: "E-mail ještě není potvrzený. Klikni na odkaz v e-mailu, nebo ho pošli znovu níže.", err_exists: "Tento e-mail už je registrovaný – přihlas se.", err_rate: "Příliš mnoho pokusů. Počkej minutu a zkus to znovu.", quick: "Rychlý zápis (bez GPS)", quick_hint: "Jen rychlost + fotky – zabere 20 vteřin.", be_first: "Zatím tu nic není – buď první, kdo přidá session!",
     choose_file: "Vyber GPX soubor", title: "Název", location: "Místo", save: "Uložit session",
     parsed: "Analýza", saved: "Session uložena!", login_first: "Pro přidání session se přihlas.",
     setup_needed: "Supabase ještě není nastaven. Uprav js/config.js (viz README).",
@@ -285,7 +285,7 @@ function periodRange(period) {
 async function fetchRanking({ metric, period = "all", sport = "", country = "", source = "gpx", sail = "", weight = "", limit = 10 }) {
   let q = sb
     .from("sessions")
-    .select(`id,user_id,session_date,source,sail_m2,${metric},profiles!user_id(display_name,country,avatar_url,weight_kg)`)
+    .select(`id,user_id,session_date,source,sail_m2,${metric},profiles!user_id(display_name,country,avatar_url)`)
     .not(metric, "is", null)
     .order(metric, { ascending: false })
     .limit(400);
@@ -299,7 +299,6 @@ async function fetchRanking({ metric, period = "all", sport = "", country = "", 
   for (const r of data) {
     if ((r.source || "gpx") !== source) continue;
     if (sail) { const m2 = r.sail_m2; if (m2 == null || (sail === "s" ? m2 >= 5 : sail === "m" ? m2 < 5 || m2 > 6.5 : m2 <= 6.5)) continue; }
-    if (weight) { const w = r.profiles?.weight_kg; if (w == null || (weight === "l" ? w >= 70 : weight === "m" ? w < 70 || w > 85 : w <= 85)) continue; }
     if (country && (r.profiles?.country || "").toUpperCase() !== country.toUpperCase()) continue;
     if (seen.has(r.user_id)) continue;
     seen.add(r.user_id);
@@ -322,8 +321,8 @@ function bigDayCard(r) {
 function rankTable(rows, metric) {
   if (!rows.length) return `<p class="muted">${t("empty")}</p>`;
   const max = Math.max(...rows.map((r) => r[metric] || 0)) || 1;
-  return `<table class="rank"><thead><tr><th>${t("rank")}</th><th>${t("name")}</th><th>${t("cc")}</th><th>${metric === "distance_km" ? "km" : ul()}</th><th>${t("date")}</th></tr></thead><tbody>
-  ${rows.map((r, i) => `<tr>
+  return `<table class="rank sortable"><thead><tr><th>${t("rank")}</th><th>${t("name")}</th><th>${t("cc")}</th><th>${metric === "distance_km" ? "km" : ul()}</th><th>${t("date")}</th></tr></thead><tbody>
+  ${rows.map((r, i) => `<tr data-href="#/session/${r.id}">
     <td class="rk-n">${i + 1}</td>
     <td><div class="who">${avatar(r.profiles)}<a href="#/user/${r.user_id}">${esc(r.profiles?.display_name || "?")}</a></div></td>
     <td>${flag(r.profiles?.country)}</td>
@@ -516,7 +515,7 @@ async function pageHome() {
 }
 
 async function pageRankings() {
-  const st = { metric: "max_2s", period: "year", sport: "", country: "", source: "gpx", sail: "", weight: "" };
+  const st = { metric: "max_2s", period: "year", sport: "", country: "", source: "gpx", sail: "" };
   app.innerHTML = `
     <h2>${t("rankings")}</h2>
     <div class="filters">
@@ -525,7 +524,6 @@ async function pageRankings() {
       <label>${t("sport")}<select id="f-sport"><option value="">${t("all")}</option>${SPORTS.map((s) => `<option>${s}</option>`).join("")}</select></label>
       <label>${t("src")}<select id="f-source"><option value="gpx">${t("src_gps")}</option><option value="manual">${t("src_manual")}</option></select></label>
       <label>${t("sail_class")}<select id="f-sail"><option value="">${t("any")}</option><option value="s">${t("sail_s")}</option><option value="m">${t("sail_m")}</option><option value="l">${t("sail_l")}</option></select></label>
-      <label>${t("weight_class")}<select id="f-weight"><option value="">${t("any")}</option><option value="l">${t("w_l")}</option><option value="m">${t("w_m")}</option><option value="h">${t("w_h")}</option></select></label>
       <label>${t("cc")}<input id="f-country" maxlength="2" size="4" placeholder="${t("country_filter")}"></label>
     </div>
     <p class="muted">${t("best_of")}</p>
@@ -540,7 +538,6 @@ async function pageRankings() {
   $("#f-sport").onchange = (e) => { st.sport = e.target.value; load(); };
   $("#f-source").onchange = (e) => { st.source = e.target.value; load(); };
   $("#f-sail").onchange = (e) => { st.sail = e.target.value; load(); };
-  $("#f-weight").onchange = (e) => { st.weight = e.target.value; load(); };
   $("#f-country").oninput = (e) => { st.country = e.target.value.trim(); if (st.country.length !== 1) load(); };
   load();
 }
@@ -879,6 +876,30 @@ async function pageSpot(name) {
 
 
 
+function pbTable(ss) {
+  const g = (ss || []).filter((r) => (r.source || "gpx") !== "manual");
+  const rows = METRICS.map((k) => {
+    let b = null; for (const r of g) if (r[k] != null && r[k] > 0 && (!b || r[k] > b[k])) b = r;
+    return b ? `<tr data-href="#/session/${b.id}"><td>${t(k)}</td><td class="num">${sv(k, b[k])} ${SPEED_KEYS.includes(k) ? ul() : k === "distance_km" ? "km" : ""}</td><td class="muted">${esc(b.session_date)}</td><td><a href="#/session/${b.id}">${esc(b.title || b.sport)}</a></td></tr>` : "";
+  }).join("");
+  return rows ? `<div class="card"><div class="tscroll"><table class="rank sortable"><thead><tr><th>${t("metric")}</th><th>${t("value")}</th><th>${t("date")}</th><th>${t("title")}</th></tr></thead><tbody>${rows}</tbody></table></div></div>` : `<p class="muted">${t("empty")}</p>`;
+}
+
+/* click a column header to sort; click a row to open it */
+document.addEventListener("click", (e) => {
+  const th = e.target.closest("table.sortable th");
+  if (th) {
+    const tbl = th.closest("table"), i = [...th.parentNode.children].indexOf(th), dir = th.dataset.dir === "asc" ? "desc" : "asc";
+    tbl.querySelectorAll("th").forEach((x) => delete x.dataset.dir); th.dataset.dir = dir;
+    const val = (tr) => { const x = (tr.children[i]?.textContent || "").trim().replace(",", "."); const n = parseFloat(x); return /^-?[\d.]+/.test(x) && !isNaN(n) && !/^\d{4}-\d\d-\d\d/.test(x) ? n : x.toLowerCase(); };
+    const body = tbl.tBodies[0], rows = [...body.rows];
+    rows.sort((a, b) => { const x = val(a), y = val(b); const c = typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), lang); return dir === "asc" ? c : -c; });
+    rows.forEach((r) => body.appendChild(r)); return;
+  }
+  const tr = e.target.closest("table.sortable tr[data-href]");
+  if (tr && !e.target.closest("a,button,input,select")) location.hash = tr.dataset.href;
+});
+
 async function pageUser(id) {
   const [{ data: p }, { data: ss }] = await Promise.all([
     sb.from("profiles").select("*").eq("id", id).maybeSingle(),
@@ -908,13 +929,13 @@ async function pageUser(id) {
     ${trio.length ? `<div class="trio">${trio.map(([k, l]) => `<figure><img src="${esc(p[k])}" alt="${t(l)}" loading="lazy"><figcaption>${t(l)}</figcaption></figure>`).join("")}</div>` : (mine ? `<div class="msg">${t("photos_hint")} <a href="#/editprofile">${t("edit_profile")}</a></div>` : "")}
     <h3>${t("badges")}</h3>${badgesHtml(ss)}
     ${statsBlock(ss)}
-    <h3>${t("pbs")}</h3><div class="stats">${METRICS.map(pb).join("")}</div>
+    <h3>${t("pbs")}</h3>${pbTable(ss)}
     ${photos.length ? `<h3>${t("gallery")}</h3><div class="feed">${photos.map((r) => `
       <a class="pcard" href="#/session/${r.id}">${cover(galleryOf(r)[0], r.id)}<div class="badge${r.source === "manual" ? " self" : ""}">${sp(r.max_2s)} ${ul()}</div>
       <div class="pinfo"><b>${esc(r.title || r.sport)}</b><small>${esc(r.session_date)}</small></div></a>`).join("")}</div>` : ""}
     <h3>${t("sessions_of")}</h3>
-    <div class="card"><div class="tscroll">${ss?.length ? `<table class="rank"><thead><tr><th></th><th>${t("date")}</th><th>${t("title")}</th><th>2 s (${ul()})</th><th>10 s (${ul()})</th><th>${t("distance")}</th></tr></thead><tbody>
-      ${ss.map((r, i) => `<tr><td>${i + 1}</td><td class="muted">${esc(r.session_date)}</td><td><a href="#/session/${r.id}">${esc(r.title || r.sport)}</a> ${r.source === "manual" ? `<span class="tag self">${t("self_reported")}</span>` : ""}${r.big_day ? " 💨" : ""}</td><td class="num">${sp(r.max_2s)}</td><td class="num">${sp(r.max_10s)}</td><td>${fmt(r.distance_km, 1)}</td></tr>`).join("")}
+    <div class="card"><div class="tscroll">${ss?.length ? `<table class="rank sortable"><thead><tr><th>#</th><th>${t("date")}</th><th>${t("title")}</th><th>2 s (${ul()})</th><th>10 s (${ul()})</th><th>${t("distance")}</th></tr></thead><tbody>
+      ${ss.map((r, i) => `<tr data-href="#/session/${r.id}"><td>${i + 1}</td><td class="muted">${esc(r.session_date)}</td><td><a href="#/session/${r.id}">${esc(r.title || r.sport)}</a> ${r.source === "manual" ? `<span class="tag self">${t("self_reported")}</span>` : ""}${r.big_day ? " 💨" : ""}</td><td class="num">${sp(r.max_2s)}</td><td class="num">${sp(r.max_10s)}</td><td>${fmt(r.distance_km, 1)}</td></tr>`).join("")}
       </tbody></table>` : `<p class="muted">${t("empty")}</p>`}</div></div>`;
   if ($("#follow")) $("#follow").onclick = async () => {
     if (following) await sb.from("follows").delete().eq("follower_id", user.id).eq("followed_id", id);
@@ -966,7 +987,6 @@ async function pageEditProfile() {
       <label>${t("display_name")}<input name="display_name" required maxlength="40" value="${esc(p.display_name)}"></label>
       <label>${t("country_code")}<input name="country" maxlength="2" size="3" value="${esc(p.country || "")}"></label>
       <label>${t("home_spot")}<input name="home_spot" maxlength="80" value="${esc(p.home_spot || "")}"></label>
-      <label>${t("weight")}<input type="number" name="weight_kg" min="30" max="200" value="${p.weight_kg ?? ""}"></label>
       <label>${t("bio")}<textarea name="bio" rows="4" maxlength="600">${esc(p.bio || "")}</textarea></label>
       <label>${t("gear_text")}<textarea name="gear_text" rows="3" maxlength="400">${esc(p.gear_text || "")}</textarea></label>
       <button class="btn" id="save-prof">${t("save_profile")}</button> <a class="btn ghost" href="#/password">${t("pw_change")}</a><div id="prof-msg"></div>
@@ -986,7 +1006,7 @@ async function pageEditProfile() {
     btn.disabled = true;
     try {
       const f = Object.fromEntries(new FormData(e.target));
-      const upd = { display_name: f.display_name, country: (f.country || "").toUpperCase() || null, home_spot: f.home_spot || null, weight_kg: f.weight_kg ? +f.weight_kg : null, bio: f.bio || null, gear_text: f.gear_text || null };
+      const upd = { display_name: f.display_name, country: (f.country || "").toUpperCase() || null, home_spot: f.home_spot || null, bio: f.bio || null, gear_text: f.gear_text || null };
       for (const [k, file] of Object.entries(files)) upd[k] = await uploadPhoto(file, k === "avatar_url" ? 700 : 1600);
       const { error } = await sb.from("profiles").update(upd).eq("id", user.id);
       if (error) throw error;

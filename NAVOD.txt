@@ -1,6 +1,7 @@
-v14 - odznaky 40 / 60 / 70 km/h + Max
-GitHub -> repo surfspeed -> Upload files:
- - js/app.js  -> do slozky js (prepise stary)
- - sw.js      -> do korene repa
-Commit changes, po ~1 min Ctrl+F5.
-(Predpoklada, ze uz mas nahrany balik v13.)
+v15 - razeni tabulek, bez vahy
+GitHub -> repo surfspeed -> Add file -> Upload files. Nahraj (preplaci stare):
+ - js/app.js a js/demo.js  -> do slozky js
+ - css/style.css           -> do slozky css
+ - sw.js                   -> do korene
+(NEPRIDAVAT config.js.) Commit changes, po ~1 min Ctrl+F5.
+Predpoklada nahrany balik v13/v14.
