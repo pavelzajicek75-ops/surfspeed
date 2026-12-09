@@ -50,7 +50,7 @@ const TXT = {
     country_filter: "Country (e.g. CZ)", empty: "Nothing here yet.", loading: "Loading…",
     email: "E-mail", password: "Password (min. 6 chars)", display_name: "Display name", country_code: "Country code (CZ, DE…)",
     signin: "Sign in", signup: "Create account", have_acc: "Already have an account?", no_acc: "New here?",
-    check_mail: "Account created. If e-mail confirmation is enabled, check your inbox, then sign in.",
+    check_mail: "Account created. If e-mail confirmation is enabled, check your inbox, then sign in. A new account is unlocked after the administrator approves it (or right away with an invite link).", be_first: "Nothing here yet – be the first to add a session!",
     choose_file: "Choose a GPX file", title: "Title", location: "Location", save: "Save session",
     parsed: "Analysis", saved: "Session saved!", login_first: "Please sign in to post a session.",
     setup_needed: "Supabase is not configured yet. Edit js/config.js (see README).",
@@ -112,7 +112,7 @@ const TXT = {
     country_filter: "Země (např. CZ)", empty: "Zatím tu nic není.", loading: "Načítám…",
     email: "E-mail", password: "Heslo (min. 6 znaků)", display_name: "Zobrazované jméno", country_code: "Kód země (CZ, DE…)",
     signin: "Přihlásit se", signup: "Vytvořit účet", have_acc: "Už máš účet?", no_acc: "Jsi tu poprvé?",
-    check_mail: "Účet vytvořen. Pokud je zapnuté potvrzení e-mailem, zkontroluj schránku a pak se přihlas.",
+    check_mail: "Účet vytvořen. Pokud je zapnuté potvrzení e-mailem, zkontroluj schránku a pak se přihlas. Nový účet se odemkne po schválení správcem (nebo hned, pokud ses registroval přes pozvánku).", be_first: "Zatím tu nic není – buď první, kdo přidá session!",
     choose_file: "Vyber GPX soubor", title: "Název", location: "Místo", save: "Uložit session",
     parsed: "Analýza", saved: "Session uložena!", login_first: "Pro přidání session se přihlas.",
     setup_needed: "Supabase ještě není nastaven. Uprav js/config.js (viz README).",
@@ -282,7 +282,7 @@ function periodRange(period) {
 async function fetchRanking({ metric, period = "all", sport = "", country = "", source = "gpx", sail = "", weight = "", limit = 10 }) {
   let q = sb
     .from("sessions")
-    .select(`id,user_id,session_date,source,sail_m2,${metric},profiles(display_name,country,avatar_url,weight_kg)`)
+    .select(`id,user_id,session_date,source,sail_m2,${metric},profiles!user_id(display_name,country,avatar_url,weight_kg)`)
     .not(metric, "is", null)
     .order(metric, { ascending: false })
     .limit(400);
@@ -344,9 +344,11 @@ function renderNav() {
     ${isAdmin() ? link("#/admin", t("admin") + (pendingCount ? ` <span class="cnt">${pendingCount}</span>` : "")) : ""}
     ${user ? `<a href="#/user/${user.id}">👤</a><button class="link" id="logout">${t("logout")}</button>` : link("#/login", t("login"))}
     </span>
+    <span class="tools">
     <button class="link" id="theme" title="${t("theme")}">${theme === "dark" ? "☀️" : "🌙"}</button>
     <button class="link" id="unit" title="Units">${ul()}</button>
-    <span class="lang" role="group" aria-label="Language"><button data-l="cs" class="${lang === "cs" ? "on" : ""}">CZ</button><button data-l="en" class="${lang === "en" ? "on" : ""}">EN</button></span>`;
+    <span class="lang" role="group" aria-label="Language"><button data-l="cs" class="${lang === "cs" ? "on" : ""}">CZ</button><button data-l="en" class="${lang === "en" ? "on" : ""}">EN</button></span>
+    </span>`;
   $$("#nav .lang button").forEach((b) => (b.onclick = () => { lang = b.dataset.l; localStorage.setItem("lang", lang); document.documentElement.lang = lang; route(); }));
   const ft = $("footer"); if (ft) ft.innerHTML = lang === "cs" ? "Vytvořil <b>Zajda</b> · SpeedLog · rychlost v km/h, uzlech nebo mph · zdarma &amp; open" : "Made by <b>Zajda</b> · SpeedLog · speeds in km/h, kn or mph · free &amp; open";
   $("#unit").onclick = () => { const o = Object.keys(UNITS); unit = o[(o.indexOf(unit) + 1) % o.length]; try { localStorage.setItem("unit", unit); } catch {} route(); };
@@ -450,11 +452,11 @@ async function pageHome() {
   const [y, m, feed, nS, nU, rd, bd] = await Promise.all([
     fetchRanking({ metric: "max_2s", period: "year" }),
     fetchRanking({ metric: "max_2s", period: "month" }),
-    sb.from("sessions").select("id,title,location,sport,session_date,max_2s,photo_url,photos,source,profiles(display_name,country,avatar_url)").order("created_at", { ascending: false }).limit(8),
+    sb.from("sessions").select("id,title,location,sport,session_date,max_2s,photo_url,photos,source,profiles!user_id(display_name,country,avatar_url)").order("created_at", { ascending: false }).limit(8),
     cnt("sessions"),
     cnt("profiles"),
     sb.from("profiles").select("*").order("created_at", { ascending: false }).limit(24),
-    sb.from("sessions").select("id,title,location,sport,session_date,photo_url,photos,wind_avg,wind_gust,big_day,profiles(display_name,country,avatar_url)").eq("big_day", true).order("session_date", { ascending: false }).limit(6),
+    sb.from("sessions").select("id,title,location,sport,session_date,photo_url,photos,wind_avg,wind_gust,big_day,profiles!user_id(display_name,country,avatar_url)").eq("big_day", true).order("session_date", { ascending: false }).limit(6),
   ]);
   $("#counters").innerHTML = `
     <div><b data-n="${nU.count || 0}">0</b><small>${t("surfers")}</small></div>
@@ -484,6 +486,7 @@ async function pageHome() {
     : `<p class="muted">${t("empty")}</p>`;
   $("#bigdays").innerHTML = bd.data?.length ? bd.data.map(bigDayCard).join("") : `<p class="muted">${t("empty")}</p>`;
   { const im = new Image(); im.onload = () => { const h = $(".hero"); if (h) { h.style.setProperty("--hero-img", `url(${im.src})`); h.classList.add("photo"); } }; im.src = "img/hero.jpg"; }
+  if (!nS.count && $("#chbanner")) $("#chbanner").innerHTML = `<a class="chbanner" href="#/upload"><b>🚀 ${t("be_first")}</b> <span class="btn small">${t("upload")}</span></a>`;
   const today = new Date().toISOString().slice(0, 10);
   sb.from("challenges").select("*").lte("starts", today).gte("ends", today).order("ends", { ascending: true }).limit(1).then(({ data: ch }) => {
     if (ch?.[0] && $("#chbanner")) $("#chbanner").innerHTML = `<a class="chbanner" href="#/challenge/${ch[0].id}"><b>🎯 ${t("ch_active")}</b> ${esc(ch[0].title)} <span class="btn small">${t("ch_open")}</span></a>`;
@@ -492,7 +495,7 @@ async function pageHome() {
     sb.from("follows").select("followed_id").eq("follower_id", user.id).then(async ({ data: fw }) => {
       const ids = (fw || []).map((x) => x.followed_id);
       if (!ids.length || !$("#follfeed")) return;
-      const { data: fs } = await sb.from("sessions").select("id,title,location,sport,session_date,max_2s,photo_url,photos,source,profiles(display_name,country,avatar_url)").in("user_id", ids).order("created_at", { ascending: false }).limit(6);
+      const { data: fs } = await sb.from("sessions").select("id,title,location,sport,session_date,max_2s,photo_url,photos,source,profiles!user_id(display_name,country,avatar_url)").in("user_id", ids).order("created_at", { ascending: false }).limit(6);
       if (fs?.length && $("#follfeed")) $("#follfeed").innerHTML = `<h2>${t("following_feed")}</h2><div class="feed">${fs.map((r) => `<a class="pcard" href="#/session/${r.id}">${cover(galleryOf(r)[0], r.id)}<div class="badge">${sp(r.max_2s)} ${ul()}</div><div class="pinfo"><div class="who">${avatar(r.profiles)}<b>${esc(r.profiles?.display_name || "?")}</b></div><small>${esc(r.title || r.sport)} · ${esc(r.session_date)}</small></div></a>`).join("")}</div>`;
     });
   }
@@ -536,7 +539,7 @@ function colorFor(v, max) {
 }
 
 async function pageSession(id) {
-  const { data: s, error } = await sb.from("sessions").select("*, profiles(display_name,country)").eq("id", id).maybeSingle();
+  const { data: s, error } = await sb.from("sessions").select("*, profiles!user_id(display_name,country)").eq("id", id).maybeSingle();
   if (error || !s) { app.innerHTML = `<p>${t("not_found")}</p>`; return; }
   const stat = (k, v, u) => (v == null ? "" : `<div class="stat"><b>${sv(k, v)}</b><small>${t(k)} ${u}</small></div>`);
   app.innerHTML = `
@@ -583,7 +586,7 @@ async function pageSession(id) {
     await sb.from("sessions").delete().eq("id", s.id);
     location.hash = `#/user/${s.user_id}`;
   };
-  sb.from("sessions").select("id,title,session_date,max_2s,profiles(display_name)").order("created_at", { ascending: false }).limit(40).then(({ data }) => {
+  sb.from("sessions").select("id,title,session_date,max_2s,profiles!user_id(display_name)").order("created_at", { ascending: false }).limit(40).then(({ data }) => {
     $("#cmp").insertAdjacentHTML("beforeend", (data || []).filter((r) => String(r.id) !== String(s.id)).map((r) => `<option value="${r.id}">${esc(r.profiles?.display_name || "?")} · ${esc(r.title || r.session_date)} · ${sp(r.max_2s, 1)} ${ul()}</option>`).join(""));
   });
   $("#cmp").onchange = (e) => { if (e.target.value) location.hash = `#/compare/${s.id}/${e.target.value}`; };
@@ -603,7 +606,7 @@ async function socialBlock(s) {
   if (!box) return;
   const [lk, cm] = await Promise.all([
     sb.from("session_likes").select("user_id").eq("session_id", s.id),
-    sb.from("session_comments").select("id,user_id,body,created_at,profiles(display_name,country,avatar_url)").eq("session_id", s.id).order("created_at", { ascending: true }).limit(200),
+    sb.from("session_comments").select("id,user_id,body,created_at,profiles!user_id(display_name,country,avatar_url)").eq("session_id", s.id).order("created_at", { ascending: true }).limit(200),
   ]);
   const likes = lk.data || [], comments = cm.data || [];
   const liked = !!user && likes.some((l) => l.user_id === user.id);
@@ -688,7 +691,7 @@ async function shareCard(s) {
 
 /* ---------- compare two sessions ---------- */
 async function pageCompare(a, b) {
-  const get = async (id) => (await sb.from("sessions").select("*, profiles(display_name,country)").eq("id", id).maybeSingle()).data;
+  const get = async (id) => (await sb.from("sessions").select("*, profiles!user_id(display_name,country)").eq("id", id).maybeSingle()).data;
   const [A, B] = await Promise.all([get(a), get(b)]);
   if (!A || !B) { app.innerHTML = `<p>${t("not_found")}</p>`; return; }
   const name = (x) => `${x.profiles?.display_name || "?"} · ${x.title || x.session_date}`;
@@ -706,7 +709,7 @@ async function pageCompare(a, b) {
 /* ---------- teams ---------- */
 async function bestPerUser(ids, from, to) {
   if (!ids.length) return [];
-  let q = sb.from("sessions").select("id,user_id,session_date,max_2s,source,profiles(display_name,country,avatar_url)").in("user_id", ids).not("max_2s", "is", null).order("max_2s", { ascending: false }).limit(1000);
+  let q = sb.from("sessions").select("id,user_id,session_date,max_2s,source,profiles!user_id(display_name,country,avatar_url)").in("user_id", ids).not("max_2s", "is", null).order("max_2s", { ascending: false }).limit(1000);
   if (from) q = q.gte("session_date", from).lte("session_date", to);
   const { data } = await q;
   const seen = new Set(), out = [];
@@ -730,7 +733,7 @@ async function pageTeams() {
   };
 }
 async function pageTeam(id) {
-  const [{ data: tm }, { data: mb }] = await Promise.all([sb.from("teams").select("*").eq("id", id).maybeSingle(), sb.from("team_members").select("user_id,profiles(display_name,country,avatar_url)").eq("team_id", id)]);
+  const [{ data: tm }, { data: mb }] = await Promise.all([sb.from("teams").select("*").eq("id", id).maybeSingle(), sb.from("team_members").select("user_id,profiles!user_id(display_name,country,avatar_url)").eq("team_id", id)]);
   if (!tm) { app.innerHTML = `<p>${t("not_found")}</p>`; return; }
   const ids = (mb || []).map((m) => m.user_id);
   const mine = user && ids.includes(user.id);
@@ -756,7 +759,7 @@ async function pageChallenges() {
 async function pageChallenge(id) {
   const { data: c } = await sb.from("challenges").select("*").eq("id", id).maybeSingle();
   if (!c) { app.innerHTML = `<p>${t("not_found")}</p>`; return; }
-  const { data } = await sb.from("sessions").select("id,user_id,session_date,max_2s,source,profiles(display_name,country,avatar_url)").gte("session_date", c.starts).lte("session_date", c.ends).not("max_2s", "is", null).order("max_2s", { ascending: false }).limit(500);
+  const { data } = await sb.from("sessions").select("id,user_id,session_date,max_2s,source,profiles!user_id(display_name,country,avatar_url)").gte("session_date", c.starts).lte("session_date", c.ends).not("max_2s", "is", null).order("max_2s", { ascending: false }).limit(500);
   const seen = new Set(), rank = [];
   for (const r of data || []) { if ((r.source || "gpx") === "manual" || seen.has(r.user_id)) continue; seen.add(r.user_id); rank.push(r); }
   const ended = c.ends < new Date().toISOString().slice(0, 10);
@@ -816,7 +819,7 @@ function pageRecord() {
 /* ---------- spots ---------- */
 const spotKey = (l) => String(l || "").trim().toLowerCase();
 async function spotRows() {
-  const { data, error } = await sb.from("sessions").select("id,user_id,location,sport,session_date,max_2s,source,lat,lon,photo_url,photos,profiles(display_name,country,avatar_url)").order("session_date", { ascending: false }).limit(1000);
+  const { data, error } = await sb.from("sessions").select("id,user_id,location,sport,session_date,max_2s,source,lat,lon,photo_url,photos,profiles!user_id(display_name,country,avatar_url)").order("session_date", { ascending: false }).limit(1000);
   if (error) throw error;
   return (data || []).filter((r) => spotKey(r.location));
 }
@@ -997,7 +1000,7 @@ async function pageForum() {
   const draw = async () => {
     $("#chips").innerHTML = ["", ...CATS].map((c) => `<button class="chip ${st.cat === c ? "on" : ""}" data-c="${c}">${c ? t("cat_" + c) : t("all")}</button>`).join("");
     document.querySelectorAll(".chip").forEach((b) => (b.onclick = () => { st.cat = b.dataset.c; draw(); }));
-    let q = sb.from("forum_threads").select("id,title,category,created_at,last_post_at,profiles(display_name,country,avatar_url),forum_posts(count)").order("last_post_at", { ascending: false }).limit(60);
+    let q = sb.from("forum_threads").select("id,title,category,created_at,last_post_at,profiles!user_id(display_name,country,avatar_url),forum_posts(count)").order("last_post_at", { ascending: false }).limit(60);
     if (st.cat) q = q.eq("category", st.cat);
     const { data, error } = await q;
     if (error) { $("#threads").innerHTML = `<div class="msg err">${esc(error.message)}</div>`; return; }
@@ -1020,8 +1023,8 @@ async function pageForum() {
 async function pageThread(id) {
   if (!user) { app.innerHTML = `<div class="msg">${t("forum_login")} <a href="#/login">${t("login")}</a></div>`; return; }
   const [{ data: th }, { data: posts }] = await Promise.all([
-    sb.from("forum_threads").select("*, profiles(display_name,country,avatar_url)").eq("id", id).maybeSingle(),
-    sb.from("forum_posts").select("*, profiles(display_name,country,avatar_url)").eq("thread_id", id).order("created_at", { ascending: true }),
+    sb.from("forum_threads").select("*, profiles!user_id(display_name,country,avatar_url)").eq("id", id).maybeSingle(),
+    sb.from("forum_posts").select("*, profiles!user_id(display_name,country,avatar_url)").eq("thread_id", id).order("created_at", { ascending: true }),
   ]);
   if (!th) { app.innerHTML = `<p>${t("not_found")}</p>`; return; }
   const post = (p, op) => `<article class="post ${op ? "op" : ""}">
@@ -1208,11 +1211,11 @@ async function pageAdmin() {
       <a class="btn small ghost" href="#/user/${esc(p.id)}">👤</a></div></div>`;
   const pend = rows.filter((p) => p.approved === false), ok = rows.filter((p) => p.approved !== false);
   pendingCount = pend.length; renderNav();
-  const rp = await sb.from("reports").select("id,kind,target_id,reason,created_at,profiles(display_name)").eq("resolved", false).order("created_at", { ascending: false }).limit(50);
+  const rp = await sb.from("reports").select("id,kind,target_id,reason,created_at,profiles!user_id(display_name)").eq("resolved", false).order("created_at", { ascending: false }).limit(50);
   const reps = rp.data || [];
   const [ss, th, bd] = await Promise.all([
-    sb.from("sessions").select("id,title,sport,session_date,max_2s,source,big_day,profiles(display_name)").order("created_at", { ascending: false }).limit(30),
-    sb.from("forum_threads").select("id,title,category,created_at,profiles(display_name)").order("created_at", { ascending: false }).limit(30),
+    sb.from("sessions").select("id,title,sport,session_date,max_2s,source,big_day,profiles!user_id(display_name)").order("created_at", { ascending: false }).limit(30),
+    sb.from("forum_threads").select("id,title,category,created_at,profiles!user_id(display_name)").order("created_at", { ascending: false }).limit(30),
     sb.from("sessions").select("id").eq("big_day", true),
   ]);
   const sRows = ss.data || [], tRows = th.data || [];
@@ -1280,7 +1283,7 @@ async function pageAdmin() {
   $("#adm").insertAdjacentHTML("beforeend", `<h3>${t("export")}</h3><div class="row"><button class="btn small ghost" id="ex-m">${t("export_members")}</button> <button class="btn small ghost" id="ex-s">${t("export_sessions")}</button></div>`);
   $("#ex-m").onclick = () => download("speedlog-members.csv", csvOf([["id", "name", "country", "email", "approved", "admin", "joined"], ...rows.map((p) => [p.id, p.display_name, p.country, p.profile_private?.email, p.approved, p.is_admin, p.created_at])]));
   $("#ex-s").onclick = async () => {
-    const { data } = await sb.from("sessions").select("id,user_id,session_date,title,location,sport,source,max_peak,max_2s,max_10s,best_hour,best_mile,best_alpha,distance_km,wind_avg,wind_gust,big_day,sail_m2,board,profiles(display_name)").order("session_date", { ascending: false }).limit(5000);
+    const { data } = await sb.from("sessions").select("id,user_id,session_date,title,location,sport,source,max_peak,max_2s,max_10s,best_hour,best_mile,best_alpha,distance_km,wind_avg,wind_gust,big_day,sail_m2,board,profiles!user_id(display_name)").order("session_date", { ascending: false }).limit(5000);
     download("speedlog-sessions.csv", csvOf([["id", "rider", "date", "title", "location", "sport", "source", "max_peak_kn", "max_2s_kn", "max_10s_kn", "hour_kn", "mile_kn", "alpha_kn", "km", "wind_avg_kn", "gust_kn", "big_day", "sail_m2", "board"], ...(data || []).map((r) => [r.id, r.profiles?.display_name, r.session_date, r.title, r.location, r.sport, r.source, r.max_peak, r.max_2s, r.max_10s, r.best_hour, r.best_mile, r.best_alpha, r.distance_km, r.wind_avg, r.wind_gust, r.big_day, r.sail_m2, r.board])]));
   };
   $$("#adm [data-del]").forEach((b) => (b.onclick = async () => {

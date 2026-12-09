@@ -392,3 +392,18 @@ code { word-break: break-all; font-size: .85rem; }
 
 .ticker + #chbanner { margin-top: 3.4rem; }
 #chbanner:empty { display: none; }
+
+/* ===== v10: calmer, roomier navigation ===== */
+#nav { gap: .4rem .6rem; }
+#nav .navlinks { display: flex; align-items: center; gap: .3rem; flex-wrap: wrap; }
+#nav .navlinks a, #nav .navlinks button.link { padding: .5rem .9rem; font: 600 .98rem var(--body); letter-spacing: .01em; clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%); transition: background .15s; }
+#nav .navlinks a:hover, #nav .navlinks button.link:hover { background: rgba(255, 255, 255, .12); }
+#nav .navlinks a.active { background: rgba(255, 255, 255, .16); box-shadow: inset 0 -3px 0 var(--orange); }
+#nav .navlinks a[href="#/upload"] { background: var(--orange); color: #fff; margin: 0 .35rem; }
+#nav .navlinks a[href="#/upload"]:hover { background: #ff7440; }
+#nav .navlinks a[href="#/upload"].active { box-shadow: inset 0 -3px 0 var(--sun); }
+#nav .tools { display: flex; align-items: center; gap: .35rem; padding-left: .9rem; margin-left: .5rem; border-left: 1px solid rgba(255, 255, 255, .22); }
+#nav .tools button.link { padding: .35rem .5rem; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+@media (max-width: 1180px) and (min-width: 861px) { #nav .navlinks a { padding: .45rem .6rem; font-size: .9rem; } #nav .tools { padding-left: .5rem; margin-left: .2rem; } }
+@media (max-width: 860px) { #nav .tools { border-left: 0; padding-left: 0; margin-left: 0; } }

@@ -164,7 +164,7 @@ export function createDemoClient() {
       if (this.lim) rows = rows.slice(0, this.lim);
       const out = rows.map((r) => {
         const o = { ...r };
-        if (/profiles\(/.test(this.sel) && this.tbl !== "profiles") o.profiles = db.profiles.find((p) => p.id === r.user_id) || null;
+        if (/profiles(!\w+)?\(/.test(this.sel) && this.tbl !== "profiles") o.profiles = db.profiles.find((p) => p.id === r.user_id) || null;
         if (this.sel.includes("profile_private")) o.profile_private = { email: (r.display_name || "user").toLowerCase().replace(/\W+/g, ".") + "@example.com" };
         if (this.sel.includes("forum_posts(count)")) o.forum_posts = [{ count: db.forum_posts.filter((p) => p.thread_id === r.id).length }];
         return o;
