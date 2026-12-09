@@ -50,7 +50,7 @@ const TXT = {
     country_filter: "Country (e.g. CZ)", empty: "Nothing here yet.", loading: "Loading…",
     email: "E-mail", password: "Password (min. 6 chars)", display_name: "Display name", country_code: "Country code (CZ, DE…)",
     signin: "Sign in", signup: "Create account", have_acc: "Already have an account?", no_acc: "New here?",
-    check_mail: "Account created. If e-mail confirmation is enabled, check your inbox, then sign in. A new account is unlocked after the administrator approves it (or right away with an invite link).", forgot: "Forgot password?", resend: "Resend confirmation e-mail", reset_sent: "Password reset e-mail sent. Check your inbox (and spam).", resend_sent: "Confirmation e-mail sent again. Check your inbox (and spam).", need_email: "Fill in your e-mail first.", show_pw: "Show password", err_bad: "Wrong e-mail or password. If you just registered, confirm the e-mail first (button below).", err_unconf: "E-mail is not confirmed yet. Click the link in the e-mail, or resend it below.", err_exists: "This e-mail is already registered – sign in instead.", err_rate: "Too many attempts. Wait a minute and try again.", quick: "Quick entry (no GPS)", quick_hint: "Just the speed + photos – takes 20 seconds.", be_first: "Nothing here yet – be the first to add a session!",
+    check_mail: "Account created. If e-mail confirmation is enabled, check your inbox, then sign in. A new account is unlocked after the administrator approves it (or right away with an invite link).", pw_reset: "Reset password", pw_temp: "Temporary password for", pw_temp_hint: "Send it to the member. After signing in they are asked to choose their own password.", pw_title: "Choose a new password", pw_new: "New password (min. 8 characters)", pw_new2: "Repeat the password", pw_save: "Save password", pw_saved: "Password changed.", pw_mismatch: "The passwords do not match.", pw_short: "At least 8 characters.", pw_forced: "Your password was reset by the administrator. Choose your own now.", pw_change: "Change password", signup_steps: "Account created. 1) If you got an e-mail, click the link in it. 2) Sign in. 3) The administrator approves your account – until then you can fill in your profile.", err_timeout: "No answer from the server (15 s). Reload the page with Ctrl+F5 and try again.", forgot: "Forgot password?", resend: "Resend confirmation e-mail", reset_sent: "Password reset e-mail sent. Check your inbox (and spam).", resend_sent: "Confirmation e-mail sent again. Check your inbox (and spam).", need_email: "Fill in your e-mail first.", show_pw: "Show password", err_bad: "Wrong e-mail or password. If you just registered, confirm the e-mail first (button below).", err_unconf: "E-mail is not confirmed yet. Click the link in the e-mail, or resend it below.", err_exists: "This e-mail is already registered – sign in instead.", err_rate: "Too many attempts. Wait a minute and try again.", quick: "Quick entry (no GPS)", quick_hint: "Just the speed + photos – takes 20 seconds.", be_first: "Nothing here yet – be the first to add a session!",
     choose_file: "Choose a GPX file", title: "Title", location: "Location", save: "Save session",
     parsed: "Analysis", saved: "Session saved!", login_first: "Please sign in to post a session.",
     setup_needed: "Supabase is not configured yet. Edit js/config.js (see README).",
@@ -112,7 +112,7 @@ const TXT = {
     country_filter: "Země (např. CZ)", empty: "Zatím tu nic není.", loading: "Načítám…",
     email: "E-mail", password: "Heslo (min. 6 znaků)", display_name: "Zobrazované jméno", country_code: "Kód země (CZ, DE…)",
     signin: "Přihlásit se", signup: "Vytvořit účet", have_acc: "Už máš účet?", no_acc: "Jsi tu poprvé?",
-    check_mail: "Účet vytvořen. Pokud je zapnuté potvrzení e-mailem, zkontroluj schránku a pak se přihlas. Nový účet se odemkne po schválení správcem (nebo hned, pokud ses registroval přes pozvánku).", forgot: "Zapomenuté heslo?", resend: "Poslat potvrzovací e-mail znovu", reset_sent: "E-mail pro obnovu hesla odeslán. Zkontroluj schránku (i spam).", resend_sent: "Potvrzovací e-mail odeslán znovu. Zkontroluj schránku (i spam).", need_email: "Nejdřív vyplň e-mail.", show_pw: "Zobrazit heslo", err_bad: "Špatný e-mail nebo heslo. Pokud ses právě registroval, nejdřív potvrď e-mail (tlačítko níže).", err_unconf: "E-mail ještě není potvrzený. Klikni na odkaz v e-mailu, nebo ho pošli znovu níže.", err_exists: "Tento e-mail už je registrovaný – přihlas se.", err_rate: "Příliš mnoho pokusů. Počkej minutu a zkus to znovu.", quick: "Rychlý zápis (bez GPS)", quick_hint: "Jen rychlost + fotky – zabere 20 vteřin.", be_first: "Zatím tu nic není – buď první, kdo přidá session!",
+    check_mail: "Účet vytvořen. Pokud je zapnuté potvrzení e-mailem, zkontroluj schránku a pak se přihlas. Nový účet se odemkne po schválení správcem (nebo hned, pokud ses registroval přes pozvánku).", pw_reset: "Reset hesla", pw_temp: "Dočasné heslo pro", pw_temp_hint: "Pošli ho členovi. Po přihlášení si hned zvolí vlastní heslo.", pw_title: "Zvol si nové heslo", pw_new: "Nové heslo (min. 8 znaků)", pw_new2: "Heslo ještě jednou", pw_save: "Uložit heslo", pw_saved: "Heslo změněno.", pw_mismatch: "Hesla se neshodují.", pw_short: "Aspoň 8 znaků.", pw_forced: "Správce ti heslo resetoval. Zvol si teď vlastní.", pw_change: "Změnit heslo", signup_steps: "Účet vytvořen. 1) Pokud ti přišel e-mail, klikni na odkaz v něm. 2) Přihlas se. 3) Správce ti účet schválí – do té doby si můžeš vyplnit profil.", err_timeout: "Server neodpovídá (15 s). Obnov stránku (Ctrl+F5) a zkus to znovu.", forgot: "Zapomenuté heslo?", resend: "Poslat potvrzovací e-mail znovu", reset_sent: "E-mail pro obnovu hesla odeslán. Zkontroluj schránku (i spam).", resend_sent: "Potvrzovací e-mail odeslán znovu. Zkontroluj schránku (i spam).", need_email: "Nejdřív vyplň e-mail.", show_pw: "Zobrazit heslo", err_bad: "Špatný e-mail nebo heslo. Pokud ses právě registroval, nejdřív potvrď e-mail (tlačítko níže).", err_unconf: "E-mail ještě není potvrzený. Klikni na odkaz v e-mailu, nebo ho pošli znovu níže.", err_exists: "Tento e-mail už je registrovaný – přihlas se.", err_rate: "Příliš mnoho pokusů. Počkej minutu a zkus to znovu.", quick: "Rychlý zápis (bez GPS)", quick_hint: "Jen rychlost + fotky – zabere 20 vteřin.", be_first: "Zatím tu nic není – buď první, kdo přidá session!",
     choose_file: "Vyber GPX soubor", title: "Název", location: "Místo", save: "Uložit session",
     parsed: "Analýza", saved: "Session uložena!", login_first: "Pro přidání session se přihlas.",
     setup_needed: "Supabase ještě není nastaven. Uprav js/config.js (viz README).",
@@ -207,6 +207,7 @@ async function loadMe() {
   if (!user) return;
   const { data } = await sb.from("profiles").select("id,approved,is_admin").eq("id", user.id).maybeSingle();
   me = data || null;
+  if (me) { const pr = await sb.from("profile_private").select("must_change").eq("id", user.id).maybeSingle(); me.must_change = !!pr.data?.must_change; }
   let inv = null; try { inv = localStorage.getItem("invite"); } catch {}
   if (inv && me && me.approved === false) {
     const r = await sb.rpc("redeem_invite", { p_code: inv });
@@ -349,7 +350,16 @@ function renderNav() {
     <button class="link" id="unit" title="Units">${ul()}</button>
     <span class="lang" role="group" aria-label="Language"><button data-l="cs" class="${lang === "cs" ? "on" : ""}">CZ</button><button data-l="en" class="${lang === "en" ? "on" : ""}">EN</button></span>
     </span>`;
-  $$("#nav .lang button").forEach((b) => (b.onclick = () => { lang = b.dataset.l; localStorage.setItem("lang", lang); document.documentElement.lang = lang; route(); }));
+  $$("#nav .lang button").forEach((b) => (b.onclick = () => { lang = b.dataset.l; localStorage.setItem("lang", lang); window.addEventListener("unhandledrejection", (e) => showFatal(e.reason));
+window.addEventListener("error", (e) => showFatal(e.error || e.message));
+function showFatal(err) {
+  try {
+    let b = document.getElementById("fatal");
+    if (!b) { b = document.createElement("div"); b.id = "fatal"; b.className = "demo-banner pend"; document.body.prepend(b); }
+    b.textContent = "⚠ " + String((err && err.message) || err).slice(0, 200);
+  } catch {}
+}
+document.documentElement.lang = lang; route(); }));
   const ft = $("footer"); if (ft) ft.innerHTML = lang === "cs" ? "Vytvořil <b>Zajda</b> · SpeedLog · rychlost v km/h, uzlech nebo mph · zdarma &amp; open" : "Made by <b>Zajda</b> · SpeedLog · speeds in km/h, kn or mph · free &amp; open";
   $("#unit").onclick = () => { const o = Object.keys(UNITS); unit = o[(o.indexOf(unit) + 1) % o.length]; try { localStorage.setItem("unit", unit); } catch {} route(); };
   $("#theme").onclick = () => { theme = theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = theme; try { localStorage.setItem("theme", theme); } catch {} renderNav(); };
@@ -953,7 +963,7 @@ async function pageEditProfile() {
       <label>${t("weight")}<input type="number" name="weight_kg" min="30" max="200" value="${p.weight_kg ?? ""}"></label>
       <label>${t("bio")}<textarea name="bio" rows="4" maxlength="600">${esc(p.bio || "")}</textarea></label>
       <label>${t("gear_text")}<textarea name="gear_text" rows="3" maxlength="400">${esc(p.gear_text || "")}</textarea></label>
-      <button class="btn" id="save-prof">${t("save_profile")}</button><div id="prof-msg"></div>
+      <button class="btn" id="save-prof">${t("save_profile")}</button> <a class="btn ghost" href="#/password">${t("pw_change")}</a><div id="prof-msg"></div>
     </form>`;
   const files = {};
   document.querySelectorAll("input[data-slot]").forEach((inp) => {
@@ -1082,8 +1092,18 @@ function pageLogin() {
   $("#f-in").onsubmit = async (e) => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.target));
-    const { error } = await sb.auth.signInWithPassword({ email: f.email, password: f.password });
-    if (error) show("err", niceErr(error)); else location.hash = "#/";
+    const btn = e.target.querySelector("button.btn"); const lbl = btn.textContent;
+    btn.disabled = true; btn.textContent = "…"; $("#auth-msg").innerHTML = "";
+    try {
+      const res = await Promise.race([
+        sb.auth.signInWithPassword({ email: f.email, password: f.password }),
+        new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 15000)),
+      ]);
+      if (res.error) show("err", niceErr(res.error)); else location.hash = "#/";
+    } catch (err) {
+      show("err", err.message === "timeout" ? t("err_timeout") : String(err.message || err));
+    }
+    btn.disabled = false; btn.textContent = lbl;
   };
   $("#showpw").onchange = (e) => ($("#f-in [name=password]").type = e.target.checked ? "text" : "password");
   const mailVal = () => ($("#f-in [name=email]").value || $("#f-up [name=email]").value || "").trim();
@@ -1104,7 +1124,30 @@ function pageLogin() {
     if (error) show("err", niceErr(error));
     else if (data.user && data.user.identities && data.user.identities.length === 0) show("err", t("err_exists"));
     else if (data.session) location.hash = "#/";
-    else show("ok", t("check_mail"));
+    else show("ok", t("signup_steps"));
+  };
+}
+
+function pagePassword() {
+  if (!user) { location.hash = "#/login"; return; }
+  app.innerHTML = `<h2>${t("pw_title")}</h2>
+    ${me?.must_change ? `<div class="msg warn">${t("pw_forced")}</div>` : ""}
+    <form class="box" id="f-pw">
+      <label>${t("pw_new")}<input type="password" name="p1" required minlength="8" autocomplete="new-password"></label>
+      <label>${t("pw_new2")}<input type="password" name="p2" required minlength="8" autocomplete="new-password"></label>
+      <button class="btn">${t("pw_save")}</button><div id="pw-msg"></div>
+    </form>`;
+  $("#f-pw").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target)), out = $("#pw-msg");
+    if (f.p1 !== f.p2) { out.innerHTML = `<div class="msg err">${t("pw_mismatch")}</div>`; return; }
+    if (f.p1.length < 8) { out.innerHTML = `<div class="msg err">${t("pw_short")}</div>`; return; }
+    const { error } = await sb.auth.updateUser({ password: f.p1 });
+    if (error) { out.innerHTML = `<div class="msg err">${esc(niceErr(error))}</div>`; return; }
+    await sb.rpc("clear_must_change");
+    if (me) me.must_change = false;
+    out.innerHTML = `<div class="msg ok">${t("pw_saved")}</div>`;
+    setTimeout(() => (location.hash = "#/"), 800);
   };
 }
 
@@ -1232,6 +1275,7 @@ async function pageAdmin() {
     <div>${avatar(p)}<b>${esc(p.display_name)}</b> ${flag(p.country)} ${p.is_admin ? `<span class="tag ok">${t("is_admin_tag")}</span>` : ""}${inactive.includes(p) ? `<span class="tag self">${t("inactive")}</span>` : ""}
       <small class="muted">${esc(p.profile_private?.email || "")} · ${t("joined")} ${esc((p.created_at || "").slice(0, 10))}${p.home_spot ? " · " + esc(p.home_spot) : ""}</small></div>
     <div>${p.approved ? (p.id === user.id ? "" : `<button class="btn small danger" data-a="0">${t("unblock")}</button>`) : `<button class="btn small" data-a="1">${t("approve")}</button>`}
+      ${p.id === user.id ? "" : `<button class="btn small ghost" data-rp="1">🔑 ${t("pw_reset")}</button>`}
       <a class="btn small ghost" href="#/user/${esc(p.id)}">👤</a></div></div>`;
   const pend = rows.filter((p) => p.approved === false), ok = rows.filter((p) => p.approved !== false);
   pendingCount = pend.length; renderNav();
@@ -1317,6 +1361,16 @@ async function pageAdmin() {
     if (e) return alert(e.message);
     pageAdmin();
   }));
+  $$("#adm [data-rp]").forEach((b) => (b.onclick = async () => {
+    const r = b.closest(".arow"), id = r.dataset.id, nm = r.querySelector("b")?.textContent || "";
+    if (!confirm(t("pw_reset") + ": " + nm + "?")) return;
+    const al = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789", a = new Uint32Array(10); crypto.getRandomValues(a);
+    const tmp = Array.from(a, (x) => al[x % al.length]).join("");
+    const { error } = await sb.rpc("admin_reset_password", { p_user: id, p_pass: tmp });
+    const box = document.createElement("div"); box.className = "msg " + (error ? "err" : "ok");
+    box.innerHTML = error ? esc(error.message) : `${t("pw_temp")} <b>${esc(nm)}</b>: <code style="font-size:1.2em;user-select:all">${tmp}</code><br><small>${t("pw_temp_hint")}</small>`;
+    r.after(box);
+  }));
   $$("#adm [data-a]").forEach((b) => (b.onclick = async () => {
     const id = b.closest(".arow").dataset.id;
     b.disabled = true;
@@ -1340,12 +1394,14 @@ async function route() {
   $("#pending")?.remove();
   if (user && me && !isApproved()) $("header.top").insertAdjacentHTML("afterend", `<div id="pending" class="demo-banner pend">${esc(t("pending_banner"))}</div>`);
   const [, page, arg] = (location.hash || "#/").split("/");
+  if (me && me.must_change && page !== "password") { location.hash = "#/password"; return; }
   try {
     if (!page) await pageHome();
     else if (page === "rankings") await pageRankings();
     else if (page === "session") await pageSession(arg);
     else if (page === "user") await pageUser(arg);
     else if (page === "login") pageLogin();
+    else if (page === "password") pagePassword();
     else if (page === "upload") pageUpload(arg);
     else if (page === "riders") await pageRiders();
     else if (page === "forum") await pageForum();
@@ -1376,10 +1432,11 @@ window.addEventListener("hashchange", route);
   const { data } = await sb.auth.getSession();
   user = data.session?.user ?? null;
   await loadMe();
-  sb.auth.onAuthStateChange(async (_e, session) => {
+  // NOTE: never await other Supabase calls directly inside this callback (it deadlocks sign-in) -> defer with setTimeout
+  sb.auth.onAuthStateChange((_e, session) => {
     const changed = (session?.user?.id ?? null) !== (user?.id ?? null);
     user = session?.user ?? null;
-    if (changed) { await loadMe(); route(); }
+    if (changed) setTimeout(async () => { try { await loadMe(); } catch (e) { console.error(e); } route(); }, 0);
   });
 }
 document.documentElement.lang = lang;

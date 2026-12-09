@@ -118,7 +118,7 @@ export function createDemoClient() {
   sessions.forEach((x, i) => { x.sail_m2 = [4.7, 5.3, 6.2, 7.0][i % 4]; });
   profiles.forEach((x, i) => { x.weight_kg = [68, 75, 82, 90][i % 4]; });
   sessions.forEach((x) => { if (Array.isArray(x.track) && x.track.length) { const m = x.track[Math.floor(x.track.length / 2)]; x.lat = m[0]; x.lon = m[1]; } });
-  const db = { profiles, sessions, forum_threads, forum_posts, session_likes: [], session_comments: [{ id: 1, session_id: 900, user_id: "u2", body: "Pecka! Kolik jsi měl plachtu?", created_at: hoursAgo(5) }], teams: [{ id: 1, name: "Lipno Crew", description: "Rychlá parta z Lipna", created_by: "u1", created_at: hoursAgo(300) }], team_members: [{ team_id: 1, user_id: "u1" }, { team_id: 1, user_id: "u3" }, { team_id: 1, user_id: "u4" }], challenges: [{ id: 1, title: "Rychlost týdne", description: "Kdo za tento týden dosáhne nejvyšší rychlosti?", starts: daysAgo(3), ends: new Date(Date.now() + 4 * 864e5).toISOString().slice(0, 10) }], follows: [{ follower_id: "u1", followed_id: "u2" }], invites: [{ code: "demo2026", uses: 1, max_uses: 10, created_at: hoursAgo(20) }], reports: [{ id: 1, user_id: "u3", kind: "session", target_id: "901", reason: "Ruční zadání, pochybný údaj", resolved: false, created_at: hoursAgo(2) }] };
+  const db = { profile_private: [], profiles, sessions, forum_threads, forum_posts, session_likes: [], session_comments: [{ id: 1, session_id: 900, user_id: "u2", body: "Pecka! Kolik jsi měl plachtu?", created_at: hoursAgo(5) }], teams: [{ id: 1, name: "Lipno Crew", description: "Rychlá parta z Lipna", created_by: "u1", created_at: hoursAgo(300) }], team_members: [{ team_id: 1, user_id: "u1" }, { team_id: 1, user_id: "u3" }, { team_id: 1, user_id: "u4" }], challenges: [{ id: 1, title: "Rychlost týdne", description: "Kdo za tento týden dosáhne nejvyšší rychlosti?", starts: daysAgo(3), ends: new Date(Date.now() + 4 * 864e5).toISOString().slice(0, 10) }], follows: [{ follower_id: "u1", followed_id: "u2" }], invites: [{ code: "demo2026", uses: 1, max_uses: 10, created_at: hoursAgo(20) }], reports: [{ id: 1, user_id: "u3", kind: "session", target_id: "901", reason: "Ruční zadání, pochybný údaj", resolved: false, created_at: hoursAgo(2) }] };
   const me = "u1";
   let nextId = 5000;
   const blobs = new Map();
@@ -184,6 +184,7 @@ export function createDemoClient() {
       signInWithPassword: async () => ({ error: null }),
       resetPasswordForEmail: async () => ({ error: null }),
       resend: async () => ({ error: null }),
+      updateUser: async () => ({ error: null }),
       signUp: async () => ({ data: { session: {} }, error: null }),
     },
     storage: {
