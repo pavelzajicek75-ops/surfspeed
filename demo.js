@@ -111,11 +111,33 @@ export function createDemoClient() {
     { id: 4, thread_id: 2, user_id: "u1", created_at: hoursAgo(9), body: "Sobotu mám volnou, jedu! Dáme společnou session do žebříčku." },
     { id: 5, thread_id: 3, user_id: "u5", created_at: hoursAgo(70), body: "Telefony mívají horší anténu a vyšší šum, hodinky se Sirf/Doppler jsou přesnější." },
   ];
+  // realistic amateur speeds (about 45-60 km/h): scale the sample numbers down
+  sessions.forEach((x) => {
+    ["max_2s", "max_10s", "best_hour", "best_mile", "best_alpha"].forEach((k) => { if (x[k] != null) x[k] = +(x[k] * 0.68).toFixed(2); });
+    if (x.track && x.max_2s) { // keep the track consistent with the session maximum
+      const m = Math.max(...x.track.map((q) => q[2])) || 1, f = (x.max_2s * 0.97) / m;
+      x.track = x.track.map((q, i) => [q[0], q[1], +(q[2] * f).toFixed(1), i * 4]);
+    }
+  });
+  // demo: plausible best-runs table built from the track
+  sessions.forEach((x) => {
+    if (!x.track || !x.max_2s) return;
+    const idx = x.track.map((q, i) => [q[2], i]).sort((a, b) => b[0] - a[0]);
+    const pick = []; for (const [v, i] of idx) { if (pick.every((p) => Math.abs(p[1] - i) > 8)) pick.push([v, i]); if (pick.length >= 5) break; }
+    const top = pick[0][0] || 1, runs = {};
+    [["2s", 2, 0, 1], ["10s", 10, 1.6, 1], ["100m", 8, 1.2, 100], ["250m", 17, 2.4, 250], ["500m", 33, 3.4, 500], ["1852m", 125, 6, 1852]].forEach(([k, sec, off, dm]) => {
+      runs[k] = pick.map(([v, i]) => ({ s: x.track[i][3] - Math.round(sec / 2), e: x.track[i][3] + Math.round(sec / 2), v: +(x.max_2s - off - (top - v) * 0.8).toFixed(2), d: dm === 1 ? Math.round(sec * v * 0.51) : dm })).sort((a, b) => b.v - a.v);
+    });
+    x.runs = runs;
+  });
   sessions.forEach((x) => { if (x.source !== "manual" && x.max_2s) x.max_peak = Math.round(x.max_2s * 106) / 100; });
   profiles.forEach((p) => { p.approved = true; p.created_at = p.created_at || hoursAgo(500); });
   profiles.find((p) => p.id === "u1").is_admin = true;
   profiles.push({ id: "u99", display_name: "Nový Člen", country: "CZ", home_spot: "Lipno", approved: false, created_at: hoursAgo(3) });
-  const db = { profiles, sessions, forum_threads, forum_posts };
+  sessions.forEach((x, i) => { x.sail_m2 = [4.7, 5.3, 6.2, 7.0][i % 4]; });
+  profiles.forEach((x, i) => { x.weight_kg = [68, 75, 82, 90][i % 4]; });
+  sessions.forEach((x) => { if (Array.isArray(x.track) && x.track.length) { const m = x.track[Math.floor(x.track.length / 2)]; x.lat = m[0]; x.lon = m[1]; } });
+  const db = { profile_private: [], profiles, sessions, forum_threads, forum_posts, session_likes: [], session_comments: [{ id: 1, session_id: 900, user_id: "u2", body: "Pecka! Kolik jsi měl plachtu?", created_at: hoursAgo(5) }], teams: [{ id: 1, name: "Lipno Crew", description: "Rychlá parta z Lipna", created_by: "u1", created_at: hoursAgo(300) }], team_members: [{ team_id: 1, user_id: "u1" }, { team_id: 1, user_id: "u3" }, { team_id: 1, user_id: "u4" }], challenges: [{ id: 1, title: "Rychlost týdne", description: "Kdo za tento týden dosáhne nejvyšší rychlosti?", starts: daysAgo(3), ends: new Date(Date.now() + 4 * 864e5).toISOString().slice(0, 10) }], follows: [{ follower_id: "u1", followed_id: "u2" }], invites: [{ code: "demo2026", uses: 1, max_uses: 10, created_at: hoursAgo(20) }], reports: [{ id: 1, user_id: "u3", kind: "session", target_id: "901", reason: "Ruční zadání, pochybný údaj", resolved: false, created_at: hoursAgo(2) }] };
   const me = "u1";
   let nextId = 5000;
   const blobs = new Map();
@@ -127,6 +149,7 @@ export function createDemoClient() {
     update(p) { this.op = "update"; this.payload = p; return this; }
     delete() { this.op = "delete"; return this; }
     eq(c, v) { this.f.push((r) => r[c] == v); return this; }
+    in(c, arr) { this.f.push((r) => arr.includes(r[c])); return this; }
     gte(c, v) { this.f.push((r) => r[c] >= v); return this; }
     lte(c, v) { this.f.push((r) => r[c] <= v); return this; }
     not(c) { this.f.push((r) => r[c] != null); return this; }
@@ -140,10 +163,11 @@ export function createDemoClient() {
       let rows = db[tbl];
       if (this.op === "insert") {
         const now = new Date().toISOString();
-        const r = { id: nextId++, created_at: now, ...(tbl === "forum_threads" ? { last_post_at: now } : {}), ...this.payload };
-        db[tbl].unshift(r);
+        const made = (Array.isArray(this.payload) ? this.payload : [this.payload]).map((pl) => ({ id: nextId++, created_at: now, ...(tbl === "forum_threads" ? { last_post_at: now } : {}), ...pl }));
+        made.forEach((m) => db[tbl].unshift(m));
+        const r = made[0];
         if (tbl === "forum_posts") { const th = db.forum_threads.find((x) => x.id == r.thread_id); if (th) th.last_post_at = now; }
-        rows = [r];
+        rows = made;
       } else {
         rows = rows.filter((r) => this.f.every((fn) => fn(r)));
         if (this.op === "update") rows.forEach((r) => Object.assign(r, this.payload));
@@ -159,7 +183,7 @@ export function createDemoClient() {
       if (this.lim) rows = rows.slice(0, this.lim);
       const out = rows.map((r) => {
         const o = { ...r };
-        if (/profiles\(/.test(this.sel) && this.tbl !== "profiles") o.profiles = db.profiles.find((p) => p.id === r.user_id) || null;
+        if (/profiles(!\w+)?\(/.test(this.sel) && this.tbl !== "profiles") o.profiles = db.profiles.find((p) => p.id === r.user_id) || null;
         if (this.sel.includes("profile_private")) o.profile_private = { email: (r.display_name || "user").toLowerCase().replace(/\W+/g, ".") + "@example.com" };
         if (this.sel.includes("forum_posts(count)")) o.forum_posts = [{ count: db.forum_posts.filter((p) => p.thread_id === r.id).length }];
         return o;
@@ -171,11 +195,15 @@ export function createDemoClient() {
 
   return {
     from: (tbl) => new Q(tbl),
+    rpc: async () => ({ data: true, error: null }),
     auth: {
       getSession: async () => ({ data: { session: { user: { id: me } } } }),
       onAuthStateChange: () => ({ data: { subscription: {} } }),
       signOut: async () => {},
       signInWithPassword: async () => ({ error: null }),
+      resetPasswordForEmail: async () => ({ error: null }),
+      resend: async () => ({ error: null }),
+      updateUser: async () => ({ error: null }),
       signUp: async () => ({ data: { session: {} }, error: null }),
     },
     storage: {
