@@ -62,10 +62,62 @@ export function parseTrack(text) {
   return /<TrainingCenterDatabase|<Trackpoint>/.test(text) ? parseTCX(text) : parseGPX(text);
 }
 
+
+// Parses a Garmin/Suunto/Coros .FIT file (ArrayBuffer) -> [{lat, lon, t(ms), v(m/s, Doppler)}]
+export function parseFIT(buf) {
+  const dv = new DataView(buf), u8 = new Uint8Array(buf);
+  if (u8.length < 14) return [];
+  const hs = dv.getUint8(0);
+  const dataEnd = Math.min(u8.length - 2, hs + dv.getUint32(4, true));
+  if (String.fromCharCode(u8[8], u8[9], u8[10], u8[11]) !== ".FIT") throw new Error("Not a FIT file");
+  const defs = {}, pts = [];
+  let pos = hs, lastTs = 0;
+  const SIZES = { 0: 1, 1: 1, 2: 1, 3: 2, 4: 2, 5: 4, 6: 4, 7: 1, 8: 4, 9: 8, 10: 1, 11: 2, 12: 4, 13: 1, 14: 8, 15: 8, 16: 8 };
+  while (pos < dataEnd) {
+    const h = dv.getUint8(pos++);
+    let local, compressed = false;
+    if (h & 0x80) { compressed = true; local = (h >> 5) & 3; const off = h & 31; lastTs = (lastTs & ~31) + off + (off < (lastTs & 31) ? 32 : 0); }
+    else local = h & 15;
+    if (!compressed && h & 0x40) { // definition message
+      pos++; // reserved
+      const little = dv.getUint8(pos++) === 0;
+      const gnum = dv.getUint16(pos, little); pos += 2;
+      const nf = dv.getUint8(pos++), fields = [];
+      for (let i = 0; i < nf; i++) { fields.push({ num: dv.getUint8(pos), size: dv.getUint8(pos + 1), type: dv.getUint8(pos + 2) & 31 }); pos += 3; }
+      let dev = 0;
+      if (h & 0x20) { const nd = dv.getUint8(pos++); for (let i = 0; i < nd; i++) { dev += dv.getUint8(pos + 1); pos += 3; } }
+      defs[local] = { little, gnum, fields, dev, size: fields.reduce((a, f) => a + f.size, 0) + dev };
+      continue;
+    }
+    const d = defs[local];
+    if (!d) throw new Error("Corrupt FIT file");
+    if (d.gnum === 20) { // record
+      let o = pos, lat = null, lon = null, ts = compressed ? lastTs : null, v = null, ev = null;
+      for (const f of d.fields) {
+        if (f.size === 4) {
+          if (f.num === 253) { ts = dv.getUint32(o, d.little); lastTs = ts; }
+          else if (f.num === 0) { const x = dv.getInt32(o, d.little); if (x !== 0x7fffffff) lat = x * (180 / 2147483648); }
+          else if (f.num === 1) { const x = dv.getInt32(o, d.little); if (x !== 0x7fffffff) lon = x * (180 / 2147483648); }
+          else if (f.num === 73) { const x = dv.getUint32(o, d.little); if (x !== 0xffffffff) ev = x / 1000; }
+        } else if (f.size === 2 && f.num === 6) { const x = dv.getUint16(o, d.little); if (x !== 0xffff) v = x / 1000; }
+        o += f.size;
+      }
+      if (lat != null && lon != null && ts != null) {
+        const p = { lat, lon, t: (ts + 631065600) * 1000 };
+        const s = ev != null ? ev : v;
+        if (s != null) p.v = s;
+        pts.push(p);
+      }
+    } else if (compressed === false && d.gnum !== 20) { /* other messages are skipped */ }
+    pos += d.size;
+  }
+  return pts;
+}
+
 const r2 = (x) => (x == null ? null : Math.round(x * 100) / 100);
 
 // Physical limit: fastest windsurf/kite/foil runs are ~56 kn (29 m/s). Anything above 33 m/s (64 kn) is a GPS error.
-const V_MAX = 33;
+const V_MAX = 32;
 const median = (a) => { const b = [...a].sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
 
 // Returns best speeds in knots, distance in km, a downsampled track and an "info" block about data quality.
@@ -80,6 +132,11 @@ export function analyze(raw) {
     if (!last || x.t > last.t) p.push(x);
   }
   if (p.length < 10) throw new Error("Track is too short");
+  // GP3S rule: logging must be 1 sample per second (no "smart" interval) - slower logs give wrong speeds
+  const gaps = [];
+  for (let i = 1; i < p.length; i++) gaps.push((p[i].t - p[i - 1].t) / 1000);
+  const rate = median(gaps);
+  if (rate > 2.5) throw new Error("Logging interval is too long (" + rate.toFixed(1) + " s) - set 1 sample per second");
 
   // 2) position clean-up: a fix far from the median position of its neighbours (+-2 s) is a GPS glitch -> dropped
   const lat0 = p[0].lat, lon0 = p[0].lon, kx = Math.cos(rad(lat0)) * 111320, ky = 111320;
@@ -165,38 +222,97 @@ export function analyze(raw) {
     d[i] = d[i - 1] + (dt <= 5 ? 0.5 * (out[i - 1] + out[i]) * dt : 0);
   }
 
-  const bestByTime = (T) => {
-    let best = null;
-    let j = 0;
-    for (let i = 0; i < n; i++) {
-      if (j < i) j = i;
-      while (j < n && t[j] - t[i] < T) j++;
-      if (j >= n) break;
-      const dt = t[j] - t[i];
-      if (dt > T * 1.5 + 1) continue; // data gap
-      const x = doppler || T > 60 ? (d[j] - d[i]) / dt : dist(i, j) / (ts[j] - ts[i]); // short windows: straight-line distance, noise-free
-      if (best === null || x > best) best = x;
-    }
-    return best;
-  };
-
-  const bestByDist = (D, alpha) => {
-    let best = null;
-    let j = 0;
-    for (let i = 0; i < n; i++) {
-      if (j < i) j = i;
-      while (j < n && d[j] - d[i] < D) j++;
-      if (j >= n) break;
-      if (alpha && dist(i, j) > 50) continue; // alpha: 500 m run with a turn, start and finish within 50 m
-      const dt = t[j] - t[i];
-      if (dt <= 0 || dt > (D / 2) * 3) continue; // gap / too slow to be real
-      const x = (d[j] - d[i]) / dt;
-      if (best === null || x > best) best = x;
-    }
-    return best;
-  };
-
+  // ---- exact windows (GPSResults "Interpolation"): window ends exactly T seconds / D metres after the start ----
+  const interpD = (te, k) => d[k - 1] + ((d[k] - d[k - 1]) * (te - t[k - 1])) / (t[k] - t[k - 1]); // distance at time te between fixes k-1 and k
+  const posAt = (te, k) => { const f = (te - ts[k - 1]) / (ts[k] - ts[k - 1] || 1); return [sx[k - 1] + (sx[k] - sx[k - 1]) * f, sy[k - 1] + (sy[k] - sy[k - 1]) * f]; };
   const kn = (x) => (x == null ? null : r2(x * KN));
+
+  // speed over the time window of T seconds starting at fix i (null = not possible)
+  let kt = 0, kt2 = 0;
+  const timeWin = (i, T) => {
+    if (doppler || T > 60) {
+      const te = t[i] + T;
+      if (kt <= i) kt = i + 1;
+      while (kt < n && t[kt] < te) kt++;
+      if (kt >= n) return null;
+      if (t[kt] - t[i] > T * 1.5 + 1) return null;
+      return { v: (interpD(te, kt) - d[i]) / T, j: kt };
+    }
+    const one = (i0, ptr) => { // returns [speed, newPtr, endIndex]
+      const te = ts[i0] + T; let k = Math.max(ptr, i0 + 1);
+      while (k < n && ts[k] < te) k++;
+      if (k >= n || ts[k] - ts[i0] > T * 1.5 + 1) return null;
+      const [x, y] = posAt(te, k);
+      return [Math.hypot(x - sx[i0], y - sy[i0]) / T, k];
+    };
+    const a = one(i, kt); if (!a) return null;
+    kt = a[1] - 1 > i ? a[1] - 1 : i + 1;
+    let v = a[0];
+    if (T <= 10 && i + 1 < n) { // must also hold when the window starts one fix later (kills one-fix spikes)
+      const b = one(i + 1, kt2); if (b) { kt2 = b[1] - 1 > i + 1 ? b[1] - 1 : i + 2; if (b[0] < v) v = b[0]; }
+    }
+    return { v, j: a[1] };
+  };
+  // speed over the next D metres starting at fix i
+  let kd = 0;
+  const distWin = (i, D, alpha) => {
+    const target = d[i] + D;
+    if (kd <= i) kd = i + 1;
+    while (kd < n && d[kd] < target) kd++;
+    if (kd >= n) return null;
+    if (alpha && dist(i, kd) > 50) return null; // alpha: 500 m with a turn, start and finish within 50 m
+    const te = t[kd - 1] + ((t[kd] - t[kd - 1]) * (target - d[kd - 1])) / (d[kd] - d[kd - 1] || 1);
+    const dt = te - t[i];
+    if (dt <= 0 || dt > (D / 2) * 3) return null;
+    return { v: D / dt, j: kd };
+  };
+  const bestOf = (fn) => { let best = null; for (let i = 0; i < n; i++) { const r = fn(i); if (r === 'end') break; if (r && (best === null || r.v > best)) best = r.v; } return best; };
+  const bestByTime = (T) => { kt = kt2 = 0; return bestOf((i) => { const r = timeWin(i, T); return r || (kt >= n ? "end" : null); }); };
+  const bestByDist = (D, alpha) => { kd = 0; return bestOf((i) => { const r = distWin(i, D, alpha); return r || (kd >= n ? "end" : null); }); };
+
+  // ---- legs (runs between turns): GPSResults "1/Leg" = only the best window of each run is listed ----
+  const leg = new Int32Array(n);
+  {
+    const hd = new Float64Array(n);
+    let a = 0, b = 0, last = 0;
+    for (let i = 0; i < n; i++) {
+      while (t[a] < t[i] - 3) a++;
+      while (b < n - 1 && t[b] < t[i] + 3) b++;
+      const dx = sx[b] - sx[a], dy = sy[b] - sy[a];
+      if (Math.hypot(dx, dy) > 6) last = Math.atan2(dx, dy);
+      hd[i] = last;
+    }
+    let id = 0, lastTurn = -1e9, k = 0;
+    for (let i = 0; i < n; i++) {
+      while (t[k] < t[i] - 8) k++;
+      let df = Math.abs(hd[i] - hd[k]); if (df > Math.PI) df = 2 * Math.PI - df;
+      if (df > 1.75 && t[i] - lastTurn > 12) { id++; lastTurn = t[i]; }
+      leg[i] = id;
+    }
+  }
+
+  // Best runs per window (top 5, non-overlapping, at most one per leg)
+  const runs = {};
+  const topRuns = (key, mode, size, count = 5) => {
+    const cand = [];
+    kt = kt2 = kd = 0;
+    for (let i = 0; i < n; i++) {
+      const r = mode === "t" ? timeWin(i, size) : distWin(i, size, false);
+      if (!r) { if ((mode === "t" ? kt : kd) >= n) break; continue; }
+      cand.push([r.v, i, r.j]);
+    }
+    cand.sort((a, b) => b[0] - a[0]);
+    const picked = [], legs = new Set();
+    for (const c of cand) {
+      const L = leg[(c[1] + c[2]) >> 1];
+      if (legs.has(L)) continue;
+      if (picked.every((p) => c[2] <= p[1] || c[1] >= p[2])) { picked.push(c); legs.add(L); }
+      if (picked.length >= count) break;
+    }
+    if (picked.length) runs[key] = picked.map(([v, i, j]) => ({ s: Math.round(t[i] - t[0]), e: Math.round(mode === "t" ? t[i] + size - t[0] : t[j] - t[0]), v: kn(v), d: Math.round(mode === "t" ? v * size : size) }));
+  };
+  topRuns("2s", "t", 2); topRuns("10s", "t", 10); topRuns("100m", "d", 100); topRuns("250m", "d", 250);
+  topRuns("500m", "d", 500); topRuns("1000m", "d", 1000); topRuns("1852m", "d", 1852); topRuns("1h", "t", 3600, 1);
 
   // Downsampled track with 2 s smoothed speed, max ~1200 points
   const step = Math.max(1, Math.ceil(n / 1200));
@@ -208,7 +324,7 @@ export function analyze(raw) {
     let x = 0;
     if (k > i) x = (d[k] - d[i]) / (t[k] - t[i]);
     else x = out[i];
-    track.push([Math.round(q[i].lat * 1e5) / 1e5, Math.round(q[i].lon * 1e5) / 1e5, Math.round(x * KN * 10) / 10]);
+    track.push([Math.round(q[i].lat * 1e5) / 1e5, Math.round(q[i].lon * 1e5) / 1e5, Math.round(x * KN * 10) / 10, Math.round(t[i] - t[0])]);
   }
 
   const res = {
@@ -222,7 +338,8 @@ export function analyze(raw) {
     best_mile: kn(bestByDist(1852, false)),
     best_alpha: kn(bestByDist(500, true)),
     track,
-    info: { doppler, spikes: spikes + jumps, badFix, points: n },
+    runs,
+    info: { doppler, spikes: spikes + jumps, badFix, points: n, interval: Math.round(rate * 10) / 10 },
   };
   if (res.max_2s == null) throw new Error("Track is too short");
   return res;

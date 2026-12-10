@@ -114,7 +114,21 @@ export function createDemoClient() {
   // realistic amateur speeds (about 45-60 km/h): scale the sample numbers down
   sessions.forEach((x) => {
     ["max_2s", "max_10s", "best_hour", "best_mile", "best_alpha"].forEach((k) => { if (x[k] != null) x[k] = +(x[k] * 0.68).toFixed(2); });
-    if (x.track) x.track = x.track.map((q) => [q[0], q[1], +(q[2] * 0.68).toFixed(1)]);
+    if (x.track && x.max_2s) { // keep the track consistent with the session maximum
+      const m = Math.max(...x.track.map((q) => q[2])) || 1, f = (x.max_2s * 0.97) / m;
+      x.track = x.track.map((q, i) => [q[0], q[1], +(q[2] * f).toFixed(1), i * 4]);
+    }
+  });
+  // demo: plausible best-runs table built from the track
+  sessions.forEach((x) => {
+    if (!x.track || !x.max_2s) return;
+    const idx = x.track.map((q, i) => [q[2], i]).sort((a, b) => b[0] - a[0]);
+    const pick = []; for (const [v, i] of idx) { if (pick.every((p) => Math.abs(p[1] - i) > 8)) pick.push([v, i]); if (pick.length >= 5) break; }
+    const top = pick[0][0] || 1, runs = {};
+    [["2s", 2, 0, 1], ["10s", 10, 1.6, 1], ["100m", 8, 1.2, 100], ["250m", 17, 2.4, 250], ["500m", 33, 3.4, 500], ["1852m", 125, 6, 1852]].forEach(([k, sec, off, dm]) => {
+      runs[k] = pick.map(([v, i]) => ({ s: x.track[i][3] - Math.round(sec / 2), e: x.track[i][3] + Math.round(sec / 2), v: +(x.max_2s - off - (top - v) * 0.8).toFixed(2), d: dm === 1 ? Math.round(sec * v * 0.51) : dm })).sort((a, b) => b.v - a.v);
+    });
+    x.runs = runs;
   });
   sessions.forEach((x) => { if (x.source !== "manual" && x.max_2s) x.max_peak = Math.round(x.max_2s * 106) / 100; });
   profiles.forEach((p) => { p.approved = true; p.created_at = p.created_at || hoursAgo(500); });

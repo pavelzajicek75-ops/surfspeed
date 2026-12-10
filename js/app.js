@@ -1,5 +1,5 @@
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
-import { parseTrack, analyze } from "./gps.js";
+import { parseTrack, parseFIT, analyze } from "./gps.js";
 import * as CFG from "./config.js";
 
 /* ---------- i18n ---------- */
@@ -29,7 +29,7 @@ const TXT = {
     pending_banner: "Your account is waiting for approval by the administrator. You can fill in your profile; posting and the forum unlock after approval.", pending_msg: "Available after the administrator approves your account.",
     adm_members: "Members", adm_sessions: "Sessions", adm_threads: "Forum topics", adm_bigdays: "Big days", adm_latest_sessions: "Latest sessions", adm_latest_threads: "Latest forum topics", del: "Delete", confirm_del: "Delete permanently?", adm_users: "Members",
     joined: "Joined", nobody_pending: "Nobody is waiting.", admin_only: "Administrators only.", is_admin_tag: "admin",
-    import_hint: "GPX or TCX files from your watch or app. You can select several at once – each becomes its own session.", files_found: "files read", sail: "Sail / wing size (m²)", board: "Board / foil", weight: "Your weight (kg, optional)",
+    import_hint: "FIT (best – contains Doppler speed), GPX or TCX files from your watch or app. You can select several at once – each becomes its own session.", files_found: "files read", sail: "Sail / wing size (m²)", board: "Board / foil", weight: "Your weight (kg, optional)",
     sail_class: "Sail size", weight_class: "Weight", any: "Any", sail_s: "under 5 m²", sail_m: "5 – 6.5 m²", sail_l: "over 6.5 m²", w_l: "under 70 kg", w_m: "70 – 85 kg", w_h: "over 85 kg",
     spots: "Spots", spots_sub: "Where the speed happens", spot_best: "Best here", spot_sessions: "sessions", spot_riders: "riders", spot_ranking: "Spot ranking", spot_photos: "Photos from this spot",
     share_card: "Share card", compare: "Compare", compare_with: "Compare with…", compare_title: "Session comparison", badges: "Badges", badges_next: "Still to unlock",
@@ -50,7 +50,7 @@ const TXT = {
     country_filter: "Country (e.g. CZ)", empty: "Nothing here yet.", loading: "Loading…",
     email: "E-mail", password: "Password (min. 6 chars)", display_name: "Display name", country_code: "Country code (CZ, DE…)",
     signin: "Sign in", signup: "Create account", have_acc: "Already have an account?", no_acc: "New here?",
-    check_mail: "Account created. If e-mail confirmation is enabled, check your inbox, then sign in. A new account is unlocked after the administrator approves it (or right away with an invite link).", pw_reset: "Reset password", pw_temp: "Temporary password for", pw_temp_hint: "Send it to the member. After signing in they are asked to choose their own password.", pw_title: "Choose a new password", pw_new: "New password (min. 8 characters)", pw_new2: "Repeat the password", pw_save: "Save password", pw_saved: "Password changed.", pw_mismatch: "The passwords do not match.", pw_short: "At least 8 characters.", pw_forced: "Your password was reset by the administrator. Choose your own now.", pw_change: "Change password", signup_steps: "Account created. 1) If you got an e-mail, click the link in it. 2) Sign in. 3) The administrator approves your account – until then you can fill in your profile.", err_timeout: "No answer from the server (15 s). Reload the page with Ctrl+F5 and try again.", view: "View", view_best: "Best per rider", view_all: "All records", src_all: "All sources", q_doppler: "Doppler speed from the device was used (most accurate).", q_pos: "No Doppler speed in the file – speed is computed from positions and smoothed.", q_fixed: "{n} faulty GPS points were removed.", q_bad: "GPS data are not usable (unrealistic speeds)", value: "Value", forgot: "Forgot password?", resend: "Resend confirmation e-mail", reset_sent: "Password reset e-mail sent. Check your inbox (and spam).", resend_sent: "Confirmation e-mail sent again. Check your inbox (and spam).", need_email: "Fill in your e-mail first.", show_pw: "Show password", err_bad: "Wrong e-mail or password. If you just registered, confirm the e-mail first (button below).", err_unconf: "E-mail is not confirmed yet. Click the link in the e-mail, or resend it below.", err_exists: "This e-mail is already registered – sign in instead.", err_rate: "Too many attempts. Wait a minute and try again.", quick: "Quick entry (no GPS)", quick_hint: "Just the speed + photos – takes 20 seconds.", be_first: "Nothing here yet – be the first to add a session!",
+    check_mail: "Account created. If e-mail confirmation is enabled, check your inbox, then sign in. A new account is unlocked after the administrator approves it (or right away with an invite link).", pw_reset: "Reset password", pw_temp: "Temporary password for", pw_temp_hint: "Send it to the member. After signing in they are asked to choose their own password.", pw_title: "Choose a new password", pw_new: "New password (min. 8 characters)", pw_new2: "Repeat the password", pw_save: "Save password", pw_saved: "Password changed.", pw_mismatch: "The passwords do not match.", pw_short: "At least 8 characters.", pw_forced: "Your password was reset by the administrator. Choose your own now.", pw_change: "Change password", signup_steps: "Account created. 1) If you got an e-mail, click the link in it. 2) Sign in. 3) The administrator approves your account – until then you can fill in your profile.", err_timeout: "No answer from the server (15 s). Reload the page with Ctrl+F5 and try again.", view: "View", view_best: "Best per rider", view_all: "All records", src_all: "All sources", q_doppler: "Doppler speed from the device was used (most accurate).", q_pos: "No Doppler speed in the file – speed is computed from positions and may be 10–15 % too high. For exact results upload the .FIT file from your watch.", q_fixed: "{n} faulty GPS points were removed.", q_bad: "GPS data are not usable (unrealistic speeds)", hover_hint: "Move over the chart or the map to read the speed.", track_max: "Top speed along the track", smooth2: "2 s smoothed", runs_title: "Best runs", runs_start: "Start", runs_len: "Length", runs_avg: "Average of the best", runs_old: "Detailed run analysis is available for sessions uploaded after this update.", q_rate: "recorded less often than once per second – set the watch to record every 1 s (not \"smart\")", q_slow: "logging every {s} s – results are less reliable (set 1 s)", runs_leg: "Only the best window of each run between turns is listed (1/Leg).", value: "Value", forgot: "Forgot password?", resend: "Resend confirmation e-mail", reset_sent: "Password reset e-mail sent. Check your inbox (and spam).", resend_sent: "Confirmation e-mail sent again. Check your inbox (and spam).", need_email: "Fill in your e-mail first.", show_pw: "Show password", err_bad: "Wrong e-mail or password. If you just registered, confirm the e-mail first (button below).", err_unconf: "E-mail is not confirmed yet. Click the link in the e-mail, or resend it below.", err_exists: "This e-mail is already registered – sign in instead.", err_rate: "Too many attempts. Wait a minute and try again.", quick: "Quick entry (no GPS)", quick_hint: "Just the speed + photos – takes 20 seconds.", be_first: "Nothing here yet – be the first to add a session!",
     choose_file: "Choose a GPX file", title: "Title", location: "Location", save: "Save session",
     parsed: "Analysis", saved: "Session saved!", login_first: "Please sign in to post a session.",
     setup_needed: "Supabase is not configured yet. Edit js/config.js (see README).",
@@ -91,7 +91,7 @@ const TXT = {
     pending_banner: "Tvůj účet čeká na schválení správcem. Profil si můžeš vyplnit; přidávání session a fórum se odemknou po schválení.", pending_msg: "Bude dostupné po schválení účtu správcem.",
     adm_members: "Členů", adm_sessions: "Session", adm_threads: "Témat ve fóru", adm_bigdays: "Big days", adm_latest_sessions: "Poslední session", adm_latest_threads: "Poslední témata ve fóru", del: "Smazat", confirm_del: "Smazat nenávratně?", adm_users: "Členové",
     joined: "Registrace", nobody_pending: "Nikdo nečeká.", admin_only: "Jen pro správce.", is_admin_tag: "správce",
-    import_hint: "GPX nebo TCX soubory z hodinek či aplikace. Můžeš vybrat víc najednou – každý se uloží jako samostatná session.", files_found: "souborů načteno", sail: "Velikost plachty / wingu (m²)", board: "Prkno / foil", weight: "Tvoje váha (kg, nepovinné)",
+    import_hint: "FIT (nejlepší – obsahuje Dopplerovu rychlost), GPX nebo TCX soubory z hodinek či aplikace. Můžeš vybrat víc najednou – každý se uloží jako samostatná session.", files_found: "souborů načteno", sail: "Velikost plachty / wingu (m²)", board: "Prkno / foil", weight: "Tvoje váha (kg, nepovinné)",
     sail_class: "Velikost plachty", weight_class: "Váha", any: "Libovolná", sail_s: "do 5 m²", sail_m: "5 – 6,5 m²", sail_l: "nad 6,5 m²", w_l: "do 70 kg", w_m: "70 – 85 kg", w_h: "nad 85 kg",
     spots: "Spoty", spots_sub: "Kde se jezdí rychle", spot_best: "Nejlepší tady", spot_sessions: "session", spot_riders: "jezdců", spot_ranking: "Žebříček spotu", spot_photos: "Fotky z tohoto spotu",
     share_card: "Sdílecí karta", compare: "Porovnat", compare_with: "Porovnat s…", compare_title: "Porovnání session", badges: "Odznaky", badges_next: "Ještě k získání",
@@ -112,7 +112,7 @@ const TXT = {
     country_filter: "Země (např. CZ)", empty: "Zatím tu nic není.", loading: "Načítám…",
     email: "E-mail", password: "Heslo (min. 6 znaků)", display_name: "Zobrazované jméno", country_code: "Kód země (CZ, DE…)",
     signin: "Přihlásit se", signup: "Vytvořit účet", have_acc: "Už máš účet?", no_acc: "Jsi tu poprvé?",
-    check_mail: "Účet vytvořen. Pokud je zapnuté potvrzení e-mailem, zkontroluj schránku a pak se přihlas. Nový účet se odemkne po schválení správcem (nebo hned, pokud ses registroval přes pozvánku).", pw_reset: "Reset hesla", pw_temp: "Dočasné heslo pro", pw_temp_hint: "Pošli ho členovi. Po přihlášení si hned zvolí vlastní heslo.", pw_title: "Zvol si nové heslo", pw_new: "Nové heslo (min. 8 znaků)", pw_new2: "Heslo ještě jednou", pw_save: "Uložit heslo", pw_saved: "Heslo změněno.", pw_mismatch: "Hesla se neshodují.", pw_short: "Aspoň 8 znaků.", pw_forced: "Správce ti heslo resetoval. Zvol si teď vlastní.", pw_change: "Změnit heslo", signup_steps: "Účet vytvořen. 1) Pokud ti přišel e-mail, klikni na odkaz v něm. 2) Přihlas se. 3) Správce ti účet schválí – do té doby si můžeš vyplnit profil.", err_timeout: "Server neodpovídá (15 s). Obnov stránku (Ctrl+F5) a zkus to znovu.", view: "Pohled", view_best: "Nejlepší na jezdce", view_all: "Všechny záznamy", src_all: "Všechny zdroje", q_doppler: "Použita Dopplerova rychlost ze zařízení (nejpřesnější).", q_pos: "V souboru není Dopplerova rychlost – rychlost je spočtená z poloh a vyhlazená.", q_fixed: "Odstraněno {n} chybných bodů GPS.", q_bad: "data GPS nejsou použitelná (nereálné rychlosti)", value: "Hodnota", forgot: "Zapomenuté heslo?", resend: "Poslat potvrzovací e-mail znovu", reset_sent: "E-mail pro obnovu hesla odeslán. Zkontroluj schránku (i spam).", resend_sent: "Potvrzovací e-mail odeslán znovu. Zkontroluj schránku (i spam).", need_email: "Nejdřív vyplň e-mail.", show_pw: "Zobrazit heslo", err_bad: "Špatný e-mail nebo heslo. Pokud ses právě registroval, nejdřív potvrď e-mail (tlačítko níže).", err_unconf: "E-mail ještě není potvrzený. Klikni na odkaz v e-mailu, nebo ho pošli znovu níže.", err_exists: "Tento e-mail už je registrovaný – přihlas se.", err_rate: "Příliš mnoho pokusů. Počkej minutu a zkus to znovu.", quick: "Rychlý zápis (bez GPS)", quick_hint: "Jen rychlost + fotky – zabere 20 vteřin.", be_first: "Zatím tu nic není – buď první, kdo přidá session!",
+    check_mail: "Účet vytvořen. Pokud je zapnuté potvrzení e-mailem, zkontroluj schránku a pak se přihlas. Nový účet se odemkne po schválení správcem (nebo hned, pokud ses registroval přes pozvánku).", pw_reset: "Reset hesla", pw_temp: "Dočasné heslo pro", pw_temp_hint: "Pošli ho členovi. Po přihlášení si hned zvolí vlastní heslo.", pw_title: "Zvol si nové heslo", pw_new: "Nové heslo (min. 8 znaků)", pw_new2: "Heslo ještě jednou", pw_save: "Uložit heslo", pw_saved: "Heslo změněno.", pw_mismatch: "Hesla se neshodují.", pw_short: "Aspoň 8 znaků.", pw_forced: "Správce ti heslo resetoval. Zvol si teď vlastní.", pw_change: "Změnit heslo", signup_steps: "Účet vytvořen. 1) Pokud ti přišel e-mail, klikni na odkaz v něm. 2) Přihlas se. 3) Správce ti účet schválí – do té doby si můžeš vyplnit profil.", err_timeout: "Server neodpovídá (15 s). Obnov stránku (Ctrl+F5) a zkus to znovu.", view: "Pohled", view_best: "Nejlepší na jezdce", view_all: "Všechny záznamy", src_all: "Všechny zdroje", q_doppler: "Použita Dopplerova rychlost ze zařízení (nejpřesnější).", q_pos: "V souboru není Dopplerova rychlost – rychlost je spočtená z poloh a může být o 10–15 % nadsazená. Pro přesný výsledek nahraj soubor .FIT z hodinek.", q_fixed: "Odstraněno {n} chybných bodů GPS.", q_bad: "data GPS nejsou použitelná (nereálné rychlosti)", hover_hint: "Najeď myší nebo prstem na graf či mapu a uvidíš rychlost.", track_max: "Nejvyšší rychlost podél trasy", smooth2: "vyhlazeno 2 s", runs_title: "Nejlepší úseky", runs_start: "Začátek", runs_len: "Délka", runs_avg: "Průměr nejlepších", runs_old: "Podrobná analýza úseků je u session nahraných po této aktualizaci.", q_rate: "záznam méně často než 1× za sekundu – nastav v hodinkách záznam každou 1 s (ne „chytrý“ interval)", q_slow: "záznam po {s} s – výsledky jsou méně spolehlivé (nastav 1 s)", runs_leg: "Z každého úseku mezi obraty je uvedena jen nejlepší hodnota (1/Leg).", value: "Hodnota", forgot: "Zapomenuté heslo?", resend: "Poslat potvrzovací e-mail znovu", reset_sent: "E-mail pro obnovu hesla odeslán. Zkontroluj schránku (i spam).", resend_sent: "Potvrzovací e-mail odeslán znovu. Zkontroluj schránku (i spam).", need_email: "Nejdřív vyplň e-mail.", show_pw: "Zobrazit heslo", err_bad: "Špatný e-mail nebo heslo. Pokud ses právě registroval, nejdřív potvrď e-mail (tlačítko níže).", err_unconf: "E-mail ještě není potvrzený. Klikni na odkaz v e-mailu, nebo ho pošli znovu níže.", err_exists: "Tento e-mail už je registrovaný – přihlas se.", err_rate: "Příliš mnoho pokusů. Počkej minutu a zkus to znovu.", quick: "Rychlý zápis (bez GPS)", quick_hint: "Jen rychlost + fotky – zabere 20 vteřin.", be_first: "Zatím tu nic není – buď první, kdo přidá session!",
     choose_file: "Vyber GPX soubor", title: "Název", location: "Místo", save: "Uložit session",
     parsed: "Analýza", saved: "Session uložena!", login_first: "Pro přidání session se přihlas.",
     setup_needed: "Supabase ještě není nastaven. Uprav js/config.js (viz README).",
@@ -548,6 +548,125 @@ function colorFor(v, max) {
   return `hsl(${220 - x * 220}, 85%, 50%)`; // blue (slow) -> red (fast)
 }
 
+
+/* ---------- track: map + chart, hover shows the speed, both stay in sync ---------- */
+function drawTrack(s, track) {
+  const n = track.length, vmax = Math.max(...track.map((q) => q[2]), 1);
+  const tAt = (i) => (track[i][3] != null ? track[i][3] : (s.duration_s ? (s.duration_s * i) / (n - 1) : i));
+  const mmss = (x) => `${Math.floor(x / 60)}:${String(Math.round(x % 60)).padStart(2, "0")}`;
+  const iMax = track.findIndex((q) => q[2] === vmax);
+  const label = (i) => `<b>${sp(track[i][2], 1)} ${ul()}</b> · ${mmss(tAt(i) - tAt(0))}`;
+
+  // map
+  const map = L.map("map");
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(map);
+  for (let i = 1; i < n; i++) {
+    L.polyline([[track[i - 1][0], track[i - 1][1]], [track[i][0], track[i][1]]], { color: colorFor(track[i][2], vmax), weight: 5, opacity: 0.95 }).addTo(map);
+  }
+  map.fitBounds(L.latLngBounds(track.map((q) => [q[0], q[1]])), { padding: [20, 20] });
+  const mk = L.circleMarker([track[0][0], track[0][1]], { radius: 8, color: "#fff", weight: 3, fillColor: "#ff5a1f", fillOpacity: 1 }).addTo(map);
+  mk.bindTooltip("", { permanent: true, direction: "top", offset: [0, -10], className: "spdtip" });
+  mk.setStyle({ opacity: 0, fillOpacity: 0 }); mk.closeTooltip();
+  const legend = L.control({ position: "bottomleft" });
+  legend.onAdd = () => { const d = L.DomUtil.create("div", "maplegend"); d.innerHTML = `<i></i><span>0</span><span>${sp(vmax, 0)} ${ul()}</span>`; return d; };
+  legend.addTo(map);
+  // best point
+  L.circleMarker([track[iMax][0], track[iMax][1]], { radius: 6, color: "#fff", weight: 2, fillColor: "#ffd23f", fillOpacity: 1 }).addTo(map).bindTooltip("★ " + sp(vmax, 1) + " " + ul(), { direction: "top" });
+
+  // chart (drawn at its real pixel width so text stays sharp)
+  const box = $("#chart");
+  const H = 230, L0 = 46, R0 = 12, T0 = 14, B0 = 26;
+  let W = 0, cross = null, band = null, hl = null;
+  const draw = () => {
+    W = Math.max(280, box.clientWidth || 700);
+    const f = F(), top = vmax * f, step = [1, 2, 5, 10, 20, 50].find((x) => top / x <= 6) || 50, ymax = Math.ceil(top / step) * step;
+    const X = (i) => L0 + ((tAt(i) - tAt(0)) / (tAt(n - 1) - tAt(0) || 1)) * (W - L0 - R0), Y = (v) => T0 + (1 - (v * f) / ymax) * (H - T0 - B0);
+    let g = "";
+    for (let v = 0; v <= ymax; v += step) g += `<line x1="${L0}" x2="${W - R0}" y1="${Y(v / f)}" y2="${Y(v / f)}" stroke="#dfe3f3"/><text x="${L0 - 6}" y="${Y(v / f) + 4}" text-anchor="end" font-size="11" fill="#6b7390">${v}</text>`;
+    const total = tAt(n - 1) - tAt(0), ts = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600].find((x) => total / x <= 8) || 900;
+    for (let x = 0; x <= total; x += ts) g += `<text x="${L0 + (x / (total || 1)) * (W - L0 - R0)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#6b7390">${mmss(x)}</text>`;
+    const pts = track.map((q, i) => `${X(i).toFixed(1)},${Y(q[2]).toFixed(1)}`).join(" ");
+    box.innerHTML = `<div class="chartwrap"><div class="chartread" id="cread">${t("hover_hint")}</div>
+      <svg class="chart" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}
+        <polygon points="${L0},${Y(0)} ${pts} ${X(n - 1)},${Y(0)}" fill="rgba(19,164,216,.14)"/>
+        <polyline points="${pts}" fill="none" stroke="#1d3bff" stroke-width="2" stroke-linejoin="round"/>
+        ${band ? `<rect x="${X(band[0])}" y="${T0}" width="${Math.max(2, X(band[1]) - X(band[0]))}" height="${H - T0 - B0}" fill="rgba(0,200,220,.38)"/>` : ""}
+        <circle cx="${X(iMax)}" cy="${Y(vmax)}" r="4.5" fill="#ffd23f" stroke="#0b1030"/>
+        <line id="cx" x1="0" x2="0" y1="${T0}" y2="${H - B0}" stroke="#ff5a1f" stroke-width="1.5" visibility="hidden"/>
+        <circle id="cd" r="5" fill="#ff5a1f" stroke="#fff" stroke-width="2" visibility="hidden"/>
+        <rect id="chit" x="${L0}" y="0" width="${W - L0 - R0}" height="${H}" fill="transparent" style="touch-action:pan-y"/>
+      </svg></div>
+      <p class="muted">${t("track_max")}: <b>${sp(vmax, 1)} ${ul()}</b> (${t("smooth2")})</p>`;
+    cross = { X, Y };
+    const hit = $("#chit"), at = (ev) => {
+      const r = hit.getBoundingClientRect(), x = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left + L0;
+      let lo = 0, hi = n - 1; // nearest point by x
+      while (hi - lo > 1) { const m = (lo + hi) >> 1; X(m) < x ? (lo = m) : (hi = m); }
+      show(Math.abs(X(lo) - x) < Math.abs(X(hi) - x) ? lo : hi, true);
+    };
+    hit.onpointermove = at; hit.ontouchmove = at; hit.ontouchstart = at; hit.onpointerleave = () => hide();
+  };
+  const show = (i, fromChart) => {
+    mk.setLatLng([track[i][0], track[i][1]]).setStyle({ opacity: 1, fillOpacity: 1 });
+    mk.setTooltipContent(`${sp(track[i][2], 1)} ${ul()}`); mk.openTooltip();
+    if (cross && $("#cx")) {
+      const x = cross.X(i), y = cross.Y(track[i][2]);
+      $("#cx").setAttribute("x1", x); $("#cx").setAttribute("x2", x); $("#cx").setAttribute("visibility", "visible");
+      $("#cd").setAttribute("cx", x); $("#cd").setAttribute("cy", y); $("#cd").setAttribute("visibility", "visible");
+      $("#cread").innerHTML = label(i);
+    }
+  };
+  const hide = () => { mk.setStyle({ opacity: 0, fillOpacity: 0 }); mk.closeTooltip(); if ($("#cx")) { $("#cx").setAttribute("visibility", "hidden"); $("#cd").setAttribute("visibility", "hidden"); $("#cread").textContent = t("hover_hint"); } };
+  // hovering the map: nearest track point within 40 px
+  const onMap = (e) => {
+    const p = map.latLngToLayerPoint(e.latlng); let bi = -1, bd = 1600;
+    for (let i = 0; i < n; i++) { const q = map.latLngToLayerPoint([track[i][0], track[i][1]]), d = (q.x - p.x) ** 2 + (q.y - p.y) ** 2; if (d < bd) { bd = d; bi = i; } }
+    bi >= 0 ? show(bi) : hide();
+  };
+  map.on("mousemove", onMap); map.on("click", onMap); map.on("mouseout", hide);
+  draw();
+  // highlight one run (seconds from start) on the chart and the map
+  const idxAt = (sec) => { let b = 0; for (let i = 0; i < n; i++) if (Math.abs(tAt(i) - tAt(0) - sec) < Math.abs(tAt(b) - tAt(0) - sec)) b = i; return b; };
+  const highlight = (s0, e0) => {
+    const i0 = idxAt(s0), i1 = Math.max(i0 + 1, idxAt(e0));
+    band = [i0, i1]; draw();
+    if (hl) map.removeLayer(hl);
+    hl = L.polyline(track.slice(i0, i1 + 1).map((q) => [q[0], q[1]]), { color: "#00d4e6", weight: 11, opacity: 0.75 }).addTo(map).bringToBack();
+    map.fitBounds(hl.getBounds(), { padding: [60, 60], maxZoom: 18 });
+  };
+  runsPanel(s, highlight);
+  let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if ($("#chart")) draw(); }, 150); });
+}
+
+/* GPSResults-style analysis: best non-overlapping runs per window (2 s, 10 s, 100 m ... 1 NM) */
+function runsPanel(s, highlight) {
+  const box = $("#runs"); if (!box) return;
+  const runs = s.runs || {};
+  const LAB = { "2s": "2 s", "10s": "10 s", "100m": "100 m", "250m": "250 m", "500m": "500 m", "1000m": "1000 m", "1852m": "1 NM", "1h": "1 h" };
+  const keys = Object.keys(LAB).filter((k) => runs[k]?.length);
+  if (!keys.length) { box.innerHTML = s.track?.length ? `<p class="muted">${t("runs_old")}</p>` : ""; return; }
+  let cur = keys[0];
+  const hms = (x) => `${Math.floor(x / 3600) ? Math.floor(x / 3600) + ":" : ""}${String(Math.floor((x % 3600) / 60)).padStart(Math.floor(x / 3600) ? 2 : 1, "0")}:${String(Math.round(x % 60)).padStart(2, "0")}`;
+  const render = () => {
+    const rows = runs[cur];
+    const avg = (c) => (rows.length >= c ? sp(rows.slice(0, c).reduce((a, r) => a + r.v, 0) / c) : "–");
+    box.innerHTML = `<h3>${t("runs_title")}</h3>
+      <div class="chips">${keys.map((k) => `<button class="chip${k === cur ? " on" : ""}" data-k="${k}">${LAB[k]}</button>`).join("")}</div>
+      <div class="card"><div class="tscroll"><table class="rank runs"><thead><tr><th>#</th><th>${t("runs_start")}</th><th>${t("runs_len")}</th><th>m</th><th>${ul()}</th></tr></thead><tbody>
+      ${rows.map((r, i) => `<tr data-i="${i}"><td>${i + 1}</td><td>${hms(r.s)}</td><td>${r.e - r.s} s</td><td>${r.d}</td><td class="num"><b>${sp(r.v)}</b></td></tr>`).join("")}
+      </tbody></table></div>
+      <p class="muted">${t("runs_leg")}</p>
+      <p class="muted">${t("runs_avg")}: 2 × <b>${avg(2)}</b> · 3 × <b>${avg(3)}</b> · 5 × <b>${avg(5)}</b> ${ul()}</p></div>`;
+    box.querySelectorAll(".chip").forEach((b) => (b.onclick = () => { cur = b.dataset.k; render(); }));
+    box.querySelectorAll("tr[data-i]").forEach((tr) => (tr.onclick = () => {
+      box.querySelectorAll("tr.sel").forEach((x) => x.classList.remove("sel")); tr.classList.add("sel");
+      const r = rows[+tr.dataset.i]; highlight(r.s, r.e);
+      $("#map")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }));
+  };
+  render();
+}
+
 async function pageSession(id) {
   const { data: s, error } = await sb.from("sessions").select("*, profiles!user_id(display_name,country)").eq("id", id).maybeSingle();
   if (error || !s) { app.innerHTML = `<p>${t("not_found")}</p>`; return; }
@@ -567,24 +686,12 @@ async function pageSession(id) {
     </div>
     <div id="map"></div>
     <div id="chartbox"><h3>${t("track_speed")}</h3><div id="chart"></div></div>
+    <div id="runs"></div>
     <div class="row" style="margin-top:1rem" id="actions"></div>
     <div id="social"></div>`;
   const track = s.track || [];
-  if (track.length > 1 && window.L) {
-    const map = L.map("map");
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(map);
-    const max = Math.max(...track.map((p) => p[2]), 1);
-    for (let i = 1; i < track.length; i++) {
-      L.polyline([[track[i - 1][0], track[i - 1][1]], [track[i][0], track[i][1]]], { color: colorFor(track[i][2], max), weight: 4 }).addTo(map);
-    }
-    map.fitBounds(L.latLngBounds(track.map((p) => [p[0], p[1]])), { padding: [20, 20] });
-    const W = 800, H = 160, n = track.length;
-    const pts = track.map((p, i) => `${(i / (n - 1)) * W},${H - 10 - (p[2] / max) * (H - 24)}`).join(" ");
-    $("#chart").innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#13a4d8" stroke-width="1.5"/></svg>
-      <p class="muted">max ${sp(max, 1)} ${ul()}</p>`;
-  } else {
-    $("#map").remove(); $("#chartbox").remove();
-  }
+  if (track.length > 1 && window.L) drawTrack(s, track);
+  else { $("#map")?.remove(); $("#chartbox")?.remove(); }
   $("#actions").innerHTML = `${s.max_2s ? `<button class="btn alt small" id="share">📤 ${t("share_card")}</button>` : ""}
     <select id="cmp" class="small-sel"><option value="">${t("compare_with")}</option></select>
     ${user && isApproved() ? `<button class="btn ghost small" id="rep">⚑ ${t("report")}</button>` : ""}
@@ -1189,7 +1296,7 @@ function pageUpload(startMode) {
     <div class="chips" id="modes"><button type="button" class="chip on" data-m="gpx">${t("up_gps")}</button><button type="button" class="chip" data-m="manual">${t("up_manual")}</button></div>
     <form class="box wide" id="f-up">
       <div class="msg" id="mode-hint">${t("gps_hint")}</div>
-      <label id="gpx-row">${t("choose_file")}<input type="file" id="file" accept=".gpx,.tcx,application/gpx+xml,text/xml" multiple required></label>
+      <label id="gpx-row">${t("choose_file")}<input type="file" id="file" accept=".gpx,.tcx,.fit,application/gpx+xml,text/xml,application/octet-stream" multiple required></label>
       <p class="muted" id="imp-hint">${t("import_hint")}</p>
       <div id="preview"></div>
       <div id="manual-row" hidden>
@@ -1228,7 +1335,7 @@ function pageUpload(startMode) {
     if (results.length === 1) {
       const a = results[0].a;
       $("#preview").innerHTML = `<div class="stats">${METRICS.map((k) => (a[k] == null ? "" : `<div class="stat"><b>${sv(k, a[k])}</b><small>${t(k)}</small></div>`)).join("")}</div>
-        ${a.info ? `<p class="muted">${a.info.doppler ? "✔ " + t("q_doppler") : "ℹ " + t("q_pos")}${a.info.spikes ? " · " + t("q_fixed").replace("{n}", a.info.spikes) : ""}</p>` : ""}`;
+        ${a.info ? `<p class="muted">${a.info.doppler ? "✔ " + t("q_doppler") : "⚠ " + t("q_pos")}${a.info.spikes ? " · " + t("q_fixed").replace("{n}", a.info.spikes) : ""}${a.info.interval > 1.4 ? " · ⚠ " + t("q_slow").replace("{s}", a.info.interval) : ""}</p>` : ""}`;
       $("#f-up [name=session_date]").value = a.start.slice(0, 10);
       if (!$("#f-up [name=title]").value) $("#f-up [name=title]").value = results[0].name;
     } else if (results.length > 1) {
@@ -1245,8 +1352,8 @@ function pageUpload(startMode) {
     $("#preview").innerHTML = `<p class="muted">${t("loading")}</p>`;
     const bad = [];
     for (const file of files) {
-      try { results.push({ name: file.name.replace(/\.(gpx|tcx)$/i, ""), a: analyze(parseTrack(await file.text())) }); }
-      catch (err) { bad.push(file.name + (/realistic|unreliable/.test(err.message) ? " – " + t("q_bad") : "")); }
+      try { results.push({ name: file.name.replace(/\.(gpx|tcx|fit)$/i, ""), a: analyze(/\.fit$/i.test(file.name) ? parseFIT(await file.arrayBuffer()) : parseTrack(await file.text())) }); }
+      catch (err) { bad.push(file.name + (/interval/.test(err.message) ? " – " + t("q_rate") : /realistic|unreliable/.test(err.message) ? " – " + t("q_bad") : "")); }
     }
     showResults(bad);
   };
@@ -1263,7 +1370,7 @@ function pageUpload(startMode) {
     if (mode === "gpx") {
       if (!results.length) return;
       rows = results.map((r) => ({ source: "gpx", max_peak: r.a.max_peak, max_2s: r.a.max_2s, max_10s: r.a.max_10s, best_hour: r.a.best_hour, best_mile: r.a.best_mile,
-        best_alpha: r.a.best_alpha, distance_km: r.a.distance_km, duration_s: r.a.duration_s, track: r.a.track,
+        best_alpha: r.a.best_alpha, distance_km: r.a.distance_km, duration_s: r.a.duration_s, track: r.a.track, runs: r.a.runs || null,
         lat: r.a.track?.[Math.floor(r.a.track.length / 2)]?.[0] ?? null, lon: r.a.track?.[Math.floor(r.a.track.length / 2)]?.[1] ?? null,
         title: results.length > 1 ? r.name : f.title, session_date: results.length > 1 ? r.a.start.slice(0, 10) : f.session_date }));
     } else {
@@ -1281,7 +1388,10 @@ function pageUpload(startMode) {
       wind_avg: num(f.wind_avg) && toKn(num(f.wind_avg)), wind_gust: num(f.wind_gust) && toKn(num(f.wind_gust)), big_day: !!f.big_day, notes: f.notes || null,
       photos, photo_url: photos[0] || null,
     });
-    const { data, error } = await sb.from("sessions").insert(rows).select("id");
+    let { data, error } = await sb.from("sessions").insert(rows).select("id");
+    if (error && /runs/.test(error.message)) { // database not updated yet (SQL v18) -> save without the run analysis
+      ({ data, error } = await sb.from("sessions").insert(rows.map(({ runs, ...r }) => r)).select("id"));
+    }
     if (error) return fail(error.message);
     const newBest = Math.max(0, ...rows.filter((r) => r.source === "gpx").map((r) => r.max_2s || 0));
     if (newBest > priorBest && priorBest > 0 && data[0]) try { sessionStorage.setItem("pb", String(data[0].id)); } catch {}

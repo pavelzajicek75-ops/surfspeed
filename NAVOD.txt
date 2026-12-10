@@ -1,7 +1,9 @@
-v15 - razeni tabulek, bez vahy
-GitHub -> repo surfspeed -> Add file -> Upload files. Nahraj (preplaci stare):
- - js/app.js a js/demo.js  -> do slozky js
- - css/style.css           -> do slozky css
- - sw.js                   -> do korene
-(NEPRIDAVAT config.js.) Commit changes, po ~1 min Ctrl+F5.
-Predpoklada nahrany balik v13/v14.
+v21 - presne okna (interpolace) + 1 vysledek na usek (1/Leg) jako GPSResults (obsahuje v16-v20)
+1. GitHub -> repo surfspeed -> Add file -> Upload files. Nahraj (prepise stare):
+   js/app.js, js/demo.js, js/gps.js -> do slozky js
+   css/style.css -> do slozky css
+   sw.js -> do korene   (config.js NEPRIDAVAT)
+   Commit changes, po ~1 min Ctrl+F5.
+2. Supabase -> SQL Editor -> vloz CELY SQL-JEDEN-SOUBOR.sql -> Run (jen pridava sloupec "runs", bezpecne).
+   Bez toho se session ulozi taky, jen bez tabulky useku.
+3. Stare sessions smaz a nahraj znovu (nejlepe .FIT z hodinek) - tabulka useku se ulozi jen u novych.
