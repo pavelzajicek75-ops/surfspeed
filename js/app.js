@@ -270,7 +270,7 @@ async function loadBitmap(file) {
   try { return await createImageBitmap(file, { imageOrientation: "from-image" }); }
   catch { return await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = URL.createObjectURL(file); }); }
 }
-function photoEditor(file) {
+function photoEditor(file, opts = {}) {
   return new Promise(async (resolve) => {
     let bmp; try { bmp = await loadBitmap(file); } catch { return resolve(null); }
     const MAXW = 2400, k0 = Math.min(1, MAXW / Math.max(bmp.width, bmp.height));
@@ -279,7 +279,7 @@ function photoEditor(file) {
     src.getContext("2d").drawImage(bmp, 0, 0, src.width, src.height);
     const hist = [];
     const push = () => { const c = mk(src.width, src.height); c.getContext("2d").drawImage(src, 0, 0); hist.push(c); if (hist.length > 8) hist.shift(); };
-    let mode = "crop", ratio = 1.3333, sel = null, drag = null, scale = 1;
+    let mode = "crop", ratio = opts.ratio ?? 1.3333, sel = null, drag = null, scale = 1;
 
     const back = document.createElement("div"); back.className = "pe-back";
     back.innerHTML = `<div class="pe-box" role="dialog" aria-modal="true">
@@ -389,6 +389,7 @@ function photoEditor(file) {
       else if (act === "cancel") close(null);
       else if (act === "done") { if (mode === "crop" && sel && sel.w > 10) applyCrop(); const k = Math.min(1, 1600 / Math.max(src.width, src.height)), o = mk(Math.round(src.width * k), Math.round(src.height * k)); o.getContext("2d").drawImage(src, 0, 0, o.width, o.height); o.toBlob((bl) => close(bl), "image/jpeg", 0.9); }
     });
+    back.querySelector("#pe-ratio").value = String(ratio);
     back.querySelector("#pe-ratio").onchange = (e) => { ratio = +e.target.value; sel = null; draw(); };
     window.addEventListener("resize", fit);
     fit();
@@ -1249,7 +1250,7 @@ async function pageEditProfile() {
   const { data: p } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
   if (!p) { app.innerHTML = `<p>${t("not_found")}</p>`; return; }
   const slot = (k, label) => `<div class="slot"><div class="slot-img" id="pv-${k}">${p[k] ? `<img src="${esc(p[k])}" alt="">` : "📷"}</div>
-    <b>${t(label)}</b><label class="btn ghost small">${t("choose_photo")}<input type="file" accept="image/*" data-slot="${k}" hidden></label></div>`;
+    <b>${t(label)}</b><label class="btn ghost small">${t("choose_photo")}<input type="file" accept="image/*" data-slot="${k}" hidden></label> <button type="button" class="btn ghost small" data-ed="${k}" hidden>✂ ${t("pe_edit")}</button></div>`;
   app.innerHTML = `
     <h2>${t("edit_profile")}</h2><p class="muted">${t("photos_hint")}</p>
     <form class="box wide" id="f-prof">
@@ -1261,15 +1262,23 @@ async function pageEditProfile() {
       <label>${t("gear_text")}<textarea name="gear_text" rows="3" maxlength="400">${esc(p.gear_text || "")}</textarea></label>
       <button class="btn" id="save-prof">${t("save_profile")}</button> <a class="btn ghost" href="#/password">${t("pw_change")}</a><div id="prof-msg"></div>
     </form>`;
-  const files = {};
+  const files = {}, orig = {};
+  const slotRatio = (k) => (k === "avatar_url" ? 1 : 1.3333); // avatar: square, other photos: card format
+  const setSlot = (k, f) => { files[k] = f; $(`#pv-${k}`).innerHTML = `<img src="${URL.createObjectURL(f)}" alt="">`; $(`[data-ed="${k}"]`).hidden = false; };
   document.querySelectorAll("input[data-slot]").forEach((inp) => {
-    inp.onchange = () => {
+    inp.onchange = async () => {
       const f = inp.files[0];
       if (!f) return;
-      files[inp.dataset.slot] = f;
-      $(`#pv-${inp.dataset.slot}`).innerHTML = `<img src="${URL.createObjectURL(f)}" alt="">`;
+      orig[inp.dataset.slot] = f;
+      setSlot(inp.dataset.slot, f);
+      const r = await photoEditor(f, { ratio: slotRatio(inp.dataset.slot) }); // crop straight away; Cancel keeps the original
+      if (r) setSlot(inp.dataset.slot, r);
     };
   });
+  document.querySelectorAll("[data-ed]").forEach((b) => (b.onclick = async () => {
+    const k = b.dataset.ed, r = await photoEditor(orig[k] || files[k], { ratio: slotRatio(k) });
+    if (r) setSlot(k, r);
+  }));
   $("#f-prof").onsubmit = async (e) => {
     e.preventDefault();
     const btn = $("#save-prof");
