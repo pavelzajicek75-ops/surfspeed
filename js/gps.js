@@ -127,7 +127,7 @@ export function analyze(raw) {
   const p = [];
   let badFix = 0;
   for (const x of sorted) {
-    if ((x.hdop != null && x.hdop > 6) || (x.sat != null && x.sat < 4)) { badFix++; continue; }
+    if ((x.hdop != null && x.hdop > 5) || (x.sat != null && x.sat < 5)) { badFix++; continue; }
     const last = p[p.length - 1];
     if (!last || x.t > last.t) p.push(x);
   }
@@ -225,6 +225,14 @@ export function analyze(raw) {
     d[i] = d[i - 1] + (dt <= 5 ? 0.5 * (out[i - 1] + out[i]) * dt : 0);
   }
 
+  // GP3S rule: max acceleration 5 m/s2 - a window containing a faster speed change is discarded (crash, GPS glitch)
+  const accBad = new Int32Array(n + 1);
+  for (let i = 0; i < n; i++) {
+    const dt = i ? t[i] - t[i - 1] : 0;
+    accBad[i + 1] = accBad[i] + (i && dt > 0 && dt <= 2 && Math.abs(out[i] - out[i - 1]) / dt > 5 ? 1 : 0);
+  }
+  const accOk = (i, j) => accBad[j + 1] - accBad[i + 1] === 0;
+
   // ---- exact windows (GPSResults "Interpolation"): window ends exactly T seconds / D metres after the start ----
   const interpD = (te, k) => d[k - 1] + ((d[k] - d[k - 1]) * (te - t[k - 1])) / (t[k] - t[k - 1]); // distance at time te between fixes k-1 and k
   const posAt = (te, k) => { const f = (te - ts[k - 1]) / (ts[k] - ts[k - 1] || 1); return [sx[k - 1] + (sx[k] - sx[k - 1]) * f, sy[k - 1] + (sy[k] - sy[k - 1]) * f]; };
@@ -246,7 +254,7 @@ export function analyze(raw) {
         while (kt2 < n && t[kt2] < te2) kt2++;
         if (kt2 < n && t[kt2] - t[i + 1] <= T * 1.5 + 1) { const v2 = (interpD(te2, kt2) - d[i + 1]) / T; if (v2 < v) v = v2; }
       }
-      return { v, j: kt };
+      return accOk(i, kt) ? { v, j: kt } : null;
     }
     const one = (i0, ptr) => { // returns [speed, newPtr, endIndex]
       const te = ts[i0] + T; let k = Math.max(ptr, i0 + 1);
@@ -261,7 +269,7 @@ export function analyze(raw) {
     if (T <= 10 && i + 1 < n) { // must also hold when the window starts one fix later (kills one-fix spikes)
       const b = one(i + 1, kt2); if (b) { kt2 = b[1] - 1 > i + 1 ? b[1] - 1 : i + 2; if (b[0] < v) v = b[0]; }
     }
-    return { v, j: a[1] };
+    return accOk(i, Math.min(a[1], n - 1)) ? { v, j: a[1] } : null;
   };
   // speed over the next D metres starting at fix i
   let kd = 0;
@@ -274,7 +282,7 @@ export function analyze(raw) {
     const te = t[kd - 1] + ((t[kd] - t[kd - 1]) * (target - d[kd - 1])) / (d[kd] - d[kd - 1] || 1);
     const dt = te - t[i];
     if (dt <= 0 || dt > (D / 2) * 3) return null;
-    return { v: D / dt, j: kd };
+    return accOk(i, kd) ? { v: D / dt, j: kd } : null;
   };
   const bestOf = (fn) => { let best = null; for (let i = 0; i < n; i++) { const r = fn(i); if (r === 'end') break; if (r && (best === null || r.v > best)) best = r.v; } return best; };
   const bestByTime = (T) => { kt = kt2 = 0; return bestOf((i) => { const r = timeWin(i, T); return r || (kt >= n ? "end" : null); }); };
@@ -352,5 +360,11 @@ export function analyze(raw) {
     info: { doppler, spikes: spikes + jumps, badFix, points: n, interval: Math.round(rate * 10) / 10 },
   };
   if (res.max_2s == null) throw new Error("Track is too short");
+  // GP3S has no separate 1 s peak: "Max" is the 2 s speed. Keep the chain 2 s >= 10 s >= 500 m >= 1 NM >= 1 h consistent.
+  res.max_peak = res.max_2s;
+  if (res.max_10s != null) res.max_10s = Math.min(res.max_10s, res.max_2s);
+  if (res.best_alpha != null && res.max_10s != null) res.best_alpha = Math.min(res.best_alpha, res.max_10s);
+  if (res.best_mile != null) res.best_mile = Math.min(res.best_mile, res.best_alpha ?? res.max_10s ?? res.max_2s);
+  if (res.best_hour != null) res.best_hour = Math.min(res.best_hour, res.best_mile ?? res.max_10s ?? res.max_2s);
   return res;
 }
