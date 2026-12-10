@@ -58,7 +58,7 @@ const TXT = {
     max_peak: "Max (peak)", max_2s: "Max (2 s)", max_10s: "10 s", best_hour: "1 hour", best_mile: "Nautical mile", best_alpha: "Alpha 500", distance_km: "Distance",
     duration: "Duration", sessions_of: "Sessions", pbs: "Personal bests", not_found: "Not found.",
     track_speed: "Speed along the track", all: "All", short: "GPX file too short or has no timestamps.",
-    device: "GPS device", device_other: "Other…", mount: "Worn on", fin_label: "Fin", dop_on: "Doppler", dop_off: "no Doppler", dev_any: "Any device", dop_only: "Doppler only", info_rules_h: "Rules", info_rules: ["Categories: Max (2 s), 10 s, 100 m, 250 m, 500 m, 1 NM, Alpha 500, 1 hour, distance.","Each run counts once (a new run starts after a turn or a stop); 1 NM, Alpha and 1 hour may contain turns. Alpha 500 = 500 m with a gybe, start and finish within 50 m.","Data filter: HDOP up to 5, at least 5 satellites, acceleration up to 5 m/s².","Logging must be 1 sample per second or faster, no \"smart\" interval. Doppler speed (FIT/GPX with speed) is preferred."], info_watch_h: "Setting up your watch", info_watch: ["Set GPS recording to every 1 second (Garmin: Recording = Every second, not Smart; other brands: look for \"recording interval\" / \"GPS accuracy\"). Check the manual for your model.","Use the best GPS mode (all satellite systems, dual band if the watch has it) and wait for a GPS fix before you start.","Wear it on the arm or helmet, not under a sleeve or in a pocket; the antenna should look at the sky.","After the session export the .FIT file (best) or .GPX. Zepp (Amazfit): export from the app or via Strava; check that the file has speed.","Do not edit, trim or convert the file – upload the original."], info_title: "How it works",
+    pe_r_card: "Card / thumbnail (4:3)", pe_r_wide: "Wide cover (16:9)", pe_r_sq: "Square (1:1)", pe_p_card: "as a card", pe_p_wide: "as a wide cover", pe_crop: "Crop", pe_blur: "Hide faces", pe_undo: "Undo", pe_free: "Free", pe_cancel: "Cancel", pe_apply_crop: "Crop now", pe_done: "Save photo", pe_edit: "Edit", pe_hint_crop: "The frame shows the format of the photo on the site. Move it where you want it, resize with the corners, or draw a new one.", pe_hint_blur: "Drag over a face (or anything private) – it is covered with a mosaic that cannot be undone in the saved photo.", boat_name: "Boat / sail number", device: "GPS device", device_other: "Other…", mount: "Worn on", fin_label: "Fin", dop_on: "Doppler", dop_off: "no Doppler", dev_any: "Any device", dop_only: "Doppler only", info_rules_h: "Rules", info_rules: ["Categories: Max (2 s), 10 s, 100 m, 250 m, 500 m, 1 NM, Alpha 500, 1 hour, distance.","Each run counts once (a new run starts after a turn or a stop); 1 NM, Alpha and 1 hour may contain turns. Alpha 500 = 500 m with a gybe, start and finish within 50 m.","Data filter: HDOP up to 5, at least 5 satellites, acceleration up to 5 m/s².","Logging must be 1 sample per second or faster, no \"smart\" interval. Doppler speed (FIT/GPX with speed) is preferred."], info_watch_h: "Setting up your watch", info_watch: ["Set GPS recording to every 1 second (Garmin: Recording = Every second, not Smart; other brands: look for \"recording interval\" / \"GPS accuracy\"). Check the manual for your model.","Use the best GPS mode (all satellite systems, dual band if the watch has it) and wait for a GPS fix before you start.","Wear it on the arm or helmet, not under a sleeve or in a pocket; the antenna should look at the sky.","After the session export the .FIT file (best) or .GPX. Zepp (Amazfit): export from the app or via Strava; check that the file has speed.","Do not edit, trim or convert the file – upload the original."], info_title: "How it works",
     info_body: [
       "1. Record your session with a GPS watch or phone app that exports GPX (Garmin, Coros, Locosys, GPSResults, Woosh…).",
       "2. Create an account and post the GPX file. The analysis runs in your browser – only the results and a light version of the track are stored.",
@@ -120,7 +120,7 @@ const TXT = {
     max_peak: "Max (špička)", max_2s: "Max (2 s)", max_10s: "10 s", best_hour: "1 hodina", best_mile: "Námořní míle", best_alpha: "Alpha 500", distance_km: "Vzdálenost",
     duration: "Délka", sessions_of: "Session", pbs: "Osobní rekordy", not_found: "Nenalezeno.",
     track_speed: "Rychlost podél trasy", all: "Vše", short: "GPX soubor je příliš krátký nebo nemá časové značky.",
-    device: "GPS zařízení", device_other: "Jiné…", mount: "Umístění", fin_label: "Ploutev", dop_on: "Doppler", dop_off: "bez Dopplera", dev_any: "Jakékoli zařízení", dop_only: "Jen s Dopplerem", info_rules_h: "Pravidla", info_rules: ["Kategorie: Max (2 s), 10 s, 100 m, 250 m, 500 m, 1 NM, Alpha 500, 1 hodina, vzdálenost.","Každá jízda se počítá jednou (nová začíná po obratu nebo zastavení); 1 NM, Alpha a 1 hodina smějí obsahovat obraty. Alpha 500 = 500 m s obratem, start a cíl do 50 m.","Filtr dat: HDOP nejvýš 5, aspoň 5 satelitů, zrychlení nejvýš 5 m/s².","Záznam musí být 1 vzorek za sekundu nebo častěji, žádný „chytrý“ interval. Přednost má Dopplerova rychlost (FIT/GPX s rychlostí)."], info_watch_h: "Nastavení hodinek", info_watch: ["Nastav záznam GPS na každou 1 sekundu (Garmin: Záznam = Každou sekundu, ne Chytře; u jiných značek hledej „interval záznamu“ / „přesnost GPS“). Přesné menu zjisti v návodu ke svému modelu.","Použij nejlepší režim GPS (všechny družicové systémy, dvoupásmové GPS pokud ho hodinky mají) a před startem počkej na zachycení signálu.","Nos je na paži nebo na helmě, ne pod rukávem ani v kapse; anténa má mít výhled k obloze.","Po session exportuj soubor .FIT (nejlepší) nebo .GPX. Zepp (Amazfit): export z aplikace nebo přes Strava; zkontroluj, že soubor obsahuje rychlost.","Soubor neupravuj, nestříhej ani nepřevádej – nahraj originál."], info_title: "Jak to funguje",
+    pe_r_card: "Karta / náhled (4:3)", pe_r_wide: "Široká fotka (16:9)", pe_r_sq: "Čtverec (1:1)", pe_p_card: "jako karta", pe_p_wide: "jako široká fotka", pe_crop: "Oříznout", pe_blur: "Skrýt obličeje", pe_undo: "Zpět", pe_free: "Volně", pe_cancel: "Zrušit", pe_apply_crop: "Oříznout teď", pe_done: "Uložit fotku", pe_edit: "Upravit", pe_hint_crop: "Rámeček ukazuje formát, v jakém se fotka na webu zobrazí. Posuň ho, kam chceš, rohy ho zvětší nebo zmenší, nebo nakresli nový.", pe_hint_blur: "Přejeď přes obličej (nebo cokoli soukromého) – překryje se mozaikou, kterou už v uložené fotce nejde vrátit.", boat_name: "Loď / číslo plachty", device: "GPS zařízení", device_other: "Jiné…", mount: "Umístění", fin_label: "Ploutev", dop_on: "Doppler", dop_off: "bez Dopplera", dev_any: "Jakékoli zařízení", dop_only: "Jen s Dopplerem", info_rules_h: "Pravidla", info_rules: ["Kategorie: Max (2 s), 10 s, 100 m, 250 m, 500 m, 1 NM, Alpha 500, 1 hodina, vzdálenost.","Každá jízda se počítá jednou (nová začíná po obratu nebo zastavení); 1 NM, Alpha a 1 hodina smějí obsahovat obraty. Alpha 500 = 500 m s obratem, start a cíl do 50 m.","Filtr dat: HDOP nejvýš 5, aspoň 5 satelitů, zrychlení nejvýš 5 m/s².","Záznam musí být 1 vzorek za sekundu nebo častěji, žádný „chytrý“ interval. Přednost má Dopplerova rychlost (FIT/GPX s rychlostí)."], info_watch_h: "Nastavení hodinek", info_watch: ["Nastav záznam GPS na každou 1 sekundu (Garmin: Záznam = Každou sekundu, ne Chytře; u jiných značek hledej „interval záznamu“ / „přesnost GPS“). Přesné menu zjisti v návodu ke svému modelu.","Použij nejlepší režim GPS (všechny družicové systémy, dvoupásmové GPS pokud ho hodinky mají) a před startem počkej na zachycení signálu.","Nos je na paži nebo na helmě, ne pod rukávem ani v kapse; anténa má mít výhled k obloze.","Po session exportuj soubor .FIT (nejlepší) nebo .GPX. Zepp (Amazfit): export z aplikace nebo přes Strava; zkontroluj, že soubor obsahuje rychlost.","Soubor neupravuj, nestříhej ani nepřevádej – nahraj originál."], info_title: "Jak to funguje",
     info_body: [
       "1. Zaznamenej session v GPS hodinkách nebo mobilní aplikaci, která umí export GPX (Garmin, Coros, Locosys, GPSResults, Woosh…).",
       "2. Vytvoř si účet a nahraj GPX soubor. Analýza běží přímo v prohlížeči – ukládají se jen výsledky a odlehčená trasa.",
@@ -146,7 +146,7 @@ let unit = (() => { try { const u = localStorage.getItem("unit"); return UNITS[u
 const F = () => UNITS[unit].f;
 const ul = () => UNITS[unit].l;
 const DEVICES = ["Amazfit T-Rex 3", "Amazfit (other)", "Garmin", "Suunto", "Coros", "Polar", "Apple Watch", "Locosys GT-31/GW-52", "Motion / ESP-GPS / Gyro1", "Phone"];
-const MOUNTS = { wrist: ["Zápěstí", "Wrist"], arm: ["Paže", "Arm"], helmet: ["Helma", "Helmet"], board: ["Prkno", "Board"], chest: ["Hrudník", "Chest"] };
+const MOUNTS = { boat: ["Loď", "Boat"], wrist: ["Zápěstí", "Wrist"], arm: ["Paže", "Arm"], helmet: ["Helma", "Helmet"], board: ["Prkno", "Board"], chest: ["Hrudník", "Chest"] };
 const mountName = (k) => (MOUNTS[k] ? MOUNTS[k][lang === "cs" ? 0 : 1] : k);
 const SPEED_KEYS = ["max_2s", "max_10s", "best_hour", "best_mile", "best_alpha"];
 const sp = (kn, d = 2) => (kn == null ? "–" : fmt(kn * F(), d));          // knots -> display unit
@@ -157,7 +157,8 @@ const flag = (cc) =>
     ? String.fromCodePoint(...[...cc.toUpperCase()].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65))
     : "🏳️";
 const METRICS = ["max_2s", "max_10s", "best_hour", "best_mile", "best_alpha", "distance_km"];
-const SPORTS = ["windsurf", "foil", "wing", "kite"];
+const SPORTS = ["windsurf", "foil", "wing", "kite", "505", "Hobie Cat"];
+const BOATS = ["505", "Hobie Cat"];
 
 /* ---------- badges ---------- */
 const BADGES = [
@@ -263,6 +264,137 @@ async function shrinkImage(file, max = 1600) {
   c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
   return await new Promise((res) => c.toBlob(res, "image/jpeg", 0.82));
 }
+
+/* ---------- simple photo editor: crop, rotate, hide faces (mosaic) ---------- */
+async function loadBitmap(file) {
+  try { return await createImageBitmap(file, { imageOrientation: "from-image" }); }
+  catch { return await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = URL.createObjectURL(file); }); }
+}
+function photoEditor(file) {
+  return new Promise(async (resolve) => {
+    let bmp; try { bmp = await loadBitmap(file); } catch { return resolve(null); }
+    const MAXW = 2400, k0 = Math.min(1, MAXW / Math.max(bmp.width, bmp.height));
+    const mk = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+    let src = mk(Math.round(bmp.width * k0), Math.round(bmp.height * k0));
+    src.getContext("2d").drawImage(bmp, 0, 0, src.width, src.height);
+    const hist = [];
+    const push = () => { const c = mk(src.width, src.height); c.getContext("2d").drawImage(src, 0, 0); hist.push(c); if (hist.length > 8) hist.shift(); };
+    let mode = "crop", ratio = 1.3333, sel = null, drag = null, scale = 1;
+
+    const back = document.createElement("div"); back.className = "pe-back";
+    back.innerHTML = `<div class="pe-box" role="dialog" aria-modal="true">
+      <div class="pe-bar">
+        <button class="chip on" data-m="crop">✂ ${t("pe_crop")}</button>
+        <button class="chip" data-m="blur">🙈 ${t("pe_blur")}</button>
+        <button class="chip" data-a="rotl">⟲</button><button class="chip" data-a="rotr">⟳</button>
+        <button class="chip" data-a="undo">↶ ${t("pe_undo")}</button>
+        <select id="pe-ratio"><option value="1.3333">${t("pe_r_card")}</option><option value="1.7778">${t("pe_r_wide")}</option><option value="1">${t("pe_r_sq")}</option><option value="0">${t("pe_free")}</option></select>
+      </div>
+      <p class="muted" id="pe-hint"></p>
+      <div class="pe-stage"><canvas id="pe-c"></canvas></div>
+      <div class="pe-prev"><div><canvas id="pv1" width="160" height="120"></canvas><small>${t("pe_p_card")}</small></div><div><canvas id="pv2" width="240" height="135"></canvas><small>${t("pe_p_wide")}</small></div></div>
+      <div class="pe-bar"><button class="btn alt" data-a="cancel">${t("pe_cancel")}</button><button class="btn ghost" data-a="applycrop">${t("pe_apply_crop")}</button><button class="btn" data-a="done">${t("pe_done")}</button></div>
+    </div>`;
+    document.body.appendChild(back);
+    const cv = back.querySelector("#pe-c"), ctx = cv.getContext("2d"), hint = back.querySelector("#pe-hint");
+
+    const fit = () => {
+      scale = Math.min((window.innerWidth * 0.86) / src.width, (window.innerHeight * 0.55) / src.height, 1);
+      cv.width = Math.round(src.width * scale); cv.height = Math.round(src.height * scale);
+      draw();
+    };
+    const initSel = () => { // show the chosen format straight away: the biggest centred frame of that shape
+      let w = Math.min(cv.width, cv.height * ratio), h = w / ratio;
+      sel = { x: (cv.width - w) / 2, y: (cv.height - h) / 2, w, h };
+    };
+    const preview = () => { // how the site will show the photo: cards 4:3, wide cover 16:9 (centred crop of the frame)
+      const f = 1 / scale, r = sel && mode === "crop" ? { x: sel.x * f, y: sel.y * f, w: sel.w * f, h: sel.h * f } : { x: 0, y: 0, w: src.width, h: src.height };
+      for (const id of ["pv1", "pv2"]) {
+        const c = back.querySelector("#" + id), g = c.getContext("2d"), tr = c.width / c.height, rr = r.w / r.h;
+        let sw = r.w, sh = r.h; if (rr > tr) sw = r.h * tr; else sh = r.w / tr;
+        g.fillStyle = "#111"; g.fillRect(0, 0, c.width, c.height);
+        g.drawImage(src, r.x + (r.w - sw) / 2, r.y + (r.h - sh) / 2, sw, sh, 0, 0, c.width, c.height);
+      }
+    };
+    const draw = () => {
+      if (mode === "crop" && !sel && ratio) initSel();
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.drawImage(src, 0, 0, cv.width, cv.height);
+      if (mode === "crop" && sel) {
+        ctx.fillStyle = "rgba(5,8,30,.55)";
+        ctx.fillRect(0, 0, cv.width, sel.y); ctx.fillRect(0, sel.y + sel.h, cv.width, cv.height - sel.y - sel.h);
+        ctx.fillRect(0, sel.y, sel.x, sel.h); ctx.fillRect(sel.x + sel.w, sel.y, cv.width - sel.x - sel.w, sel.h);
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.strokeRect(sel.x, sel.y, sel.w, sel.h);
+        ctx.fillStyle = "#ff5a1f";
+        for (const [x, y] of [[sel.x, sel.y], [sel.x + sel.w, sel.y], [sel.x, sel.y + sel.h], [sel.x + sel.w, sel.y + sel.h]]) ctx.fillRect(x - 7, y - 7, 14, 14);
+      }
+      if (mode === "blur" && drag?.kind === "blur") { ctx.strokeStyle = "#ff5a1f"; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.strokeRect(drag.r.x, drag.r.y, drag.r.w, drag.r.h); ctx.setLineDash([]); }
+      hint.textContent = mode === "crop" ? t("pe_hint_crop") : t("pe_hint_blur");
+      preview();
+    };
+    const norm = (x0, y0, x1, y1) => ({ x: Math.min(x0, x1), y: Math.min(y0, y1), w: Math.abs(x1 - x0), h: Math.abs(y1 - y0) });
+    const pt = (e) => { const r = cv.getBoundingClientRect(); return [Math.max(0, Math.min(cv.width, (e.clientX - r.left) * (cv.width / r.width))), Math.max(0, Math.min(cv.height, (e.clientY - r.top) * (cv.height / r.height)))]; };
+    const corner = (x, y) => sel && [[sel.x, sel.y, 0], [sel.x + sel.w, sel.y, 1], [sel.x, sel.y + sel.h, 2], [sel.x + sel.w, sel.y + sel.h, 3]].find(([cx, cy]) => Math.abs(cx - x) < 16 && Math.abs(cy - y) < 16);
+    const inside = (x, y) => sel && x > sel.x && x < sel.x + sel.w && y > sel.y && y < sel.y + sel.h;
+    const withRatio = (x0, y0, x1, y1) => { // keep the aspect ratio when one is chosen
+      if (!ratio) return norm(x0, y0, x1, y1);
+      let w = Math.abs(x1 - x0), h = Math.abs(y1 - y0);
+      if (w / (h || 1) > ratio) w = h * ratio; else h = w / ratio;
+      return { x: x1 < x0 ? x0 - w : x0, y: y1 < y0 ? y0 - h : y0, w, h };
+    };
+    cv.style.touchAction = "none";
+    cv.onpointerdown = (e) => {
+      cv.setPointerCapture(e.pointerId);
+      const [x, y] = pt(e);
+      if (mode === "blur") { drag = { kind: "blur", x0: x, y0: y, r: { x, y, w: 0, h: 0 } }; return; }
+      const c = corner(x, y);
+      if (c) { const o = [[sel.x + sel.w, sel.y + sel.h], [sel.x, sel.y + sel.h], [sel.x + sel.w, sel.y], [sel.x, sel.y]][c[2]]; drag = { kind: "new", x0: o[0], y0: o[1] }; }
+      else if (inside(x, y)) drag = { kind: "move", dx: x - sel.x, dy: y - sel.y };
+      else drag = { kind: "new", x0: x, y0: y };
+    };
+    cv.onpointermove = (e) => {
+      if (!drag) return;
+      const [x, y] = pt(e);
+      if (drag.kind === "blur") drag.r = norm(drag.x0, drag.y0, x, y);
+      else if (drag.kind === "new") sel = withRatio(drag.x0, drag.y0, x, y);
+      else if (drag.kind === "move") sel = { ...sel, x: Math.max(0, Math.min(cv.width - sel.w, x - drag.dx)), y: Math.max(0, Math.min(cv.height - sel.h, y - drag.dy)) };
+      draw();
+    };
+    cv.onpointerup = () => {
+      if (drag?.kind === "blur" && drag.r.w > 6 && drag.r.h > 6) { // mosaic over the dragged area (cannot be undone from the saved photo)
+        push();
+        const r = drag.r, f = 1 / scale, sx = r.x * f, sy = r.y * f, sw = r.w * f, sh = r.h * f;
+        const px = Math.max(8, Math.round(Math.max(sw, sh) / 7)), tiny = mk(Math.max(1, Math.round(sw / px)), Math.max(1, Math.round(sh / px)));
+        tiny.getContext("2d").drawImage(src, sx, sy, sw, sh, 0, 0, tiny.width, tiny.height);
+        const g = src.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(tiny, 0, 0, tiny.width, tiny.height, sx, sy, sw, sh); g.imageSmoothingEnabled = true;
+      }
+      drag = null; draw();
+    };
+    const close = (v) => { back.remove(); document.removeEventListener("keydown", onkey); resolve(v); };
+    const onkey = (e) => { if (e.key === "Escape") close(null); };
+    document.addEventListener("keydown", onkey);
+    const rotate = (dir) => { push(); const c = mk(src.height, src.width), g = c.getContext("2d"); g.translate(c.width / 2, c.height / 2); g.rotate((dir * Math.PI) / 2); g.drawImage(src, -src.width / 2, -src.height / 2); src = c; sel = null; fit(); };
+    const applyCrop = () => {
+      if (!sel || sel.w < 10 || sel.h < 10) return;
+      push(); const f = 1 / scale, c = mk(Math.round(sel.w * f), Math.round(sel.h * f));
+      c.getContext("2d").drawImage(src, sel.x * f, sel.y * f, sel.w * f, sel.h * f, 0, 0, c.width, c.height); src = c; sel = null; fit();
+    };
+    back.addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) { if (e.target === back) close(null); return; }
+      if (b.dataset.m) { mode = b.dataset.m; back.querySelectorAll("[data-m]").forEach((x) => x.classList.toggle("on", x === b)); sel = null; draw(); }
+      const act = b.dataset.a;
+      if (act === "rotl") rotate(-1); else if (act === "rotr") rotate(1);
+      else if (act === "undo") { const h = hist.pop(); if (h) { src = h; sel = null; fit(); } }
+      else if (act === "applycrop") applyCrop();
+      else if (act === "cancel") close(null);
+      else if (act === "done") { if (mode === "crop" && sel && sel.w > 10) applyCrop(); const k = Math.min(1, 1600 / Math.max(src.width, src.height)), o = mk(Math.round(src.width * k), Math.round(src.height * k)); o.getContext("2d").drawImage(src, 0, 0, o.width, o.height); o.toBlob((bl) => close(bl), "image/jpeg", 0.9); }
+    });
+    back.querySelector("#pe-ratio").onchange = (e) => { ratio = +e.target.value; sel = null; draw(); };
+    window.addEventListener("resize", fit);
+    fit();
+  });
+}
+
 async function uploadPhoto(file, max = 1600) {
   const blob = await shrinkImage(file, max);
   const path = `${user.id}/${Date.now()}.jpg`;
@@ -1339,7 +1471,7 @@ function pageUpload(startMode) {
         <label>${t("sport")}<select name="sport">${SPORTS.map((s) => `<option>${s}</option>`).join("")}</select></label>
         <label>${t("date")}<input type="date" name="session_date" required></label>
         <div class="two"><label>${t("sail")}<input type="number" name="sail_m2" step="0.1" min="1" max="15"></label>
-        <label>${t("board")}<input name="board" maxlength="60"></label></div>
+        <label><span id="board-lbl">${t("board")}</span><input name="board" maxlength="60"></label></div>
         <div class="two"><label>${t("fin_label")}<input name="fin" maxlength="40" placeholder="cm"></label>
         <label>${t("mount")}<select name="mount">${Object.keys(MOUNTS).map((k) => `<option value="${k}">${mountName(k)}</option>`).join("")}</select></label></div>
         <label>${t("device")}<select name="device">${DEVICES.map((d) => `<option>${d}</option>`).join("")}<option value="">${t("device_other")}</option></select></label>
@@ -1348,6 +1480,7 @@ function pageUpload(startMode) {
         <label class="check"><input type="checkbox" name="big_day"> <span><b>${t("big_day")}</b><small>${t("big_day_hint")}</small></span></label>
         <label>${t("notes")}<textarea name="notes" rows="3" maxlength="800"></textarea></label>
         <label>${t("photos_multi")}<input type="file" id="photos" accept="image/*" multiple></label>
+        <div id="pthumbs" class="pthumbs"></div>
         <button class="btn" id="save">${t("save")}</button>
       </div>
     </form>`;
@@ -1364,6 +1497,20 @@ function pageUpload(startMode) {
     fieldsShow();
   }));
   try { const sv0 = JSON.parse(localStorage.getItem("sl_dev") || "null"); if (sv0) { if (sv0.d != null) $("[name=device]").value = sv0.d; if (sv0.m) $("[name=mount]").value = sv0.m; } } catch {}
+  const syncSport = () => { // boats: the "board" field is the boat / sail number
+    const boat = BOATS.includes($("[name=sport]").value);
+    $("#board-lbl").textContent = boat ? t("boat_name") : t("board");
+    $("[name=fin]").closest("label").style.display = boat ? "none" : "";
+    $("[name=sail_m2]").closest("label").style.display = "";
+  };
+  $("[name=sport]").onchange = syncSport; syncSport();
+  let pics = [];
+  const showThumbs = () => {
+    $("#pthumbs").innerHTML = pics.map((p, i) => `<div class="pth"><img src="${URL.createObjectURL(p)}" alt=""><button type="button" class="btn small" data-e="${i}">✂ ${t("pe_edit")}</button><button type="button" class="btn small ghost" data-x="${i}">✕</button></div>`).join("");
+    $$("#pthumbs [data-e]").forEach((b) => (b.onclick = async () => { const r = await photoEditor(pics[+b.dataset.e]); if (r) { pics[+b.dataset.e] = r; showThumbs(); } }));
+    $$("#pthumbs [data-x]").forEach((b) => (b.onclick = () => { pics.splice(+b.dataset.x, 1); showThumbs(); }));
+  };
+  $("#photos").onchange = () => { pics = [...$("#photos").files].slice(0, 3); showThumbs(); };
   if (startMode === "manual") $("#modes .chip[data-m=manual]").click();
   const showResults = (bad = []) => {
     if (results.length === 1) {
@@ -1415,7 +1562,7 @@ function pageUpload(startMode) {
     }
     $("#save").disabled = true;
     const photos = [];
-    try { for (const pf of [...$("#photos").files].slice(0, 3)) photos.push(await uploadPhoto(pf)); }
+    try { for (const pf of pics.slice(0, 3)) photos.push(await uploadPhoto(pf)); }
     catch (err) { return fail(err.message || err); }
     for (const row of rows) Object.assign(row, {
       user_id: user.id, location: f.location, sport: f.sport, sail_m2: num(f.sail_m2), board: f.board || null, fin: f.fin || null, mount: f.mount || null, device: f.device || null,
