@@ -314,17 +314,17 @@ export function analyze(raw) {
   topRuns("2s", "t", 2); topRuns("10s", "t", 10); topRuns("100m", "d", 100); topRuns("250m", "d", 250);
   topRuns("500m", "d", 500); topRuns("1000m", "d", 1000); topRuns("1852m", "d", 1852); topRuns("1h", "t", 3600, 1);
 
-  // Downsampled track with 2 s smoothed speed, max ~1200 points
+  // Track for map + chart: the speed of every point is the SAME 2 s window speed that max_2s is taken from.
+  // Each stored point is the fastest one of its bucket, so the chart peak always equals max_2s.
+  const v2 = new Float64Array(n);
+  kt = kt2 = 0;
+  for (let i = 0; i < n; i++) { const r = timeWin(i, 2); v2[i] = r ? r.v : i ? v2[i - 1] : 0; }
   const step = Math.max(1, Math.ceil(n / 1200));
   const track = [];
-  let k = 0;
   for (let i = 0; i < n; i += step) {
-    if (k < i) k = i;
-    while (k < n - 1 && t[k] - t[i] < 2) k++;
-    let x = 0;
-    if (k > i) x = (d[k] - d[i]) / (t[k] - t[i]);
-    else x = out[i];
-    track.push([Math.round(q[i].lat * 1e5) / 1e5, Math.round(q[i].lon * 1e5) / 1e5, Math.round(x * KN * 10) / 10, Math.round(t[i] - t[0])]);
+    let m = i;
+    for (let k = i; k < Math.min(n, i + step); k++) if (v2[k] > v2[m]) m = k;
+    track.push([Math.round(q[m].lat * 1e5) / 1e5, Math.round(q[m].lon * 1e5) / 1e5, Math.round(v2[m] * KN * 10) / 10, Math.round(t[m] - t[0])]);
   }
 
   const res = {
