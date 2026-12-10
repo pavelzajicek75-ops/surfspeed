@@ -293,14 +293,18 @@ function photoEditor(file, opts = {}) {
       <p class="muted" id="pe-hint"></p>
       <div class="pe-stage"><canvas id="pe-c"></canvas></div>
       <div class="pe-prev"><div><canvas id="pv1" width="160" height="120"></canvas><small>${t("pe_p_card")}</small></div><div><canvas id="pv2" width="240" height="135"></canvas><small>${t("pe_p_wide")}</small></div></div>
-      <div class="pe-bar"><button class="btn alt" data-a="cancel">${t("pe_cancel")}</button><button class="btn ghost" data-a="applycrop">${t("pe_apply_crop")}</button><button class="btn" data-a="done">${t("pe_done")}</button></div>
+      <div class="pe-bar pe-foot"><button class="btn alt" data-a="cancel">${t("pe_cancel")}</button><button class="btn ghost" data-a="applycrop">${t("pe_apply_crop")}</button><button class="btn" data-a="done">${t("pe_done")}</button></div>
     </div>`;
+    document.body.classList.add("pe-open");
     document.body.appendChild(back);
     const cv = back.querySelector("#pe-c"), ctx = cv.getContext("2d"), hint = back.querySelector("#pe-hint");
 
-    const fit = () => {
-      scale = Math.min((window.innerWidth * 0.86) / src.width, (window.innerHeight * 0.55) / src.height, 1);
-      cv.width = Math.round(src.width * scale); cv.height = Math.round(src.height * scale);
+    const stage = back.querySelector(".pe-stage");
+    const fit = () => { // the canvas fills the free space between the toolbar and the buttons
+      const old = scale, aw = Math.max(120, stage.clientWidth - 8), ah = Math.max(100, stage.clientHeight - 8);
+      scale = Math.min(aw / src.width, ah / src.height, 1);
+      cv.width = Math.max(1, Math.round(src.width * scale)); cv.height = Math.max(1, Math.round(src.height * scale));
+      if (sel && old && old !== scale) { const k = scale / old; sel = { x: sel.x * k, y: sel.y * k, w: sel.w * k, h: sel.h * k }; }
       draw();
     };
     const initSel = () => { // show the chosen format straight away: the biggest centred frame of that shape
@@ -326,7 +330,7 @@ function photoEditor(file, opts = {}) {
         ctx.fillRect(0, sel.y, sel.x, sel.h); ctx.fillRect(sel.x + sel.w, sel.y, cv.width - sel.x - sel.w, sel.h);
         ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.strokeRect(sel.x, sel.y, sel.w, sel.h);
         ctx.fillStyle = "#ff5a1f";
-        for (const [x, y] of [[sel.x, sel.y], [sel.x + sel.w, sel.y], [sel.x, sel.y + sel.h], [sel.x + sel.w, sel.y + sel.h]]) ctx.fillRect(x - 7, y - 7, 14, 14);
+        for (const [x, y] of [[sel.x, sel.y], [sel.x + sel.w, sel.y], [sel.x, sel.y + sel.h], [sel.x + sel.w, sel.y + sel.h]]) ctx.fillRect(x - 10, y - 10, 20, 20);
       }
       if (mode === "blur" && drag?.kind === "blur") { ctx.strokeStyle = "#ff5a1f"; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.strokeRect(drag.r.x, drag.r.y, drag.r.w, drag.r.h); ctx.setLineDash([]); }
       hint.textContent = mode === "crop" ? t("pe_hint_crop") : t("pe_hint_blur");
@@ -334,7 +338,8 @@ function photoEditor(file, opts = {}) {
     };
     const norm = (x0, y0, x1, y1) => ({ x: Math.min(x0, x1), y: Math.min(y0, y1), w: Math.abs(x1 - x0), h: Math.abs(y1 - y0) });
     const pt = (e) => { const r = cv.getBoundingClientRect(); return [Math.max(0, Math.min(cv.width, (e.clientX - r.left) * (cv.width / r.width))), Math.max(0, Math.min(cv.height, (e.clientY - r.top) * (cv.height / r.height)))]; };
-    const corner = (x, y) => sel && [[sel.x, sel.y, 0], [sel.x + sel.w, sel.y, 1], [sel.x, sel.y + sel.h, 2], [sel.x + sel.w, sel.y + sel.h, 3]].find(([cx, cy]) => Math.abs(cx - x) < 16 && Math.abs(cy - y) < 16);
+    let touch = false; // fingers need bigger handles
+    const corner = (x, y) => sel && [[sel.x, sel.y, 0], [sel.x + sel.w, sel.y, 1], [sel.x, sel.y + sel.h, 2], [sel.x + sel.w, sel.y + sel.h, 3]].find(([cx, cy]) => Math.abs(cx - x) < (touch ? 34 : 16) && Math.abs(cy - y) < (touch ? 34 : 16));
     const inside = (x, y) => sel && x > sel.x && x < sel.x + sel.w && y > sel.y && y < sel.y + sel.h;
     const withRatio = (x0, y0, x1, y1) => { // keep the aspect ratio when one is chosen
       if (!ratio) return norm(x0, y0, x1, y1);
@@ -344,7 +349,7 @@ function photoEditor(file, opts = {}) {
     };
     cv.style.touchAction = "none";
     cv.onpointerdown = (e) => {
-      cv.setPointerCapture(e.pointerId);
+      touch = e.pointerType === "touch"; cv.setPointerCapture(e.pointerId);
       const [x, y] = pt(e);
       if (mode === "blur") { drag = { kind: "blur", x0: x, y0: y, r: { x, y, w: 0, h: 0 } }; return; }
       const c = corner(x, y);
@@ -370,7 +375,8 @@ function photoEditor(file, opts = {}) {
       }
       drag = null; draw();
     };
-    const close = (v) => { back.remove(); document.removeEventListener("keydown", onkey); resolve(v); };
+    const onresize = () => fit();
+    const close = (v) => { back.remove(); document.body.classList.remove("pe-open"); document.removeEventListener("keydown", onkey); window.removeEventListener("resize", onresize); resolve(v); };
     const onkey = (e) => { if (e.key === "Escape") close(null); };
     document.addEventListener("keydown", onkey);
     const rotate = (dir) => { push(); const c = mk(src.height, src.width), g = c.getContext("2d"); g.translate(c.width / 2, c.height / 2); g.rotate((dir * Math.PI) / 2); g.drawImage(src, -src.width / 2, -src.height / 2); src = c; sel = null; fit(); };
@@ -391,8 +397,8 @@ function photoEditor(file, opts = {}) {
     });
     back.querySelector("#pe-ratio").value = String(ratio);
     back.querySelector("#pe-ratio").onchange = (e) => { ratio = +e.target.value; sel = null; draw(); };
-    window.addEventListener("resize", fit);
-    fit();
+    window.addEventListener("resize", onresize);
+    requestAnimationFrame(fit);
   });
 }
 
@@ -409,8 +415,8 @@ function managePhotos(s) {
   let list = galleryOf(s);
   const back = document.createElement("div"); back.className = "pe-back";
   const render = () => {
-    back.innerHTML = `<div class="pe-box"><h3>${t("pe_manage")}</h3><div class="pthumbs">${list.map((u, i) => `<div class="pth"><img src="${esc(u)}" alt=""><button type="button" class="btn small" data-e="${i}">✂ ${t("pe_edit")}</button><button type="button" class="btn small danger" data-x="${i}">✕ ${t("delete")}</button></div>`).join("") || `<p class="muted">${t("empty")}</p>`}</div><div id="pm-msg"></div><div class="pe-bar"><button class="btn" data-c="1">${t("pe_close")}</button></div></div>`;
-    back.querySelector("[data-c]").onclick = () => { back.remove(); route(); };
+    back.innerHTML = `<div class="pe-box pe-list"><h3>${t("pe_manage")}</h3><div class="pthumbs">${list.map((u, i) => `<div class="pth"><img src="${esc(u)}" alt=""><button type="button" class="btn small" data-e="${i}">✂ ${t("pe_edit")}</button><button type="button" class="btn small danger" data-x="${i}">✕ ${t("delete")}</button></div>`).join("") || `<p class="muted">${t("empty")}</p>`}</div><div id="pm-msg"></div><div class="pe-bar"><button class="btn" data-c="1">${t("pe_close")}</button></div></div>`;
+    back.querySelector("[data-c]").onclick = () => { back.remove(); document.body.classList.remove("pe-open"); route(); };
     const save = async (next, msg) => {
       const { error } = await sb.from("sessions").update({ photos: next, photo_url: next[0] || null }).eq("id", s.id);
       if (error) { back.querySelector("#pm-msg").innerHTML = `<div class="msg err">${esc(error.message)}</div>`; return false; }
@@ -433,7 +439,7 @@ function managePhotos(s) {
       if (await save(next)) { const p = storagePath(old); if (p) sb.storage.from("photos").remove([p]).catch(() => {}); render(); }
     }));
   };
-  document.body.appendChild(back); render();
+  document.body.appendChild(back); document.body.classList.add("pe-open"); render();
 }
 
 async function uploadPhoto(file, max = 1600) {

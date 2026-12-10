@@ -444,3 +444,25 @@ table.runs tbody tr.sel td { background: #d7f6fa; }
 .pe-prev { display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end; }
 .pe-prev div { display: flex; flex-direction: column; gap: .2rem; }
 .pe-prev canvas { border: 2px solid var(--ink); }
+
+/* v32 editor layout: toolbar + stage + buttons always inside the screen (desktop and phone) */
+body.pe-open { overflow: hidden; }
+.pe-back { padding: .5rem; align-items: center; }
+.pe-box { width: min(1000px, 100%); height: min(860px, calc(100vh - 1rem)); height: min(860px, calc(100dvh - 1rem)); max-height: none; overflow: hidden; display: flex; flex-direction: column; gap: .4rem; padding: .7rem; }
+.pe-box.pe-list { height: auto; max-height: calc(100dvh - 1rem); overflow: auto; }
+.pe-box .muted { margin: 0; font-size: .88rem; }
+.pe-stage { flex: 1 1 0; min-height: 0; overflow: hidden; align-items: center; }
+.pe-stage canvas { max-width: none; touch-action: none; }
+.pe-bar { flex: 0 0 auto; }
+.pe-prev { flex: 0 0 auto; }
+.pe-foot { position: sticky; bottom: 0; justify-content: flex-end; }
+@media (max-height: 820px) { .pe-prev canvas { width: 96px; height: auto; } .pe-prev small { font-size: .7rem; } }
+@media (max-height: 640px) { .pe-prev { display: none; } }
+@media (max-width: 640px) {
+  .pe-back { padding: 0; }
+  .pe-box { width: 100%; height: 100dvh; padding: .5rem; }
+  .pe-box > .pe-bar:first-child { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .2rem; }
+  .pe-box > .pe-bar:first-child .chip, .pe-box > .pe-bar:first-child select { flex: none; }
+  .pe-foot { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: .4rem; }
+  .pe-foot .btn { width: 100%; padding-left: .4rem; padding-right: .4rem; font-size: .9rem; }
+}
