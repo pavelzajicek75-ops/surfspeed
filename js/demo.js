@@ -111,6 +111,11 @@ export function createDemoClient() {
     { id: 4, thread_id: 2, user_id: "u1", created_at: hoursAgo(9), body: "Sobotu mám volnou, jedu! Dáme společnou session do žebříčku." },
     { id: 5, thread_id: 3, user_id: "u5", created_at: hoursAgo(70), body: "Telefony mívají horší anténu a vyšší šum, hodinky se Sirf/Doppler jsou přesnější." },
   ];
+  // realistic amateur speeds (about 45-60 km/h): scale the sample numbers down
+  sessions.forEach((x) => {
+    ["max_2s", "max_10s", "best_hour", "best_mile", "best_alpha"].forEach((k) => { if (x[k] != null) x[k] = +(x[k] * 0.68).toFixed(2); });
+    if (x.track) x.track = x.track.map((q) => [q[0], q[1], +(q[2] * 0.68).toFixed(1)]);
+  });
   sessions.forEach((x) => { if (x.source !== "manual" && x.max_2s) x.max_peak = Math.round(x.max_2s * 106) / 100; });
   profiles.forEach((p) => { p.approved = true; p.created_at = p.created_at || hoursAgo(500); });
   profiles.find((p) => p.id === "u1").is_admin = true;
