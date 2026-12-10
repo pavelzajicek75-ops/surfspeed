@@ -58,7 +58,7 @@ const TXT = {
     max_peak: "Max (peak)", max_2s: "Max (2 s)", max_10s: "10 s", best_hour: "1 hour", best_mile: "Nautical mile", best_alpha: "Alpha 500", distance_km: "Distance",
     duration: "Duration", sessions_of: "Sessions", pbs: "Personal bests", not_found: "Not found.",
     track_speed: "Speed along the track", all: "All", short: "GPX file too short or has no timestamps.",
-    pe_r_card: "Card / thumbnail (4:3)", pe_r_wide: "Wide cover (16:9)", pe_r_sq: "Square (1:1)", pe_p_card: "as a card", pe_p_wide: "as a wide cover", pe_crop: "Crop", pe_blur: "Hide faces", pe_undo: "Undo", pe_free: "Free", pe_cancel: "Cancel", pe_apply_crop: "Crop now", pe_done: "Save photo", pe_edit: "Edit", pe_hint_crop: "The frame shows the format of the photo on the site. Move it where you want it, resize with the corners, or draw a new one.", pe_hint_blur: "Drag over a face (or anything private) – it is covered with a mosaic that cannot be undone in the saved photo.", boat_name: "Boat / sail number", device: "GPS device", device_other: "Other…", mount: "Worn on", fin_label: "Fin", dop_on: "Doppler", dop_off: "no Doppler", dev_any: "Any device", dop_only: "Doppler only", info_rules_h: "Rules", info_rules: ["Categories: Max (2 s), 10 s, 100 m, 250 m, 500 m, 1 NM, Alpha 500, 1 hour, distance.","Each run counts once (a new run starts after a turn or a stop); 1 NM, Alpha and 1 hour may contain turns. Alpha 500 = 500 m with a gybe, start and finish within 50 m.","Data filter: HDOP up to 5, at least 5 satellites, acceleration up to 5 m/s².","Logging must be 1 sample per second or faster, no \"smart\" interval. Doppler speed (FIT/GPX with speed) is preferred."], info_watch_h: "Setting up your watch", info_watch: ["Set GPS recording to every 1 second (Garmin: Recording = Every second, not Smart; other brands: look for \"recording interval\" / \"GPS accuracy\"). Check the manual for your model.","Use the best GPS mode (all satellite systems, dual band if the watch has it) and wait for a GPS fix before you start.","Wear it on the arm or helmet, not under a sleeve or in a pocket; the antenna should look at the sky.","After the session export the .FIT file (best) or .GPX. Zepp (Amazfit): export from the app or via Strava; check that the file has speed.","Do not edit, trim or convert the file – upload the original."], info_title: "How it works",
+    pe_r_card: "Card / thumbnail (4:3)", pe_r_wide: "Wide cover (16:9)", pe_r_sq: "Square (1:1)", pe_p_card: "as a card", pe_p_wide: "as a wide cover", pe_manage: "Edit photos", pe_close: "Close", pe_crop: "Crop", pe_blur: "Hide faces", pe_undo: "Undo", pe_free: "Free", pe_cancel: "Cancel", pe_apply_crop: "Crop now", pe_done: "Save photo", pe_edit: "Edit", pe_hint_crop: "The frame shows the format of the photo on the site. Move it where you want it, resize with the corners, or draw a new one.", pe_hint_blur: "Drag over a face (or anything private) – it is covered with a mosaic that cannot be undone in the saved photo.", boat_name: "Boat / sail number", device: "GPS device", device_other: "Other…", mount: "Worn on", fin_label: "Fin", dop_on: "Doppler", dop_off: "no Doppler", dev_any: "Any device", dop_only: "Doppler only", info_rules_h: "Rules", info_rules: ["Categories: Max (2 s), 10 s, 100 m, 250 m, 500 m, 1 NM, Alpha 500, 1 hour, distance.","Each run counts once (a new run starts after a turn or a stop); 1 NM, Alpha and 1 hour may contain turns. Alpha 500 = 500 m with a gybe, start and finish within 50 m.","Data filter: HDOP up to 5, at least 5 satellites, acceleration up to 5 m/s².","Logging must be 1 sample per second or faster, no \"smart\" interval. Doppler speed (FIT/GPX with speed) is preferred."], info_watch_h: "Setting up your watch", info_watch: ["Set GPS recording to every 1 second (Garmin: Recording = Every second, not Smart; other brands: look for \"recording interval\" / \"GPS accuracy\"). Check the manual for your model.","Use the best GPS mode (all satellite systems, dual band if the watch has it) and wait for a GPS fix before you start.","Wear it on the arm or helmet, not under a sleeve or in a pocket; the antenna should look at the sky.","After the session export the .FIT file (best) or .GPX. Zepp (Amazfit): export from the app or via Strava; check that the file has speed.","Do not edit, trim or convert the file – upload the original."], info_title: "How it works",
     info_body: [
       "1. Record your session with a GPS watch or phone app that exports GPX (Garmin, Coros, Locosys, GPSResults, Woosh…).",
       "2. Create an account and post the GPX file. The analysis runs in your browser – only the results and a light version of the track are stored.",
@@ -120,7 +120,7 @@ const TXT = {
     max_peak: "Max (špička)", max_2s: "Max (2 s)", max_10s: "10 s", best_hour: "1 hodina", best_mile: "Námořní míle", best_alpha: "Alpha 500", distance_km: "Vzdálenost",
     duration: "Délka", sessions_of: "Session", pbs: "Osobní rekordy", not_found: "Nenalezeno.",
     track_speed: "Rychlost podél trasy", all: "Vše", short: "GPX soubor je příliš krátký nebo nemá časové značky.",
-    pe_r_card: "Karta / náhled (4:3)", pe_r_wide: "Široká fotka (16:9)", pe_r_sq: "Čtverec (1:1)", pe_p_card: "jako karta", pe_p_wide: "jako široká fotka", pe_crop: "Oříznout", pe_blur: "Skrýt obličeje", pe_undo: "Zpět", pe_free: "Volně", pe_cancel: "Zrušit", pe_apply_crop: "Oříznout teď", pe_done: "Uložit fotku", pe_edit: "Upravit", pe_hint_crop: "Rámeček ukazuje formát, v jakém se fotka na webu zobrazí. Posuň ho, kam chceš, rohy ho zvětší nebo zmenší, nebo nakresli nový.", pe_hint_blur: "Přejeď přes obličej (nebo cokoli soukromého) – překryje se mozaikou, kterou už v uložené fotce nejde vrátit.", boat_name: "Loď / číslo plachty", device: "GPS zařízení", device_other: "Jiné…", mount: "Umístění", fin_label: "Ploutev", dop_on: "Doppler", dop_off: "bez Dopplera", dev_any: "Jakékoli zařízení", dop_only: "Jen s Dopplerem", info_rules_h: "Pravidla", info_rules: ["Kategorie: Max (2 s), 10 s, 100 m, 250 m, 500 m, 1 NM, Alpha 500, 1 hodina, vzdálenost.","Každá jízda se počítá jednou (nová začíná po obratu nebo zastavení); 1 NM, Alpha a 1 hodina smějí obsahovat obraty. Alpha 500 = 500 m s obratem, start a cíl do 50 m.","Filtr dat: HDOP nejvýš 5, aspoň 5 satelitů, zrychlení nejvýš 5 m/s².","Záznam musí být 1 vzorek za sekundu nebo častěji, žádný „chytrý“ interval. Přednost má Dopplerova rychlost (FIT/GPX s rychlostí)."], info_watch_h: "Nastavení hodinek", info_watch: ["Nastav záznam GPS na každou 1 sekundu (Garmin: Záznam = Každou sekundu, ne Chytře; u jiných značek hledej „interval záznamu“ / „přesnost GPS“). Přesné menu zjisti v návodu ke svému modelu.","Použij nejlepší režim GPS (všechny družicové systémy, dvoupásmové GPS pokud ho hodinky mají) a před startem počkej na zachycení signálu.","Nos je na paži nebo na helmě, ne pod rukávem ani v kapse; anténa má mít výhled k obloze.","Po session exportuj soubor .FIT (nejlepší) nebo .GPX. Zepp (Amazfit): export z aplikace nebo přes Strava; zkontroluj, že soubor obsahuje rychlost.","Soubor neupravuj, nestříhej ani nepřevádej – nahraj originál."], info_title: "Jak to funguje",
+    pe_r_card: "Karta / náhled (4:3)", pe_r_wide: "Široká fotka (16:9)", pe_r_sq: "Čtverec (1:1)", pe_p_card: "jako karta", pe_p_wide: "jako široká fotka", pe_manage: "Upravit fotky", pe_close: "Zavřít", pe_crop: "Oříznout", pe_blur: "Skrýt obličeje", pe_undo: "Zpět", pe_free: "Volně", pe_cancel: "Zrušit", pe_apply_crop: "Oříznout teď", pe_done: "Uložit fotku", pe_edit: "Upravit", pe_hint_crop: "Rámeček ukazuje formát, v jakém se fotka na webu zobrazí. Posuň ho, kam chceš, rohy ho zvětší nebo zmenší, nebo nakresli nový.", pe_hint_blur: "Přejeď přes obličej (nebo cokoli soukromého) – překryje se mozaikou, kterou už v uložené fotce nejde vrátit.", boat_name: "Loď / číslo plachty", device: "GPS zařízení", device_other: "Jiné…", mount: "Umístění", fin_label: "Ploutev", dop_on: "Doppler", dop_off: "bez Dopplera", dev_any: "Jakékoli zařízení", dop_only: "Jen s Dopplerem", info_rules_h: "Pravidla", info_rules: ["Kategorie: Max (2 s), 10 s, 100 m, 250 m, 500 m, 1 NM, Alpha 500, 1 hodina, vzdálenost.","Každá jízda se počítá jednou (nová začíná po obratu nebo zastavení); 1 NM, Alpha a 1 hodina smějí obsahovat obraty. Alpha 500 = 500 m s obratem, start a cíl do 50 m.","Filtr dat: HDOP nejvýš 5, aspoň 5 satelitů, zrychlení nejvýš 5 m/s².","Záznam musí být 1 vzorek za sekundu nebo častěji, žádný „chytrý“ interval. Přednost má Dopplerova rychlost (FIT/GPX s rychlostí)."], info_watch_h: "Nastavení hodinek", info_watch: ["Nastav záznam GPS na každou 1 sekundu (Garmin: Záznam = Každou sekundu, ne Chytře; u jiných značek hledej „interval záznamu“ / „přesnost GPS“). Přesné menu zjisti v návodu ke svému modelu.","Použij nejlepší režim GPS (všechny družicové systémy, dvoupásmové GPS pokud ho hodinky mají) a před startem počkej na zachycení signálu.","Nos je na paži nebo na helmě, ne pod rukávem ani v kapse; anténa má mít výhled k obloze.","Po session exportuj soubor .FIT (nejlepší) nebo .GPX. Zepp (Amazfit): export z aplikace nebo přes Strava; zkontroluj, že soubor obsahuje rychlost.","Soubor neupravuj, nestříhej ani nepřevádej – nahraj originál."], info_title: "Jak to funguje",
     info_body: [
       "1. Zaznamenej session v GPS hodinkách nebo mobilní aplikaci, která umí export GPX (Garmin, Coros, Locosys, GPSResults, Woosh…).",
       "2. Vytvoř si účet a nahraj GPX soubor. Analýza běží přímo v prohlížeči – ukládají se jen výsledky a odlehčená trasa.",
@@ -394,6 +394,46 @@ function photoEditor(file, opts = {}) {
     window.addEventListener("resize", fit);
     fit();
   });
+}
+
+async function fetchAsFile(url) {
+  const r = await fetch(url, { mode: "cors", cache: "no-store" });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const b = await r.blob();
+  return new File([b], "photo.jpg", { type: b.type || "image/jpeg" });
+}
+const storagePath = (url) => { const m = /\/object\/public\/photos\/(.+)$/.exec(url || ""); return m ? decodeURIComponent(m[1]) : null; };
+
+/* edit or remove the photos of an existing session */
+function managePhotos(s) {
+  let list = galleryOf(s);
+  const back = document.createElement("div"); back.className = "pe-back";
+  const render = () => {
+    back.innerHTML = `<div class="pe-box"><h3>${t("pe_manage")}</h3><div class="pthumbs">${list.map((u, i) => `<div class="pth"><img src="${esc(u)}" alt=""><button type="button" class="btn small" data-e="${i}">✂ ${t("pe_edit")}</button><button type="button" class="btn small danger" data-x="${i}">✕ ${t("delete")}</button></div>`).join("") || `<p class="muted">${t("empty")}</p>`}</div><div id="pm-msg"></div><div class="pe-bar"><button class="btn" data-c="1">${t("pe_close")}</button></div></div>`;
+    back.querySelector("[data-c]").onclick = () => { back.remove(); route(); };
+    const save = async (next, msg) => {
+      const { error } = await sb.from("sessions").update({ photos: next, photo_url: next[0] || null }).eq("id", s.id);
+      if (error) { back.querySelector("#pm-msg").innerHTML = `<div class="msg err">${esc(error.message)}</div>`; return false; }
+      list = next; s.photos = next; s.photo_url = next[0] || null; return true;
+    };
+    back.querySelectorAll("[data-e]").forEach((b) => (b.onclick = async () => {
+      const i = +b.dataset.e, msg = back.querySelector("#pm-msg");
+      try {
+        const f = await fetchAsFile(list[i]);
+        const r = await photoEditor(f, { ratio: 1.3333 });
+        if (!r) return;
+        msg.textContent = "…";
+        const nu = await uploadPhoto(r), old = list[i], next = list.slice(); next[i] = nu;
+        if (await save(next)) { const p = storagePath(old); if (p) sb.storage.from("photos").remove([p]).catch(() => {}); render(); }
+      } catch (err) { msg.innerHTML = `<div class="msg err">${esc(err.message || err)}</div>`; }
+    }));
+    back.querySelectorAll("[data-x]").forEach((b) => (b.onclick = async () => {
+      if (!confirm(t("confirm_del"))) return;
+      const i = +b.dataset.x, old = list[i], next = list.filter((_, k) => k !== i);
+      if (await save(next)) { const p = storagePath(old); if (p) sb.storage.from("photos").remove([p]).catch(() => {}); render(); }
+    }));
+  };
+  document.body.appendChild(back); render();
 }
 
 async function uploadPhoto(file, max = 1600) {
@@ -858,7 +898,9 @@ async function pageSession(id) {
   $("#actions").innerHTML = `${s.max_2s ? `<button class="btn alt small" id="share">📤 ${t("share_card")}</button>` : ""}
     <select id="cmp" class="small-sel"><option value="">${t("compare_with")}</option></select>
     ${user && isApproved() ? `<button class="btn ghost small" id="rep">⚑ ${t("report")}</button>` : ""}
+    ${user && (user.id === s.user_id || isAdmin()) && galleryOf(s).length ? `<button class="btn ghost small" id="edph">✂ ${t("pe_manage")}</button>` : ""}
     ${user && (user.id === s.user_id || isAdmin()) ? `<button class="btn danger small" id="del">${t("delete")}</button>` : ""}`;
+  if ($("#edph")) $("#edph").onclick = () => managePhotos(s);
   if ($("#share")) $("#share").onclick = () => shareCard(s);
   if ($("#rep")) $("#rep").onclick = () => reportIt("session", s.id);
   if ($("#del")) $("#del").onclick = async () => {
@@ -1250,7 +1292,7 @@ async function pageEditProfile() {
   const { data: p } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
   if (!p) { app.innerHTML = `<p>${t("not_found")}</p>`; return; }
   const slot = (k, label) => `<div class="slot"><div class="slot-img" id="pv-${k}">${p[k] ? `<img src="${esc(p[k])}" alt="">` : "📷"}</div>
-    <b>${t(label)}</b><label class="btn ghost small">${t("choose_photo")}<input type="file" accept="image/*" data-slot="${k}" hidden></label> <button type="button" class="btn ghost small" data-ed="${k}" hidden>✂ ${t("pe_edit")}</button></div>`;
+    <b>${t(label)}</b><label class="btn ghost small">${t("choose_photo")}<input type="file" accept="image/*" data-slot="${k}" hidden></label> <button type="button" class="btn ghost small" data-ed="${k}" ${p[k] ? "" : "hidden"}>✂ ${t("pe_edit")}</button></div>`;
   app.innerHTML = `
     <h2>${t("edit_profile")}</h2><p class="muted">${t("photos_hint")}</p>
     <form class="box wide" id="f-prof">
@@ -1276,8 +1318,11 @@ async function pageEditProfile() {
     };
   });
   document.querySelectorAll("[data-ed]").forEach((b) => (b.onclick = async () => {
-    const k = b.dataset.ed, r = await photoEditor(orig[k] || files[k], { ratio: slotRatio(k) });
-    if (r) setSlot(k, r);
+    const k = b.dataset.ed;
+    try {
+      const r = await photoEditor(orig[k] || files[k] || (await fetchAsFile(p[k])), { ratio: slotRatio(k) });
+      if (r) setSlot(k, r);
+    } catch (err) { $("#prof-msg").innerHTML = `<div class="msg err">${esc(err.message || err)}</div>`; }
   }));
   $("#f-prof").onsubmit = async (e) => {
     e.preventDefault();

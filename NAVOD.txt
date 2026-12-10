@@ -1,4 +1,4 @@
-v30 - editor fotek i v profilu (obsahuje v16-v29)
+v31 - uprava a mazani jiz ulozenych fotek (obsahuje v16-v30)
 1. GitHub -> repo surfspeed -> Add file -> Upload files. Nahraj (prepise stare):
    js/app.js, js/demo.js, js/gps.js -> do slozky js
    css/style.css -> do slozky css
