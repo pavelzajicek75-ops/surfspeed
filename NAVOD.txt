@@ -1,9 +1,9 @@
-v25 - pravidla podle GP3S: Max = 2 s, limit zrychleni 5 m/s2, HDOP<=5, >=5 satelitu (obsahuje v16-v24)
+v26 - zarizeni, umisteni, ploutev, Doppler stitek + filtry v zebricku + pravidla a nastaveni hodinek na strance Info (obsahuje v16-v25)
 1. GitHub -> repo surfspeed -> Add file -> Upload files. Nahraj (prepise stare):
    js/app.js, js/demo.js, js/gps.js -> do slozky js
    css/style.css -> do slozky css
    sw.js -> do korene   (config.js NEPRIDAVAT)
    Commit changes, po ~1 min Ctrl+F5.
-2. Supabase -> SQL Editor -> vloz CELY SQL-JEDEN-SOUBOR.sql -> Run (jen pridava sloupec "runs", bezpecne).
+2. Supabase -> SQL Editor -> vloz CELY SQL-JEDEN-SOUBOR.sql -> Run (pridava sloupce, bezpecne).
    Bez toho se session ulozi taky, jen bez tabulky useku.
 3. Stare sessions smaz a nahraj znovu (nejlepe .FIT z hodinek) - tabulka useku se ulozi jen u novych.

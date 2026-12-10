@@ -58,12 +58,12 @@ const TXT = {
     max_peak: "Max (peak)", max_2s: "Max (2 s)", max_10s: "10 s", best_hour: "1 hour", best_mile: "Nautical mile", best_alpha: "Alpha 500", distance_km: "Distance",
     duration: "Duration", sessions_of: "Sessions", pbs: "Personal bests", not_found: "Not found.",
     track_speed: "Speed along the track", all: "All", short: "GPX file too short or has no timestamps.",
-    info_title: "How it works",
+    device: "GPS device", device_other: "Other…", mount: "Worn on", fin_label: "Fin", dop_on: "Doppler", dop_off: "no Doppler", dev_any: "Any device", dop_only: "Doppler only", info_rules_h: "Rules", info_rules: ["Categories: Max (2 s), 10 s, 100 m, 250 m, 500 m, 1 NM, Alpha 500, 1 hour, distance.","Each run counts once (a new run starts after a turn or a stop); 1 NM, Alpha and 1 hour may contain turns. Alpha 500 = 500 m with a gybe, start and finish within 50 m.","Data filter: HDOP up to 5, at least 5 satellites, acceleration up to 5 m/s².","Logging must be 1 sample per second or faster, no \"smart\" interval. Doppler speed (FIT/GPX with speed) is preferred."], info_watch_h: "Setting up your watch", info_watch: ["Set GPS recording to every 1 second (Garmin: Recording = Every second, not Smart; other brands: look for \"recording interval\" / \"GPS accuracy\"). Check the manual for your model.","Use the best GPS mode (all satellite systems, dual band if the watch has it) and wait for a GPS fix before you start.","Wear it on the arm or helmet, not under a sleeve or in a pocket; the antenna should look at the sky.","After the session export the .FIT file (best) or .GPX. Zepp (Amazfit): export from the app or via Strava; check that the file has speed.","Do not edit, trim or convert the file – upload the original."], info_title: "How it works",
     info_body: [
       "1. Record your session with a GPS watch or phone app that exports GPX (Garmin, Coros, Locosys, GPSResults, Woosh…).",
       "2. Create an account and post the GPX file. The analysis runs in your browser – only the results and a light version of the track are stored.",
       "3. Your best 2 s, 10 s, 1 hour, nautical mile, Alpha 500 and distance appear in the rankings.",
-      "Speeds are computed from positions (haversine). Alpha 500 is approximated: a 500 m run whose start and end are within 50 m of each other.",
+      "Speed comes from the Doppler value when the file has it, otherwise from smoothed positions. Faulty GPS points are removed automatically.",
     ],
   },
   cs: {
@@ -120,12 +120,12 @@ const TXT = {
     max_peak: "Max (špička)", max_2s: "Max (2 s)", max_10s: "10 s", best_hour: "1 hodina", best_mile: "Námořní míle", best_alpha: "Alpha 500", distance_km: "Vzdálenost",
     duration: "Délka", sessions_of: "Session", pbs: "Osobní rekordy", not_found: "Nenalezeno.",
     track_speed: "Rychlost podél trasy", all: "Vše", short: "GPX soubor je příliš krátký nebo nemá časové značky.",
-    info_title: "Jak to funguje",
+    device: "GPS zařízení", device_other: "Jiné…", mount: "Umístění", fin_label: "Ploutev", dop_on: "Doppler", dop_off: "bez Dopplera", dev_any: "Jakékoli zařízení", dop_only: "Jen s Dopplerem", info_rules_h: "Pravidla", info_rules: ["Kategorie: Max (2 s), 10 s, 100 m, 250 m, 500 m, 1 NM, Alpha 500, 1 hodina, vzdálenost.","Každá jízda se počítá jednou (nová začíná po obratu nebo zastavení); 1 NM, Alpha a 1 hodina smějí obsahovat obraty. Alpha 500 = 500 m s obratem, start a cíl do 50 m.","Filtr dat: HDOP nejvýš 5, aspoň 5 satelitů, zrychlení nejvýš 5 m/s².","Záznam musí být 1 vzorek za sekundu nebo častěji, žádný „chytrý“ interval. Přednost má Dopplerova rychlost (FIT/GPX s rychlostí)."], info_watch_h: "Nastavení hodinek", info_watch: ["Nastav záznam GPS na každou 1 sekundu (Garmin: Záznam = Každou sekundu, ne Chytře; u jiných značek hledej „interval záznamu“ / „přesnost GPS“). Přesné menu zjisti v návodu ke svému modelu.","Použij nejlepší režim GPS (všechny družicové systémy, dvoupásmové GPS pokud ho hodinky mají) a před startem počkej na zachycení signálu.","Nos je na paži nebo na helmě, ne pod rukávem ani v kapse; anténa má mít výhled k obloze.","Po session exportuj soubor .FIT (nejlepší) nebo .GPX. Zepp (Amazfit): export z aplikace nebo přes Strava; zkontroluj, že soubor obsahuje rychlost.","Soubor neupravuj, nestříhej ani nepřevádej – nahraj originál."], info_title: "Jak to funguje",
     info_body: [
       "1. Zaznamenej session v GPS hodinkách nebo mobilní aplikaci, která umí export GPX (Garmin, Coros, Locosys, GPSResults, Woosh…).",
       "2. Vytvoř si účet a nahraj GPX soubor. Analýza běží přímo v prohlížeči – ukládají se jen výsledky a odlehčená trasa.",
       "3. Tvoje nejlepší 2 s, 10 s, 1 hodina, námořní míle, Alpha 500 a vzdálenost se objeví v žebříčcích.",
-      "Rychlosti se počítají z poloh (haversine). Alpha 500 je aproximace: úsek 500 m, jehož začátek a konec jsou od sebe nejvýš 50 m.",
+      "Rychlost se bere z Dopplerovy hodnoty, pokud ji soubor obsahuje, jinak z vyhlazených poloh. Chybné body GPS se odstraní automaticky.",
     ],
   },
 };
@@ -145,6 +145,9 @@ const UNITS = { kmh: { f: 1.852, l: "km/h", max: 120 }, kn: { f: 1, l: "kn", max
 let unit = (() => { try { const u = localStorage.getItem("unit"); return UNITS[u] ? u : "kmh"; } catch { return "kmh"; } })();
 const F = () => UNITS[unit].f;
 const ul = () => UNITS[unit].l;
+const DEVICES = ["Amazfit T-Rex 3", "Amazfit (other)", "Garmin", "Suunto", "Coros", "Polar", "Apple Watch", "Locosys GT-31/GW-52", "Motion / ESP-GPS / Gyro1", "Phone"];
+const MOUNTS = { wrist: ["Zápěstí", "Wrist"], arm: ["Paže", "Arm"], helmet: ["Helma", "Helmet"], board: ["Prkno", "Board"], chest: ["Hrudník", "Chest"] };
+const mountName = (k) => (MOUNTS[k] ? MOUNTS[k][lang === "cs" ? 0 : 1] : k);
 const SPEED_KEYS = ["max_2s", "max_10s", "best_hour", "best_mile", "best_alpha"];
 const sp = (kn, d = 2) => (kn == null ? "–" : fmt(kn * F(), d));          // knots -> display unit
 const sv = (k, v, d = 2) => (SPEED_KEYS.includes(k) ? sp(v, d) : fmt(v, d)); // by metric key
@@ -282,10 +285,10 @@ function periodRange(period) {
   return [null, null];
 }
 
-async function fetchRanking({ metric, period = "all", sport = "", country = "", source = "gpx", sail = "", all = false, limit = 10 }) {
+async function fetchRanking({ metric, period = "all", sport = "", country = "", source = "gpx", sail = "", all = false, device = "", dop = false, limit = 10 }) {
   let q = sb
     .from("sessions")
-    .select(`id,user_id,session_date,source,sail_m2,${metric},profiles!user_id(display_name,country,avatar_url)`)
+    .select(`id,user_id,session_date,source,sail_m2,device,doppler,${metric},profiles!user_id(display_name,country,avatar_url)`)
     .not(metric, "is", null)
     .order(metric, { ascending: false })
     .limit(all ? 1000 : 400);
@@ -299,6 +302,8 @@ async function fetchRanking({ metric, period = "all", sport = "", country = "", 
   for (const r of data) {
     if (source && (r.source || "gpx") !== source) continue;
     if (sail) { const m2 = r.sail_m2; if (m2 == null || (sail === "s" ? m2 >= 5 : sail === "m" ? m2 < 5 || m2 > 6.5 : m2 <= 6.5)) continue; }
+    if (device && (r.device || "") !== device) continue;
+    if (dop && !r.doppler) continue;
     if (country && (r.profiles?.country || "").toUpperCase() !== country.toUpperCase()) continue;
     if (!all) { if (seen.has(r.user_id)) continue; seen.add(r.user_id); }
     out.push(r);
@@ -514,7 +519,7 @@ async function pageHome() {
 }
 
 async function pageRankings() {
-  const st = { metric: "max_2s", period: "year", sport: "", country: "", source: "gpx", sail: "", all: false };
+  const st = { metric: "max_2s", period: "year", sport: "", country: "", source: "gpx", sail: "", all: false, device: "", dop: false };
   app.innerHTML = `
     <h2>${t("rankings")}</h2>
     <div class="filters">
@@ -524,6 +529,8 @@ async function pageRankings() {
       <label>${t("view")}<select id="f-all"><option value="">${t("view_best")}</option><option value="1">${t("view_all")}</option></select></label>
       <label>${t("src")}<select id="f-source"><option value="gpx">${t("src_gps")}</option><option value="manual">${t("src_manual")}</option><option value="">${t("src_all")}</option></select></label>
       <label>${t("sail_class")}<select id="f-sail"><option value="">${t("any")}</option><option value="s">${t("sail_s")}</option><option value="m">${t("sail_m")}</option><option value="l">${t("sail_l")}</option></select></label>
+      <label>${t("device")}<select id="f-device"><option value="">${t("dev_any")}</option>${DEVICES.map((d) => `<option>${d}</option>`).join("")}</select></label>
+      <label class="check"><input type="checkbox" id="f-dop"> <span>${t("dop_only")}</span></label>
       <label>${t("cc")}<input id="f-country" maxlength="2" size="4" placeholder="${t("country_filter")}"></label>
     </div>
     <p class="muted">${t("best_of")}</p>
@@ -536,6 +543,8 @@ async function pageRankings() {
   $("#f-metric").onchange = (e) => { st.metric = e.target.value; load(); };
   $("#f-period").onchange = (e) => { st.period = e.target.value; load(); };
   $("#f-sport").onchange = (e) => { st.sport = e.target.value; load(); };
+  $("#f-device").onchange = (e) => { st.device = e.target.value; load(); };
+  $("#f-dop").onchange = (e) => { st.dop = e.target.checked; load(); };
   $("#f-all").onchange = (e) => { st.all = !!e.target.value; load(); };
   $("#f-source").onchange = (e) => { st.source = e.target.value; load(); };
   $("#f-sail").onchange = (e) => { st.sail = e.target.value; load(); };
@@ -695,8 +704,8 @@ async function pageSession(id) {
   app.innerHTML = `
     <h2>${esc(s.title || "Session")}</h2>
     <p class="muted"><a href="#/user/${s.user_id}">${flag(s.profiles?.country)} ${esc(s.profiles?.display_name || "")}</a>
-      · ${esc(s.session_date)} · ${s.location ? `<a href="#/spot/${encodeURIComponent(s.location)}">📍 ${esc(s.location)}</a>` : ""} · ${esc(s.sport)}${s.sail_m2 ? ` · ${fmt(s.sail_m2, 1)} m²` : ""}${s.board ? ` · ${esc(s.board)}` : ""} ${s.duration_s ? ` · ${t("duration")}: ${secToHMS(s.duration_s)}` : ""}</p>
-    <p>${srcTag(s)} ${s.big_day ? `<span class="tag big">💨 ${t("bigdays")}</span>` : ""}
+      · ${esc(s.session_date)} · ${s.location ? `<a href="#/spot/${encodeURIComponent(s.location)}">📍 ${esc(s.location)}</a>` : ""} · ${esc(s.sport)}${s.sail_m2 ? ` · ${fmt(s.sail_m2, 1)} m²` : ""}${s.board ? ` · ${esc(s.board)}` : ""}${s.fin ? ` · ${t("fin_label")} ${esc(s.fin)}` : ""} ${s.duration_s ? ` · ${t("duration")}: ${secToHMS(s.duration_s)}` : ""}</p>
+    <p>${srcTag(s)} ${s.device ? `<span class="tag">⌚ ${esc(s.device)}${s.mount ? " · " + esc(mountName(s.mount)) : ""}</span>` : ""}${s.doppler != null ? `<span class="tag ${s.doppler ? "ok" : "self"}">${s.doppler ? "✔ " + t("dop_on") : "⚠ " + t("dop_off")}</span>` : ""}${s.rate_s ? `<span class="tag">${s.rate_s} s</span>` : ""} ${s.big_day ? `<span class="tag big">💨 ${t("bigdays")}</span>` : ""}
       ${s.wind_avg ? `<span class="tag">${t("wind")} ${sp(s.wind_avg, 0)}${s.wind_gust ? "–" + sp(s.wind_gust, 0) : ""} ${ul()}</span>` : ""}</p>
     ${(s.source === "manual") ? `<div class="msg warn">${t("manual_hint")}</div>` : ""}
     ${s.notes ? `<p class="bio">${nl2br(s.notes)}</p>` : ""}
@@ -1331,6 +1340,9 @@ function pageUpload(startMode) {
         <label>${t("date")}<input type="date" name="session_date" required></label>
         <div class="two"><label>${t("sail")}<input type="number" name="sail_m2" step="0.1" min="1" max="15"></label>
         <label>${t("board")}<input name="board" maxlength="60"></label></div>
+        <div class="two"><label>${t("fin_label")}<input name="fin" maxlength="40" placeholder="cm"></label>
+        <label>${t("mount")}<select name="mount">${Object.keys(MOUNTS).map((k) => `<option value="${k}">${mountName(k)}</option>`).join("")}</select></label></div>
+        <label>${t("device")}<select name="device">${DEVICES.map((d) => `<option>${d}</option>`).join("")}<option value="">${t("device_other")}</option></select></label>
         <div class="two"><label>${t("wind_avg").replace("kn", ul())}<input type="number" name="wind_avg" step="1" min="0" max="80"></label>
         <label>${t("wind_gust").replace("kn", ul())}<input type="number" name="wind_gust" step="1" min="0" max="100"></label></div>
         <label class="check"><input type="checkbox" name="big_day"> <span><b>${t("big_day")}</b><small>${t("big_day_hint")}</small></span></label>
@@ -1351,6 +1363,7 @@ function pageUpload(startMode) {
     if (mode === "manual" && !$("#f-up [name=session_date]").value) $("#f-up [name=session_date]").value = new Date().toISOString().slice(0, 10);
     fieldsShow();
   }));
+  try { const sv0 = JSON.parse(localStorage.getItem("sl_dev") || "null"); if (sv0) { if (sv0.d != null) $("[name=device]").value = sv0.d; if (sv0.m) $("[name=mount]").value = sv0.m; } } catch {}
   if (startMode === "manual") $("#modes .chip[data-m=manual]").click();
   const showResults = (bad = []) => {
     if (results.length === 1) {
@@ -1405,13 +1418,15 @@ function pageUpload(startMode) {
     try { for (const pf of [...$("#photos").files].slice(0, 3)) photos.push(await uploadPhoto(pf)); }
     catch (err) { return fail(err.message || err); }
     for (const row of rows) Object.assign(row, {
-      user_id: user.id, location: f.location, sport: f.sport, sail_m2: num(f.sail_m2), board: f.board || null,
+      user_id: user.id, location: f.location, sport: f.sport, sail_m2: num(f.sail_m2), board: f.board || null, fin: f.fin || null, mount: f.mount || null, device: f.device || null,
       wind_avg: num(f.wind_avg) && toKn(num(f.wind_avg)), wind_gust: num(f.wind_gust) && toKn(num(f.wind_gust)), big_day: !!f.big_day, notes: f.notes || null,
       photos, photo_url: photos[0] || null,
     });
+    rows.forEach((row, i) => { const inf = results[i]?.a?.info; if (inf) { row.doppler = !!inf.doppler; row.rate_s = inf.interval ?? null; } });
+    try { localStorage.setItem("sl_dev", JSON.stringify({ d: f.device, m: f.mount })); } catch {}
     let { data, error } = await sb.from("sessions").insert(rows).select("id");
-    if (error && /runs/.test(error.message)) { // database not updated yet (SQL v18) -> save without the run analysis
-      ({ data, error } = await sb.from("sessions").insert(rows.map(({ runs, ...r }) => r)).select("id"));
+    if (error && /runs|device|mount|fin|doppler|rate_s/.test(error.message)) { // database not updated yet -> save without the new columns
+      ({ data, error } = await sb.from("sessions").insert(rows.map(({ runs, device, mount, fin, doppler, rate_s, ...r }) => r)).select("id"));
     }
     if (error) return fail(error.message);
     const newBest = Math.max(0, ...rows.filter((r) => r.source === "gpx").map((r) => r.max_2s || 0));
@@ -1540,7 +1555,9 @@ async function pageAdmin() {
 }
 
 function pageInfo() {
-  app.innerHTML = `<h2>${t("info_title")}</h2><div class="card">${t("info_body").map((p) => `<p>${esc(p)}</p>`).join("")}</div>`;
+  app.innerHTML = `<h2>${t("info_title")}</h2><div class="card">${t("info_body").map((p) => `<p>${esc(p)}</p>`).join("")}</div>
+    <h3>${t("info_rules_h")}</h3><div class="card"><ul>${t("info_rules").map((p) => `<li>${esc(p)}</li>`).join("")}</ul></div>
+    <h3>${t("info_watch_h")}</h3><div class="card"><ul>${t("info_watch").map((p) => `<li>${esc(p)}</li>`).join("")}</ul></div>`;
 }
 
 /* ---------- router ---------- */
