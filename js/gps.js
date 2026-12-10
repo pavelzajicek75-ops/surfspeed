@@ -201,10 +201,13 @@ export function analyze(raw) {
   // 4) remove spikes: a sample far from the median of its neighbours is a GPS glitch
   let spikes = 0;
   const out = new Float64Array(n);
-  const W = 3;
+  let lo = 0, hi = 0; // neighbours = everything within +-1.5 s (at least +-3 samples) -> spikes up to ~1.5 s long are removed at any logging rate
   for (let i = 0; i < n; i++) {
+    while (t[lo] < t[i] - 1.5) lo++;
+    while (hi < n && t[hi] <= t[i] + 1.5) hi++;
+    const a0 = Math.max(0, Math.min(lo, i - 3)), a1 = Math.min(n, Math.max(hi, i + 4));
     const nb = [];
-    for (let k = Math.max(0, i - W); k <= Math.min(n - 1, i + W); k++) nb.push(v[k]);
+    for (let k = a0; k < a1; k++) nb.push(v[k]);
     const m = median(nb);
     const dev = median(nb.map((x) => Math.abs(x - m)));
     let x = v[i];
@@ -236,7 +239,14 @@ export function analyze(raw) {
       while (kt < n && t[kt] < te) kt++;
       if (kt >= n) return null;
       if (t[kt] - t[i] > T * 1.5 + 1) return null;
-      return { v: (interpD(te, kt) - d[i]) / T, j: kt };
+      let v = (interpD(te, kt) - d[i]) / T;
+      if (T <= 10 && i + 1 < n) { // must also hold when the window starts one fix later (kills one-fix spikes)
+        const te2 = t[i + 1] + T;
+        if (kt2 <= i + 1) kt2 = i + 2;
+        while (kt2 < n && t[kt2] < te2) kt2++;
+        if (kt2 < n && t[kt2] - t[i + 1] <= T * 1.5 + 1) { const v2 = (interpD(te2, kt2) - d[i + 1]) / T; if (v2 < v) v = v2; }
+      }
+      return { v, j: kt };
     }
     const one = (i0, ptr) => { // returns [speed, newPtr, endIndex]
       const te = ts[i0] + T; let k = Math.max(ptr, i0 + 1);

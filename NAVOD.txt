@@ -1,4 +1,4 @@
-v22 - graf a hodnota 2 s ze stejneho vypoctu (obsahuje v16-v21)
+v23 - odstraneni skoku v rychlosti (i Doppler) + tlacitko Opravit hodnoty u starych session (obsahuje v16-v22)
 1. GitHub -> repo surfspeed -> Add file -> Upload files. Nahraj (prepise stare):
    js/app.js, js/demo.js, js/gps.js -> do slozky js
    css/style.css -> do slozky css
