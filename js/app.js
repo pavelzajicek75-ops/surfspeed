@@ -43,6 +43,8 @@ const TXT = {
     follow: "Follow", unfollow: "Following ✓", following_feed: "From riders you follow", new_pb: "New personal best! 🎉",
     inactive: "no sessions", inactive_all: "Revoke approval of all inactive", inactive_note: "Members without a session for 30+ days",
     record: "Record with phone", rec_start: "Start recording", rec_stop: "Stop and save", rec_now: "Now", rec_max: "Max", rec_pts: "points", rec_hint: "Keep this screen open and the phone in a waterproof pouch. Phone GPS is less accurate than a watch – use it for fun and to try the site.", rec_nogps: "This device or browser has no GPS access.", rec_denied: "Location permission was denied.",
+    gear_mat: "Materials (carbon, monofilm…)", sail_type: "Sail material", mast: "Mast", board_mat: "Board construction", fin_mat: "Fin material", any_sail_type: "Any sail material",
+    del_failed: "Could not delete. Ask the administrator to run the latest SQL file.",
     more: "More", home: "Home", install_app: "Install the app", install_ios: "On iPhone: Share → Add to Home Screen", close: "Close", back: "Back", theme: "Theme",
     explore: "Explore rankings", top_year: "Top 10 – year", top_month: "Top 10 – month", latest: "Latest sessions",
     rank: "#", name: "Name", cc: "Country", speed: "Speed (kn)", date: "Date", distance: "Distance (km)",
@@ -105,6 +107,8 @@ const TXT = {
     follow: "Sledovat", unfollow: "Sleduješ ✓", following_feed: "Od jezdců, které sleduješ", new_pb: "Nový osobní rekord! 🎉",
     inactive: "bez session", inactive_all: "Odebrat schválení všem neaktivním", inactive_note: "Členové bez session déle než 30 dní",
     record: "Nahrát z telefonu", rec_start: "Spustit záznam", rec_stop: "Ukončit a uložit", rec_now: "Teď", rec_max: "Max", rec_pts: "bodů", rec_hint: "Nech tuto obrazovku otevřenou a telefon v nepromokavém pouzdru. GPS v telefonu je méně přesná než v hodinkách – hodí se pro zábavu a vyzkoušení webu.", rec_nogps: "Toto zařízení nebo prohlížeč nemá přístup ke GPS.", rec_denied: "Přístup k poloze byl zamítnut.",
+    gear_mat: "Materiály (karbon, monofilm…)", sail_type: "Materiál plachty", mast: "Stěžeň", board_mat: "Konstrukce prkna", fin_mat: "Materiál ploutve", any_sail_type: "Jakýkoli materiál plachty",
+    del_failed: "Smazání se nepovedlo. Požádej správce, aby spustil nejnovější SQL soubor.",
     more: "Více", home: "Domů", install_app: "Nainstalovat aplikaci", install_ios: "Na iPhonu: Sdílet → Přidat na plochu", close: "Zavřít", back: "Zpět", theme: "Vzhled",
     explore: "Zobrazit žebříčky", top_year: "Top 10 – rok", top_month: "Top 10 – měsíc", latest: "Poslední session",
     rank: "#", name: "Jméno", cc: "Země", speed: "Rychlost (kn)", date: "Datum", distance: "Vzdálenost (km)",
@@ -138,6 +142,8 @@ const t = (k) => TXT[lang][k] ?? TXT.en[k] ?? k;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const app = $("#app");
+const safeUrl = (u) => { try { const x = new URL(String(u || ""), location.href); return x.protocol === "https:" || x.protocol === "blob:" ? x.href : ""; } catch { return ""; } };
+const eu = (u) => esc(safeUrl(u));
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = (n, d = 2) => (n == null ? "–" : Number(n).toFixed(d));
 /* speed units: data is stored in knots, converted only for display */
@@ -146,6 +152,14 @@ let unit = (() => { try { const u = localStorage.getItem("unit"); return UNITS[u
 const F = () => UNITS[unit].f;
 const ul = () => UNITS[unit].l;
 const DEVICES = ["Amazfit T-Rex 3", "Amazfit (other)", "Garmin", "Suunto", "Coros", "Polar", "Apple Watch", "Locosys GT-31/GW-52", "Motion / ESP-GPS / Gyro1", "Phone"];
+const GEAR = {
+  sail_type: ["Monofilm", "X-Ply", "Monofilm + carbon (race)", "Dacron", "Wing / foil film", "Other"],
+  mast: ["100% carbon", "90% carbon", "75% carbon", "60% carbon", "50% carbon", "30% carbon", "Alu / other"],
+  board_mat: ["Full carbon", "Carbon sandwich", "Epoxy / wood", "Wood", "PE / ABS", "Other"],
+  fin_mat: ["Carbon", "G10", "Carbon + G10", "Metal", "Other"],
+};
+const GEAR_KEYS = Object.keys(GEAR);
+const gearOpts = (k) => `<option value="">—</option>${GEAR[k].map((v) => `<option>${v}</option>`).join("")}`;
 const MOUNTS = { boat: ["Loď", "Boat"], wrist: ["Zápěstí", "Wrist"], arm: ["Paže", "Arm"], helmet: ["Helma", "Helmet"], board: ["Prkno", "Board"], chest: ["Hrudník", "Chest"] };
 const mountName = (k) => (MOUNTS[k] ? MOUNTS[k][lang === "cs" ? 0 : 1] : k);
 const SPEED_KEYS = ["max_2s", "max_10s", "best_hour", "best_mile", "best_alpha"];
@@ -248,11 +262,11 @@ const streaksHtml = (n = 18) =>
 const initial = (n) => esc((n || "?").trim().charAt(0).toUpperCase());
 const avatar = (p, size = "") =>
   p?.avatar_url
-    ? `<img class="av ${size}" src="${esc(p.avatar_url)}" alt="">`
+    ? `<img class="av ${size}" src="${eu(p.avatar_url)}" alt="">`
     : `<span class="av ${size}">${initial(p?.display_name)}</span>`;
 const cover = (url, id) =>
   url
-    ? `<img class="cover-img" loading="lazy" src="${esc(url)}" alt="">`
+    ? `<img class="cover-img" loading="lazy" src="${eu(url)}" alt="">`
     : `<div class="cover-art" style="--h:${(Number(id) * 47) % 360}"></div>`;
 
 async function shrinkImage(file, max = 1600) {
@@ -415,7 +429,7 @@ function managePhotos(s) {
   let list = galleryOf(s);
   const back = document.createElement("div"); back.className = "pe-back";
   const render = () => {
-    back.innerHTML = `<div class="pe-box pe-list"><h3>${t("pe_manage")}</h3><div class="pthumbs">${list.map((u, i) => `<div class="pth"><img src="${esc(u)}" alt=""><button type="button" class="btn small" data-e="${i}">✂ ${t("pe_edit")}</button><button type="button" class="btn small danger" data-x="${i}">✕ ${t("delete")}</button></div>`).join("") || `<p class="muted">${t("empty")}</p>`}</div><div id="pm-msg"></div><div class="pe-bar"><button class="btn" data-c="1">${t("pe_close")}</button></div></div>`;
+    back.innerHTML = `<div class="pe-box pe-list"><h3>${t("pe_manage")}</h3><div class="pthumbs">${list.map((u, i) => `<div class="pth"><img src="${eu(u)}" alt=""><button type="button" class="btn small" data-e="${i}">✂ ${t("pe_edit")}</button><button type="button" class="btn small danger" data-x="${i}">✕ ${t("delete")}</button></div>`).join("") || `<p class="muted">${t("empty")}</p>`}</div><div id="pm-msg"></div><div class="pe-bar"><button class="btn" data-c="1">${t("pe_close")}</button></div></div>`;
     back.querySelector("[data-c]").onclick = () => { back.remove(); document.body.classList.remove("pe-open"); route(); };
     const save = async (next, msg) => {
       const { error } = await sb.from("sessions").update({ photos: next, photo_url: next[0] || null }).eq("id", s.id);
@@ -464,10 +478,10 @@ function periodRange(period) {
   return [null, null];
 }
 
-async function fetchRanking({ metric, period = "all", sport = "", country = "", source = "gpx", sail = "", all = false, device = "", dop = false, limit = 10 }) {
+async function fetchRanking({ metric, period = "all", sport = "", country = "", source = "gpx", sail = "", all = false, device = "", dop = false, stype = "", limit = 10 }) {
   let q = sb
     .from("sessions")
-    .select(`id,user_id,session_date,source,sail_m2,device,doppler,${metric},profiles!user_id(display_name,country,avatar_url)`)
+    .select(`id,user_id,session_date,source,sail_m2,device,doppler,${stype ? "sail_type," : ""}${metric},profiles!user_id(display_name,country,avatar_url)`)
     .not(metric, "is", null)
     .order(metric, { ascending: false })
     .limit(all ? 1000 : 400);
@@ -483,6 +497,7 @@ async function fetchRanking({ metric, period = "all", sport = "", country = "", 
     if (sail) { const m2 = r.sail_m2; if (m2 == null || (sail === "s" ? m2 >= 5 : sail === "m" ? m2 < 5 || m2 > 6.5 : m2 <= 6.5)) continue; }
     if (device && (r.device || "") !== device) continue;
     if (dop && !r.doppler) continue;
+    if (stype && r.sail_type !== stype) continue;
     if (country && (r.profiles?.country || "").toUpperCase() !== country.toUpperCase()) continue;
     if (!all) { if (seen.has(r.user_id)) continue; seen.add(r.user_id); }
     out.push(r);
@@ -604,7 +619,7 @@ function countUp(el, dur = 900) {
 
 const hashHue = (s) => [...String(s)].reduce((a, c) => a + c.charCodeAt(0) * 37, 0) % 360;
 const riderCard = (p) => `<a class="rider" href="#/user/${p.id}">
-  <div class="rider-bg">${p.photo_action ? `<img src="${esc(p.photo_action)}" alt="" loading="lazy">` : `<div class="cover-art" style="--h:${hashHue(p.id)}"></div>`}</div>
+  <div class="rider-bg">${p.photo_action ? `<img src="${eu(p.photo_action)}" alt="" loading="lazy">` : `<div class="cover-art" style="--h:${hashHue(p.id)}"></div>`}</div>
   <div class="rider-body">${avatar(p, "lg")}<b>${flag(p.country)} ${esc(p.display_name)}</b><small>${esc(p.home_spot || "")}</small></div></a>`;
 const nl2br = (s) => esc(s).replace(/\n/g, "<br>");
 const when = (d) => new Date(d).toLocaleString(lang === "cs" ? "cs-CZ" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
@@ -629,24 +644,24 @@ async function pageHome() {
     <div id="chbanner"></div>
     <div id="follfeed"></div>
     <h2>${t("podium")}</h2><div id="podium" class="podium">${t("loading")}</div>
+    <h2>${t("latest")}<a class="btn ghost small" href="#/rankings">${t("all")}</a></h2><div id="feed" class="feed">${t("loading")}</div>
+    <div class="grid" style="margin-top:2rem">
+      <div class="card"><h3>${t("top_year")} · 2 s</h3><div id="h-year">${t("loading")}</div></div>
+      <div class="card"><h3>${t("top_month")} · 2 s</h3><div id="h-month">${t("loading")}</div></div>
+    </div>
+    <div id="bigdays-wrap"><h2>${t("bigdays")}<small class="sub">${t("bigdays_sub")}</small></h2><div id="bigdays" class="feed">${t("loading")}</div></div>
     <h2>${t("meet")}<a class="btn ghost small" href="#/riders">${t("all")}</a></h2><div id="riders" class="riders">${t("loading")}</div>
-    <h2>${t("bigdays")}<small class="sub">${t("bigdays_sub")}</small></h2><div id="bigdays" class="feed">${t("loading")}</div>
-    <h2>${t("latest")}</h2><div id="feed" class="feed">${t("loading")}</div>
-    <h2>${t("how")}</h2>
+    ${user ? "" : `<h2>${t("how")}</h2>
     <div class="steps">
       <div class="step"><b class="n">1</b><h3>${t("step1t")}</h3><p>${t("step1d")}</p></div>
       <div class="step"><b class="n">2</b><h3>${t("step2t")}</h3><p>${t("step2d")}</p></div>
       <div class="step"><b class="n">3</b><h3>${t("step3t")}</h3><p>${t("step3d")}</p></div>
-    </div>
-    <div class="grid" style="margin-top:2.4rem">
-      <div class="card"><h3>${t("top_year")} · 2 s</h3><div id="h-year">${t("loading")}</div></div>
-      <div class="card"><h3>${t("top_month")} · 2 s</h3><div id="h-month">${t("loading")}</div></div>
-    </div>`;
+    </div>`}`;
   const cnt = (tbl) => sb.from(tbl).select("id", { count: "exact", head: true });
   const [y, m, feed, nS, nU, rd, bd] = await Promise.all([
     fetchRanking({ metric: "max_2s", period: "year" }),
     fetchRanking({ metric: "max_2s", period: "month" }),
-    sb.from("sessions").select("id,title,location,sport,session_date,max_2s,photo_url,photos,source,profiles!user_id(display_name,country,avatar_url)").order("created_at", { ascending: false }).limit(8),
+    sb.from("sessions").select("id,title,location,sport,session_date,max_2s,photo_url,photos,source,profiles!user_id(display_name,country,avatar_url)").order("created_at", { ascending: false }).limit(6),
     cnt("sessions"),
     cnt("profiles"),
     sb.from("profiles").select("*").order("created_at", { ascending: false }).limit(24),
@@ -678,7 +693,7 @@ async function pageHome() {
         <div class="pinfo"><div class="who">${avatar(r.profiles)}<b>${esc(r.profiles?.display_name || "?")}</b> ${flag(r.profiles?.country)}</div>
         <small>${esc(r.title || r.sport)} · ${esc(r.location || r.session_date)}</small></div></a>`).join("")
     : `<p class="muted">${t("empty")}</p>`;
-  $("#bigdays").innerHTML = bd.data?.length ? bd.data.map(bigDayCard).join("") : `<p class="muted">${t("empty")}</p>`;
+  if (bd.data?.length) $("#bigdays").innerHTML = bd.data.slice(0, 3).map(bigDayCard).join(""); else $("#bigdays-wrap")?.remove();
   { const im = new Image(); im.onload = () => { const h = $(".hero"); if (h) { h.style.setProperty("--hero-img", `url(${im.src})`); h.classList.add("photo"); } }; im.src = "img/hero.jpg"; }
   if (!nS.count && $("#chbanner")) $("#chbanner").innerHTML = `<a class="chbanner" href="#/upload"><b>🚀 ${t("be_first")}</b> <span class="btn small">${t("upload")}</span></a>`;
   const today = new Date().toISOString().slice(0, 10);
@@ -698,7 +713,7 @@ async function pageHome() {
 }
 
 async function pageRankings() {
-  const st = { metric: "max_2s", period: "year", sport: "", country: "", source: "gpx", sail: "", all: false, device: "", dop: false };
+  const st = { metric: "max_2s", period: "year", sport: "", country: "", source: "gpx", sail: "", all: false, device: "", dop: false, stype: "" };
   app.innerHTML = `
     <h2>${t("rankings")}</h2>
     <div class="filters">
@@ -709,6 +724,7 @@ async function pageRankings() {
       <label>${t("src")}<select id="f-source"><option value="gpx">${t("src_gps")}</option><option value="manual">${t("src_manual")}</option><option value="">${t("src_all")}</option></select></label>
       <label>${t("sail_class")}<select id="f-sail"><option value="">${t("any")}</option><option value="s">${t("sail_s")}</option><option value="m">${t("sail_m")}</option><option value="l">${t("sail_l")}</option></select></label>
       <label>${t("device")}<select id="f-device"><option value="">${t("dev_any")}</option>${DEVICES.map((d) => `<option>${d}</option>`).join("")}</select></label>
+      <label>${t("sail_type")}<select id="f-stype"><option value="">${t("any_sail_type")}</option>${GEAR.sail_type.map((d) => `<option>${d}</option>`).join("")}</select></label>
       <label class="check"><input type="checkbox" id="f-dop"> <span>${t("dop_only")}</span></label>
       <label>${t("cc")}<input id="f-country" maxlength="2" size="4" placeholder="${t("country_filter")}"></label>
     </div>
@@ -723,6 +739,7 @@ async function pageRankings() {
   $("#f-period").onchange = (e) => { st.period = e.target.value; load(); };
   $("#f-sport").onchange = (e) => { st.sport = e.target.value; load(); };
   $("#f-device").onchange = (e) => { st.device = e.target.value; load(); };
+  $("#f-stype").onchange = (e) => { st.stype = e.target.value; load(); };
   $("#f-dop").onchange = (e) => { st.dop = e.target.checked; load(); };
   $("#f-all").onchange = (e) => { st.all = !!e.target.value; load(); };
   $("#f-source").onchange = (e) => { st.source = e.target.value; load(); };
@@ -884,11 +901,11 @@ async function pageSession(id) {
     <h2>${esc(s.title || "Session")}</h2>
     <p class="muted"><a href="#/user/${s.user_id}">${flag(s.profiles?.country)} ${esc(s.profiles?.display_name || "")}</a>
       · ${esc(s.session_date)} · ${s.location ? `<a href="#/spot/${encodeURIComponent(s.location)}">📍 ${esc(s.location)}</a>` : ""} · ${esc(s.sport)}${s.sail_m2 ? ` · ${fmt(s.sail_m2, 1)} m²` : ""}${s.board ? ` · ${esc(s.board)}` : ""}${s.fin ? ` · ${t("fin_label")} ${esc(s.fin)}` : ""} ${s.duration_s ? ` · ${t("duration")}: ${secToHMS(s.duration_s)}` : ""}</p>
-    <p>${srcTag(s)} ${s.device ? `<span class="tag">⌚ ${esc(s.device)}${s.mount ? " · " + esc(mountName(s.mount)) : ""}</span>` : ""}${s.doppler != null ? `<span class="tag ${s.doppler ? "ok" : "self"}">${s.doppler ? "✔ " + t("dop_on") : "⚠ " + t("dop_off")}</span>` : ""}${s.rate_s ? `<span class="tag">${s.rate_s} s</span>` : ""} ${s.big_day ? `<span class="tag big">💨 ${t("bigdays")}</span>` : ""}
+    <p>${srcTag(s)} ${s.device ? `<span class="tag">⌚ ${esc(s.device)}${s.mount ? " · " + esc(mountName(s.mount)) : ""}</span>` : ""}${s.doppler != null ? `<span class="tag ${s.doppler ? "ok" : "self"}">${s.doppler ? "✔ " + t("dop_on") : "⚠ " + t("dop_off")}</span>` : ""}${s.rate_s ? `<span class="tag">${s.rate_s} s</span>` : ""}${GEAR_KEYS.filter((k) => s[k]).map((k) => `<span class="tag gear ${/carbon|g10/i.test(s[k]) ? "carbon" : /mono|x-ply/i.test(s[k]) ? "mono" : ""}">${t(k)}: ${esc(s[k])}</span>`).join("")} ${s.big_day ? `<span class="tag big">💨 ${t("bigdays")}</span>` : ""}
       ${s.wind_avg ? `<span class="tag">${t("wind")} ${sp(s.wind_avg, 0)}${s.wind_gust ? "–" + sp(s.wind_gust, 0) : ""} ${ul()}</span>` : ""}</p>
     ${(s.source === "manual") ? `<div class="msg warn">${t("manual_hint")}</div>` : ""}
     ${s.notes ? `<p class="bio">${nl2br(s.notes)}</p>` : ""}
-    ${galleryOf(s).length ? `<div class="gal n${Math.min(3, galleryOf(s).length)}">${galleryOf(s).map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="" loading="lazy"></a>`).join("")}</div>` : ""}
+    ${galleryOf(s).length ? `<div class="gal n${Math.min(3, galleryOf(s).length)}">${galleryOf(s).map((u) => `<a href="${eu(u)}" target="_blank" rel="noopener"><img src="${eu(u)}" alt="" loading="lazy"></a>`).join("")}</div>` : ""}
     <div class="stats">
       ${stat("max_2s", s.max_2s, ul())}${stat("max_10s", s.max_10s, ul())}${stat("best_hour", s.best_hour, ul())}
       ${stat("best_mile", s.best_mile, ul())}${stat("best_alpha", s.best_alpha, ul())}${stat("distance_km", s.distance_km, "km")}
@@ -901,18 +918,18 @@ async function pageSession(id) {
   const track = s.track || [];
   if (track.length > 1 && window.L) drawTrack(s, track);
   else { $("#map")?.remove(); $("#chartbox")?.remove(); }
+  const mine = user && (user.id === s.user_id || isAdmin());
+  const sec = `${user && isApproved() ? `<button class="btn ghost small" id="rep">⚑ ${t("report")}</button>` : ""}
+    ${mine && galleryOf(s).length ? `<button class="btn ghost small" id="edph">✂ ${t("pe_manage")}</button>` : ""}
+    ${mine ? `<button class="btn danger small" id="del">🗑 ${t("delete")}</button>` : ""}`;
   $("#actions").innerHTML = `${s.max_2s ? `<button class="btn alt small" id="share">📤 ${t("share_card")}</button>` : ""}
     <select id="cmp" class="small-sel"><option value="">${t("compare_with")}</option></select>
-    ${user && isApproved() ? `<button class="btn ghost small" id="rep">⚑ ${t("report")}</button>` : ""}
-    ${user && (user.id === s.user_id || isAdmin()) && galleryOf(s).length ? `<button class="btn ghost small" id="edph">✂ ${t("pe_manage")}</button>` : ""}
-    ${user && (user.id === s.user_id || isAdmin()) ? `<button class="btn danger small" id="del">${t("delete")}</button>` : ""}`;
+    ${sec.trim() ? `<details class="moremenu"><summary class="btn ghost small">⋯ ${t("more")}</summary><div class="mm-body">${sec}</div></details>` : ""}`;
   if ($("#edph")) $("#edph").onclick = () => managePhotos(s);
   if ($("#share")) $("#share").onclick = () => shareCard(s);
   if ($("#rep")) $("#rep").onclick = () => reportIt("session", s.id);
   if ($("#del")) $("#del").onclick = async () => {
-    if (!confirm(t("confirm_del"))) return;
-    await sb.from("sessions").delete().eq("id", s.id);
-    location.hash = `#/user/${s.user_id}`;
+    if (await deleteSession(s)) location.hash = `#/user/${s.user_id}`;
   };
   sb.from("sessions").select("id,title,session_date,max_2s,profiles!user_id(display_name)").order("created_at", { ascending: false }).limit(40).then(({ data }) => {
     $("#cmp").insertAdjacentHTML("beforeend", (data || []).filter((r) => String(r.id) !== String(s.id)).map((r) => `<option value="${r.id}">${esc(r.profiles?.display_name || "?")} · ${esc(r.title || r.session_date)} · ${sp(r.max_2s, 1)} ${ul()}</option>`).join(""));
@@ -975,7 +992,7 @@ async function shareCard(s) {
   c.width = W; c.height = H;
   const g = c.getContext("2d");
   const bg = g.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, "#070b2a"); bg.addColorStop(1, "#1d2cf0");
+  bg.addColorStop(0, "#0a2a38"); bg.addColorStop(1, "#0b6e8e");
   g.fillStyle = bg; g.fillRect(0, 0, W, H);
   g.save(); g.globalAlpha = 0.16; g.fillStyle = "#ffd23f";
   for (let i = 0; i < 7; i++) { g.save(); g.transform(1, 0, -0.32, 1, 0, 0); g.fillRect(380 + i * 70, 60 + i * 24, 520 - i * 40, 14); g.restore(); }
@@ -1028,8 +1045,8 @@ async function pageCompare(a, b) {
   const line = (x, col) => { const tr = x.track || []; if (tr.length < 2) return ""; return `<polyline fill="none" stroke="${col}" stroke-width="2" points="${tr.map((p, i) => `${(i / (tr.length - 1)) * W},${H - 10 - (p[2] / mx) * (H - 24)}`).join(" ")}"/>`; };
   const row = (k) => `<tr><td>${t(k)} ${SPEED_KEYS.includes(k) ? ul() : k === "distance_km" ? "km" : ""}</td><td class="num">${sv(k, A[k])}</td><td class="num">${sv(k, B[k])}</td></tr>`;
   app.innerHTML = `<h2>${t("compare_title")}</h2>
-    <p><a href="#/session/${A.id}"><span class="dot" style="background:#1d2cf0"></span>${esc(name(A))}</a> &nbsp; <a href="#/session/${B.id}"><span class="dot" style="background:#ff5a1f"></span>${esc(name(B))}</a></p>
-    <div class="card"><svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${line(A, "#1d2cf0")}${line(B, "#ff5a1f")}</svg><p class="muted">max ${sp(mx, 1)} ${ul()}</p></div>
+    <p><a href="#/session/${A.id}"><span class="dot" style="background:#0b6e8e"></span>${esc(name(A))}</a> &nbsp; <a href="#/session/${B.id}"><span class="dot" style="background:#ff5a1f"></span>${esc(name(B))}</a></p>
+    <div class="card"><svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${line(A, "#0b6e8e")}${line(B, "#ff5a1f")}</svg><p class="muted">max ${sp(mx, 1)} ${ul()}</p></div>
     <div class="card"><table class="rank"><thead><tr><th></th><th>${esc(A.profiles?.display_name || "A")}</th><th>${esc(B.profiles?.display_name || "B")}</th></tr></thead><tbody>${METRICS.map(row).join("")}</tbody></table></div>`;
 }
 
@@ -1101,7 +1118,7 @@ function confetti() {
   const c = document.createElement("canvas");
   c.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:99";
   c.width = innerWidth; c.height = innerHeight; document.body.appendChild(c);
-  const g = c.getContext("2d"), cols = ["#ff5a1f", "#ffd23f", "#1d2cf0", "#4b63ff", "#fff"];
+  const g = c.getContext("2d"), cols = ["#ff5a1f", "#ffd23f", "#0b6e8e", "#4b63ff", "#fff"];
   const ps = Array.from({ length: 160 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * 0.5, vx: (Math.random() - 0.5) * 4, vy: 2 + Math.random() * 5, w: 6 + Math.random() * 8, h: 4 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, c: cols[(Math.random() * cols.length) | 0] }));
   const t0 = performance.now();
   (function tick(now) {
@@ -1219,6 +1236,16 @@ document.addEventListener("click", (e) => {
   if (tr && !e.target.closest("a,button,input,select")) location.hash = tr.dataset.href;
 });
 
+async function deleteSession(s) { // owner (or admin) deletes a session together with its stored photos
+  if (!confirm(t("confirm_del"))) return false;
+  const urls = [...new Set([...(galleryOf(s) || []), s.photo_url].filter(Boolean))];
+  const { data, error } = await sb.from("sessions").delete().eq("id", s.id).select("id");
+  if (error || !data?.length) { alert(t("del_failed") + (error ? "\n" + error.message : "")); return false; }
+  const paths = urls.map(storagePath).filter(Boolean);
+  if (paths.length) sb.storage.from("photos").remove(paths).catch(() => {});
+  return true;
+}
+
 async function pageUser(id) {
   const [{ data: p }, { data: ss }] = await Promise.all([
     sb.from("profiles").select("*").eq("id", id).maybeSingle(),
@@ -1238,14 +1265,14 @@ async function pageUser(id) {
   const photos = (ss || []).filter((r) => galleryOf(r).length);
   app.innerHTML = `
     <section class="pbanner">
-      ${p.photo_action ? `<img src="${esc(p.photo_action)}" alt="">` : ""}
+      ${p.photo_action ? `<img src="${eu(p.photo_action)}" alt="">` : ""}
       <div class="pbanner-in">${avatar(p, "xl")}
         <div><h2>${flag(p.country)} ${esc(p.display_name)}</h2><small>${p.home_spot ? "📍 " + esc(p.home_spot) : ""}</small>
         ${mine ? `<div style="margin-top:.5rem"><a class="btn small" href="#/editprofile">${t("edit_profile")}</a></div>` : (user && isApproved() ? `<div style="margin-top:.5rem"><button class="btn small ${following ? "alt" : ""}" id="follow">${following ? t("unfollow") : t("follow")}</button></div>` : "")}</div></div>
     </section>
     ${p.bio ? `<p class="bio">${nl2br(p.bio)}</p>` : ""}
     ${p.gear_text ? `<div class="gearline">🧰 ${esc(p.gear_text)}</div>` : ""}
-    ${trio.length ? `<div class="trio">${trio.map(([k, l]) => `<figure><img src="${esc(p[k])}" alt="${t(l)}" loading="lazy"><figcaption>${t(l)}</figcaption></figure>`).join("")}</div>` : (mine ? `<div class="msg">${t("photos_hint")} <a href="#/editprofile">${t("edit_profile")}</a></div>` : "")}
+    ${trio.length ? `<div class="trio">${trio.map(([k, l]) => `<figure><img src="${eu(p[k])}" alt="${t(l)}" loading="lazy"><figcaption>${t(l)}</figcaption></figure>`).join("")}</div>` : (mine ? `<div class="msg">${t("photos_hint")} <a href="#/editprofile">${t("edit_profile")}</a></div>` : "")}
     <h3>${t("badges")}</h3>${badgesHtml(ss)}
     ${statsBlock(ss)}
     <h3>${t("pbs")}</h3>${pbTable(ss)}
@@ -1253,9 +1280,14 @@ async function pageUser(id) {
       <a class="pcard" href="#/session/${r.id}">${cover(galleryOf(r)[0], r.id)}<div class="badge${r.source === "manual" ? " self" : ""}">${sp(r.max_2s)} ${ul()}</div>
       <div class="pinfo"><b>${esc(r.title || r.sport)}</b><small>${esc(r.session_date)}</small></div></a>`).join("")}</div>` : ""}
     <h3>${t("sessions_of")}</h3>
-    <div class="card"><div class="tscroll">${ss?.length ? `<table class="rank sortable"><thead><tr><th>#</th><th>${t("date")}</th><th>${t("title")}</th><th>2 s (${ul()})</th><th>10 s (${ul()})</th><th>${t("distance")}</th></tr></thead><tbody>
-      ${ss.map((r, i) => `<tr data-href="#/session/${r.id}"><td>${i + 1}</td><td class="muted">${esc(r.session_date)}</td><td><a href="#/session/${r.id}">${esc(r.title || r.sport)}</a> ${r.source === "manual" ? `<span class="tag self">${t("self_reported")}</span>` : ""}${r.big_day ? " 💨" : ""}</td><td class="num">${sp(r.max_2s)}</td><td class="num">${sp(r.max_10s)}</td><td>${fmt(r.distance_km, 1)}</td></tr>`).join("")}
+    <div class="card"><div class="tscroll">${ss?.length ? `<table class="rank sortable"><thead><tr><th>#</th><th>${t("date")}</th><th>${t("title")}</th><th>2 s (${ul()})</th><th>10 s (${ul()})</th><th>${t("distance")}</th>${mine ? "<th></th>" : ""}</tr></thead><tbody>
+      ${ss.map((r, i) => `<tr data-href="#/session/${r.id}"><td>${i + 1}</td><td class="muted">${esc(r.session_date)}</td><td><a href="#/session/${r.id}">${esc(r.title || r.sport)}</a> ${r.source === "manual" ? `<span class="tag self">${t("self_reported")}</span>` : ""}${r.big_day ? " 💨" : ""}</td><td class="num">${sp(r.max_2s)}</td><td class="num">${sp(r.max_10s)}</td><td>${fmt(r.distance_km, 1)}</td>${mine ? `<td><button class="btn danger small" data-delsess="${r.id}" title="${t("delete")}">🗑</button></td>` : ""}</tr>`).join("")}
       </tbody></table>` : `<p class="muted">${t("empty")}</p>`}</div></div>`;
+  document.querySelectorAll("[data-delsess]").forEach((b) => (b.onclick = async (e) => {
+    e.preventDefault(); e.stopPropagation();
+    const r = ss.find((x) => String(x.id) === b.dataset.delsess);
+    if (r && (await deleteSession(r))) pageUser(id);
+  }));
   if ($("#follow")) $("#follow").onclick = async () => {
     if (following) await sb.from("follows").delete().eq("follower_id", user.id).eq("followed_id", id);
     else await sb.from("follows").insert({ follower_id: user.id, followed_id: id });
@@ -1274,7 +1306,7 @@ function statsBlock(ss) {
   if (gpx.length > 1) {
     const W = 800, H = 160, mx = Math.max(...gpx.map((r) => r.max_2s)), mn = Math.min(...gpx.map((r) => r.max_2s)) * 0.9;
     const pt = (r, i) => `${(i / (gpx.length - 1)) * (W - 20) + 10},${H - 14 - ((r.max_2s - mn) / (mx - mn || 1)) * (H - 34)}`;
-    chart = `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline fill="none" stroke="#1d2cf0" stroke-width="3" points="${gpx.map(pt).join(" ")}"/>${gpx.map((r, i) => `<circle cx="${pt(r, i).split(",")[0]}" cy="${pt(r, i).split(",")[1]}" r="4" fill="#ff5a1f"/>`).join("")}</svg>
+    chart = `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline fill="none" stroke="#0b6e8e" stroke-width="3" points="${gpx.map(pt).join(" ")}"/>${gpx.map((r, i) => `<circle cx="${pt(r, i).split(",")[0]}" cy="${pt(r, i).split(",")[1]}" r="4" fill="#ff5a1f"/>`).join("")}</svg>
       <p class="muted">${t("progress")} (${ul()}): ${sp(mn / 0.9, 1)} → ${sp(mx, 1)}</p>`;
   }
   return `<h3>${t("my_stats")}</h3><div class="stats"><div class="stat"><b>${days}</b><small>${t("days_water")}</small></div><div class="stat"><b>${fmt(km, 0)}</b><small>${t("total_km")}</small></div>
@@ -1297,7 +1329,7 @@ async function pageEditProfile() {
   if (!user) { app.innerHTML = `<h2>${t("edit_profile")}</h2><div class="msg">${t("login_first")} <a href="#/login">${t("login")}</a></div>`; return; }
   const { data: p } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
   if (!p) { app.innerHTML = `<p>${t("not_found")}</p>`; return; }
-  const slot = (k, label) => `<div class="slot"><div class="slot-img" id="pv-${k}">${p[k] ? `<img src="${esc(p[k])}" alt="">` : "📷"}</div>
+  const slot = (k, label) => `<div class="slot"><div class="slot-img" id="pv-${k}">${p[k] ? `<img src="${eu(p[k])}" alt="">` : "📷"}</div>
     <b>${t(label)}</b><label class="btn ghost small">${t("choose_photo")}<input type="file" accept="image/*" data-slot="${k}" hidden></label> <button type="button" class="btn ghost small" data-ed="${k}" ${p[k] ? "" : "hidden"}>✂ ${t("pe_edit")}</button></div>`;
   app.innerHTML = `
     <h2>${t("edit_profile")}</h2><p class="muted">${t("photos_hint")}</p>
@@ -1534,6 +1566,11 @@ function pageUpload(startMode) {
         <label><span id="board-lbl">${t("board")}</span><input name="board" maxlength="60"></label></div>
         <div class="two"><label>${t("fin_label")}<input name="fin" maxlength="40" placeholder="cm"></label>
         <label>${t("mount")}<select name="mount">${Object.keys(MOUNTS).map((k) => `<option value="${k}">${mountName(k)}</option>`).join("")}</select></label></div>
+        <details class="gearbox"><summary>🧵 ${t("gear_mat")}</summary>
+          <div class="two"><label>${t("sail_type")}<select name="sail_type">${gearOpts("sail_type")}</select></label>
+          <label>${t("mast")}<select name="mast">${gearOpts("mast")}</select></label></div>
+          <div class="two"><label>${t("board_mat")}<select name="board_mat">${gearOpts("board_mat")}</select></label>
+          <label>${t("fin_mat")}<select name="fin_mat">${gearOpts("fin_mat")}</select></label></div></details>
         <label>${t("device")}<select name="device">${DEVICES.map((d) => `<option>${d}</option>`).join("")}<option value="">${t("device_other")}</option></select></label>
         <div class="two"><label>${t("wind_avg").replace("kn", ul())}<input type="number" name="wind_avg" step="1" min="0" max="80"></label>
         <label>${t("wind_gust").replace("kn", ul())}<input type="number" name="wind_gust" step="1" min="0" max="100"></label></div>
@@ -1556,7 +1593,7 @@ function pageUpload(startMode) {
     if (mode === "manual" && !$("#f-up [name=session_date]").value) $("#f-up [name=session_date]").value = new Date().toISOString().slice(0, 10);
     fieldsShow();
   }));
-  try { const sv0 = JSON.parse(localStorage.getItem("sl_dev") || "null"); if (sv0) { if (sv0.d != null) $("[name=device]").value = sv0.d; if (sv0.m) $("[name=mount]").value = sv0.m; } } catch {}
+  try { const sv0 = JSON.parse(localStorage.getItem("sl_dev") || "null"); if (sv0) { if (sv0.d != null) $("[name=device]").value = sv0.d; if (sv0.m) $("[name=mount]").value = sv0.m; if (sv0.g) for (const k of GEAR_KEYS) if (sv0.g[k]) $(`[name=${k}]`).value = sv0.g[k]; } } catch {}
   const syncSport = () => { // boats: the "board" field is the boat / sail number
     const boat = BOATS.includes($("[name=sport]").value);
     $("#board-lbl").textContent = boat ? t("boat_name") : t("board");
@@ -1593,6 +1630,7 @@ function pageUpload(startMode) {
     $("#preview").innerHTML = `<p class="muted">${t("loading")}</p>`;
     const bad = [];
     for (const file of files) {
+      if (file.size > 60 * 1024 * 1024) { bad.push(file.name + " – max 60 MB"); continue; }
       try { results.push({ name: file.name.replace(/\.(gpx|tcx|fit)$/i, ""), a: analyze(/\.fit$/i.test(file.name) ? parseFIT(await file.arrayBuffer()) : parseTrack(await file.text())) }); }
       catch (err) { bad.push(file.name + (/interval/.test(err.message) ? " – " + t("q_rate") : /realistic|unreliable/.test(err.message) ? " – " + t("q_bad") : "")); }
     }
@@ -1625,15 +1663,15 @@ function pageUpload(startMode) {
     try { for (const pf of pics.slice(0, 3)) photos.push(await uploadPhoto(pf)); }
     catch (err) { return fail(err.message || err); }
     for (const row of rows) Object.assign(row, {
-      user_id: user.id, location: f.location, sport: f.sport, sail_m2: num(f.sail_m2), board: f.board || null, fin: f.fin || null, mount: f.mount || null, device: f.device || null,
+      user_id: user.id, location: f.location, sport: f.sport, sail_m2: num(f.sail_m2), board: f.board || null, fin: f.fin || null, mount: f.mount || null, sail_type: f.sail_type || null, mast: f.mast || null, board_mat: f.board_mat || null, fin_mat: f.fin_mat || null, device: f.device || null,
       wind_avg: num(f.wind_avg) && toKn(num(f.wind_avg)), wind_gust: num(f.wind_gust) && toKn(num(f.wind_gust)), big_day: !!f.big_day, notes: f.notes || null,
       photos, photo_url: photos[0] || null,
     });
     rows.forEach((row, i) => { const inf = results[i]?.a?.info; if (inf) { row.doppler = !!inf.doppler; row.rate_s = inf.interval ?? null; } });
-    try { localStorage.setItem("sl_dev", JSON.stringify({ d: f.device, m: f.mount })); } catch {}
+    try { localStorage.setItem("sl_dev", JSON.stringify({ d: f.device, m: f.mount, g: Object.fromEntries(GEAR_KEYS.map((k) => [k, f[k] || ""])) })); } catch {}
     let { data, error } = await sb.from("sessions").insert(rows).select("id");
-    if (error && /runs|device|mount|fin|doppler|rate_s/.test(error.message)) { // database not updated yet -> save without the new columns
-      ({ data, error } = await sb.from("sessions").insert(rows.map(({ runs, device, mount, fin, doppler, rate_s, ...r }) => r)).select("id"));
+    if (error && /runs|device|mount|fin|doppler|rate_s|sail_type|mast|board_mat/.test(error.message)) { // database not updated yet -> save without the new columns
+      ({ data, error } = await sb.from("sessions").insert(rows.map(({ runs, device, mount, fin, doppler, rate_s, sail_type, mast, board_mat, fin_mat, ...r }) => r)).select("id"));
     }
     if (error) return fail(error.message);
     const newBest = Math.max(0, ...rows.filter((r) => r.source === "gpx").map((r) => r.max_2s || 0));

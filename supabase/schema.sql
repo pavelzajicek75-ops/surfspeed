@@ -434,3 +434,93 @@ end $$;
 update public.profiles set is_admin = true, approved = true
  where id = (select id from public.profiles order by created_at limit 1)
    and not exists (select 1 from public.profiles where is_admin);
+
+-- ===== v12: administrator can reset a member's password; member then picks a new one =====
+alter table public.profile_private add column if not exists must_change boolean not null default false;
+
+create or replace function public.admin_reset_password(p_user uuid, p_pass text)
+returns void language plpgsql security definer set search_path = public, extensions, auth as $$
+begin
+  if not public.is_admin() then raise exception 'Only for administrators'; end if;
+  if length(coalesce(p_pass, '')) < 8 then raise exception 'Password too short'; end if;
+  update auth.users
+     set encrypted_password = crypt(p_pass, gen_salt('bf')),
+         email_confirmed_at = coalesce(email_confirmed_at, now())
+   where id = p_user;
+  update public.profile_private set must_change = true where id = p_user;
+end $$;
+
+create or replace function public.clear_must_change()
+returns void language sql security definer set search_path = public as
+$$ update public.profile_private set must_change = false where id = auth.uid() $$;
+
+revoke all on function public.admin_reset_password(uuid, text) from public, anon;
+revoke all on function public.clear_must_change() from public, anon;
+grant execute on function public.admin_reset_password(uuid, text) to authenticated;
+grant execute on function public.clear_must_change() to authenticated;
+
+-- ===== v18: analysis of the best runs (GPSResults style) =====
+alter table public.sessions add column if not exists runs jsonb;
+
+-- ===== v26: equipment, device and data quality =====
+alter table public.sessions add column if not exists fin text;
+alter table public.sessions add column if not exists mount text;
+alter table public.sessions add column if not exists device text;
+alter table public.sessions add column if not exists doppler boolean;
+alter table public.sessions add column if not exists rate_s real;
+
+-- ===== v33: security hardening (safe to run repeatedly) =====
+-- photos: only images, max 5 MB each (protects the free 1 GB storage)
+update storage.buckets set file_size_limit = 5242880,
+  allowed_mime_types = array['image/jpeg','image/png','image/webp']
+where id = 'photos';
+
+-- text length limits (NOT VALID = old rows are left alone, new ones are checked)
+do $$ begin
+  begin alter table public.session_comments add constraint cmt_len check (char_length(body) <= 1000) not valid; exception when others then null; end;
+  begin alter table public.forum_posts      add constraint post_len check (char_length(body) <= 5000) not valid; exception when others then null; end;
+  begin alter table public.forum_threads    add constraint thr_len  check (char_length(title) <= 150 and char_length(body) <= 5000) not valid; exception when others then null; end;
+  begin alter table public.sessions         add constraint notes_len check (char_length(coalesce(notes,'')) <= 2000) not valid; exception when others then null; end;
+  begin alter table public.sessions         add constraint sess_vals check (coalesce(max_2s,0) between 0 and 80 and coalesce(max_10s,0) between 0 and 80) not valid; exception when others then null; end;
+end $$;
+
+-- simple anti-spam: limit how many rows one member can create per hour
+create or replace function public.rate_limit() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare lim int := tg_argv[0]::int; cnt int;
+begin
+  if auth.uid() is null or public.is_admin() then return new; end if;
+  execute format('select count(*) from public.%I where user_id = $1 and created_at > now() - interval ''1 hour''', tg_table_name)
+    into cnt using auth.uid();
+  if cnt >= lim then raise exception 'Too many actions, try again later'; end if;
+  return new;
+end $$;
+do $$ begin
+  begin create trigger rl_sessions before insert on public.sessions for each row execute function public.rate_limit(40); exception when others then null; end;
+  begin create trigger rl_comments before insert on public.session_comments for each row execute function public.rate_limit(40); exception when others then null; end;
+  begin create trigger rl_posts before insert on public.forum_posts for each row execute function public.rate_limit(40); exception when others then null; end;
+  begin create trigger rl_threads before insert on public.forum_threads for each row execute function public.rate_limit(10); exception when others then null; end;
+end $$;
+
+-- ===== v36: materials (carbon, monofilm ...) =====
+alter table public.sessions add column if not exists sail_type text;
+alter table public.sessions add column if not exists mast text;
+alter table public.sessions add column if not exists board_mat text;
+alter table public.sessions add column if not exists fin_mat text;
+
+-- ===== v38: every member can delete THEIR OWN activities (admin can delete any) =====
+drop policy if exists "sessions admin delete" on public.sessions;
+drop policy if exists "sessions delete own" on public.sessions;
+drop policy if exists "sessions delete own or admin" on public.sessions;
+create policy "sessions delete own or admin" on public.sessions for delete
+  using (auth.uid() = user_id or public.is_admin());
+
+drop policy if exists "threads admin delete" on public.forum_threads;
+drop policy if exists "threads delete own or admin" on public.forum_threads;
+create policy "threads delete own or admin" on public.forum_threads for delete to authenticated
+  using (auth.uid() = user_id or public.is_admin());
+
+drop policy if exists "posts admin delete" on public.forum_posts;
+drop policy if exists "posts delete own or admin" on public.forum_posts;
+create policy "posts delete own or admin" on public.forum_posts for delete to authenticated
+  using (auth.uid() = user_id or public.is_admin());

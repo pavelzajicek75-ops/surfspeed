@@ -466,3 +466,133 @@ body.pe-open { overflow: hidden; }
   .pe-foot { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: .4rem; }
   .pe-foot .btn { width: 100%; padding-left: .4rem; padding-right: .4rem; font-size: .9rem; }
 }
+
+/* v33 mobile: 16px inputs stop iOS from zooming in; comfortable tap targets; no sideways scroll */
+@media (max-width: 760px) {
+  input, select, textarea { font-size: 16px; }
+  .tscroll table { min-width: 560px; }
+  img, canvas, svg { max-width: 100%; }
+  .btn.small { min-height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* v34 clarity: one menu per screen size, tidier session actions */
+@media (max-width: 860px) {
+  #nav .navlinks { display: none !important; }
+  #nav { justify-content: space-between; align-items: center; padding-top: .5rem; padding-bottom: .5rem; }
+  #nav .tools { margin-left: 0; }
+  .hero-text .row .btn.alt:last-child { display: none; }
+}
+.moremenu { position: relative; display: inline-block; }
+.moremenu summary { list-style: none; cursor: pointer; }
+.moremenu summary::-webkit-details-marker { display: none; }
+.moremenu .mm-body { position: absolute; z-index: 20; top: calc(100% + .3rem); left: 0; min-width: 12rem; display: grid; gap: .35rem; padding: .5rem; background: var(--card); border: 2px solid var(--line); box-shadow: 0 10px 28px rgba(0, 0, 0, .25); }
+.moremenu .mm-body .btn { width: 100%; text-align: left; }
+#actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+@media (max-width: 860px) {
+  #nav { flex-wrap: nowrap; gap: .4rem; }
+  #nav .tools { flex-wrap: nowrap; gap: .1rem; flex: 0 0 auto; }
+  #nav .tools button.link { padding: .3rem .35rem; min-height: 40px; }
+  #nav .logo, #nav .brand { min-width: 0; flex: 0 1 auto; }
+  #nav .logo img, #nav .brand img { max-height: 30px; width: auto; }
+}
+
+/* ===== v35 WINDSURF look: sea, sail, foam - replaces the racing (F1) shapes ===== */
+:root {
+  --ink: #0a2a38; --ultra: #0b6e8e; --ultra-deep: #083e55; --ultra-light: #29a3c2;
+  --orange: #e4492a; --sun: #ffcf5c; --paper: #e9f3f2; --card: #ffffff; --line: #cde0e0; --muted: #4a6670;
+  --radius: 14px;
+}
+h1, h2, h3, .brand, .pv, .stat b, .counters b, .badge, .rk, .rk-n, .g-read b, .btn, .tk-track b, .step .n {
+  font-style: normal; font-stretch: 100%; font-weight: 800; letter-spacing: -.015em;
+}
+body *:not(.mark) { clip-path: none !important; }
+.bn, .bn span, .bar .trk, .tk-track span::after { transform: none; }
+.bn span { border-radius: 6px; }
+/* h2 marker: a small sail */
+h2::before { width: .7em; height: .95em; background: var(--orange); transform: none; border-radius: 2px 2px 2px 0; clip-path: polygon(0 0, 100% 100%, 0 100%) !important; }
+/* logo mark: sail on a board */
+.mark { background: linear-gradient(135deg, var(--sun), var(--orange)) !important; clip-path: polygon(48% 0, 48% 74%, 4% 74%) !important; width: 34px; height: 30px; position: relative; }
+.mark::after { content: ""; position: absolute; left: 0; right: -4px; bottom: 0; height: 4px; background: #fff; border-radius: 4px 8px 4px 4px; clip-path: none !important; }
+.top { background: rgba(10, 42, 56, .94); }
+/* rounded, soft shapes */
+.btn, .chip, .chips .chip, .lang, .bdg, .badge, .gearline, .chartread, #nav .navlinks a, #nav .navlinks button.link, .tag { border-radius: 999px; }
+.card, .stat, .pcard, .pod, .step, .recbox, .box, .trio figure, .gal a, .cover, .cover-img, .rider, .riderc, .chbanner, .slot, .pth, .pe-box, .sheet-body { border-radius: var(--radius); }
+.pcard, .step, .card, .stat, .recbox { box-shadow: 0 6px 22px rgba(10, 60, 80, .10); }
+.pcard { overflow: hidden; }
+.pod { border-radius: 16px 16px 6px 6px; }
+.pod.silver { background: #cfe3e8; } .pod.gold { background: var(--sun); }
+.bar .trk { border-radius: 99px; background: #d6e8ea; }
+.bar .fill, .bar .trk i { border-radius: 99px; }
+/* hero: open sea with a low sun, wind streaks stay */
+.hero {
+  background:
+    radial-gradient(circle at 90% 8%, rgba(255, 207, 92, .55), transparent 26%),
+    radial-gradient(700px 420px at 80% 45%, rgba(41, 163, 194, .75), transparent 70%),
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, .05) 0 2px, transparent 2px 30px),
+    linear-gradient(180deg, #0d86a8 0%, var(--ultra) 45%, var(--ultra-deep) 100%);
+  padding-bottom: clamp(5.5rem, 10vw, 8rem);
+}
+.hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: clamp(40px, 6vw, 80px); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 80' preserveAspectRatio='none'%3E%3Cpath fill='%23e9f3f2' d='M0 40c120 36 240 36 360 0s240-36 360 0 240 36 360 0 240-36 360 0v40H0z'/%3E%3C/svg%3E") center bottom / 100% 100% no-repeat; z-index: 1; pointer-events: none; }
+:root[data-theme="dark"] .hero::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 80' preserveAspectRatio='none'%3E%3Cpath fill='%230b0f33' d='M0 40c120 36 240 36 360 0s240-36 360 0 240 36 360 0 240-36 360 0v40H0z'/%3E%3C/svg%3E"); }
+.hero p { color: #e2f6fa; }
+/* ticker: flat strip under the waves, no tilt */
+.ticker { transform: none; width: auto; margin: -1.6rem 0 0; border-radius: var(--radius); }
+.ticker + h2, .ticker + section h2 { margin-top: 2.6rem; }
+.ticker + #chbanner { margin-top: 1.6rem; }
+@media (max-width: 860px) { .ticker { margin-top: -1.2rem; } .hero { padding-bottom: 6rem; } }
+/* footer: waves on top */
+footer { position: relative; margin-top: 4.5rem; background: var(--ink); }
+footer::before { content: ""; position: absolute; left: 0; right: 0; top: -39px; height: 40px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 80' preserveAspectRatio='none'%3E%3Cpath fill='%230a2a38' d='M0 40c120 36 240 36 360 0s240-36 360 0 240 36 360 0 240-36 360 0v40H0z'/%3E%3C/svg%3E") center bottom / 100% 100% no-repeat; }
+#tabbar { background: var(--ink); } #tabbar a, #tabbar button { color: #9fd3e0; }
+.moremenu .mm-body { border-radius: var(--radius); }
+input, select, textarea { border-radius: 10px; }
+
+.gearbox { border: 2px solid var(--line); border-radius: var(--radius); padding: .5rem .8rem; background: var(--card); }
+.gearbox summary { cursor: pointer; font-weight: 700; min-height: 36px; display: flex; align-items: center; }
+.tag.gear { background: #dff1f1; color: var(--ultra-deep); }
+
+/* ===== v37 materials in the design: carbon fibre weave + monofilm / X-Ply sailcloth ===== */
+:root {
+  --carbon: #0b1c25;
+  --weave:
+    linear-gradient(135deg, rgba(255,255,255,.07) 25%, transparent 25%) -3px 0 / 6px 6px,
+    linear-gradient(225deg, rgba(255,255,255,.07) 25%, transparent 25%) -3px 0 / 6px 6px,
+    linear-gradient(315deg, rgba(0,0,0,.35) 25%, transparent 25%) 0 0 / 6px 6px,
+    linear-gradient(45deg, rgba(0,0,0,.35) 25%, transparent 25%) 0 0 / 6px 6px;
+  --gloss: linear-gradient(115deg, transparent 38%, rgba(255,255,255,.10) 50%, transparent 62%);
+  --xply:
+    repeating-linear-gradient(60deg, rgba(255,255,255,.10) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(-60deg, rgba(255,255,255,.10) 0 1px, transparent 1px 26px);
+}
+/* carbon: header, footer, bottom bar */
+.top, footer, #tabbar { background: var(--gloss), var(--weave), var(--carbon) !important; }
+.top { border-bottom: 3px solid var(--orange); }
+footer::before { filter: none; }
+/* monofilm: hero looks like a see-through sail with X-Ply threads and seams */
+.hero {
+  background:
+    radial-gradient(circle at 90% 8%, rgba(255, 207, 92, .55), transparent 26%),
+    var(--xply),
+    radial-gradient(900px 500px at 78% 40%, rgba(41, 163, 194, .8), transparent 70%),
+    linear-gradient(180deg, #0d86a8 0%, var(--ultra) 48%, var(--ultra-deep) 100%);
+}
+.hero::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(120% 70% at 20% 0%, rgba(255,255,255,.22), transparent 55%),
+    linear-gradient(100deg, transparent 0 46%, rgba(255,255,255,.10) 46.2% 46.6%, transparent 46.8%),
+    linear-gradient(100deg, transparent 0 63%, rgba(255,255,255,.08) 63.2% 63.5%, transparent 63.7%); }
+/* cards: glossy film edge, carbon corner accent */
+.card, .stat, .step, .recbox { border: 1px solid rgba(11, 110, 142, .18); background: linear-gradient(160deg, rgba(255,255,255,.95), rgba(236,247,247,.92)); }
+.stat { position: relative; overflow: hidden; }
+.stat::after { content: ""; position: absolute; right: 0; top: 0; width: 46px; height: 46px; background: var(--weave), var(--carbon); clip-path: polygon(100% 0, 0 0, 100% 100%) !important; opacity: .9; }
+.pcard .badge, .btn:not(.alt):not(.ghost) { background-image: var(--gloss); }
+.btn:not(.alt):not(.ghost) { box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); }
+/* material tags */
+.tag.gear { border: 1px solid rgba(11, 110, 142, .25); }
+.tag.gear.carbon { background: var(--gloss), var(--weave), var(--carbon); color: #fff; border-color: #000; }
+.tag.gear.mono { background: var(--xply), linear-gradient(135deg, rgba(41,163,194,.35), rgba(255,255,255,.7)); color: var(--ultra-deep); border-color: rgba(11,110,142,.5); }
+.gearbox { background: var(--xply), linear-gradient(160deg, #f4fbfb, #e1f2f4); border-color: rgba(11,110,142,.3); }
+.gearbox summary::before { content: ""; width: 1.1em; height: 1.1em; margin-right: .5rem; border-radius: 3px; background: var(--weave), var(--carbon); flex: none; }
+/* section headings get a carbon underline */
+h2 { padding-bottom: .35rem; border-bottom: 3px solid transparent; border-image: var(--weave) 1; background: none; }

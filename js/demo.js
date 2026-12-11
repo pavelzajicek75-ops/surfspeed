@@ -174,7 +174,7 @@ export function createDemoClient() {
         if (this.op === "delete") {
           db[tbl] = db[tbl].filter((r) => !rows.includes(r));
           if (tbl === "forum_threads") db.forum_posts = db.forum_posts.filter((p) => !rows.some((t) => t.id === p.thread_id));
-          rows = [];
+          return { data: rows.map((r) => ({ id: r.id })), error: null };
         }
         if (this.op !== "select") return { data: null, error: null };
       }
