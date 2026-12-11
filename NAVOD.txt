@@ -1,4 +1,4 @@
-v38 - KOMPLETNI BALICEK + kazdy si smaze sve aktivity (spust SQL!). Nenahravej js/config.js!
+v40 - KOMPLETNI BALICEK + prochazeni fotek jezdcu (galerie + prohlizec). SQL beze zmeny od v39. Nenahravej js/config.js!
 1. GitHub -> repo surfspeed -> Add file -> Upload files. Nahraj (prepise stare):
    js/app.js, js/demo.js, js/gps.js -> do slozky js
    css/style.css -> do slozky css

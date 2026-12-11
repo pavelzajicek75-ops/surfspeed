@@ -524,3 +524,7 @@ drop policy if exists "posts admin delete" on public.forum_posts;
 drop policy if exists "posts delete own or admin" on public.forum_posts;
 create policy "posts delete own or admin" on public.forum_posts for delete to authenticated
   using (auth.uid() = user_id or public.is_admin());
+
+-- ===== v39: administrator may also correct any session's data =====
+drop policy if exists "sessions admin update" on public.sessions;
+create policy "sessions admin update" on public.sessions for update using (public.is_admin());

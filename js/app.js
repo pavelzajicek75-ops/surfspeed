@@ -45,6 +45,8 @@ const TXT = {
     record: "Record with phone", rec_start: "Start recording", rec_stop: "Stop and save", rec_now: "Now", rec_max: "Max", rec_pts: "points", rec_hint: "Keep this screen open and the phone in a waterproof pouch. Phone GPS is less accurate than a watch – use it for fun and to try the site.", rec_nogps: "This device or browser has no GPS access.", rec_denied: "Location permission was denied.",
     gear_mat: "Materials (carbon, monofilm…)", sail_type: "Sail material", mast: "Mast", board_mat: "Board construction", fin_mat: "Fin material", any_sail_type: "Any sail material",
     del_failed: "Could not delete. Ask the administrator to run the latest SQL file.",
+    edit_session: "Edit session", saved_ok: "Saved", fullscreen: "Full screen", fs_close: "Close", manual_vals: "Speeds (self-reported)", save: "Save",
+    photos_nav: "Photos", photos_title: "Rider photos", all_riders: "All riders", ph_sessions: "From sessions", ph_profiles: "Profile photos", ph_all: "All photos", lb_open: "Open session", lb_profile: "Rider profile", lb_prev: "Previous", lb_next: "Next",
     more: "More", home: "Home", install_app: "Install the app", install_ios: "On iPhone: Share → Add to Home Screen", close: "Close", back: "Back", theme: "Theme",
     explore: "Explore rankings", top_year: "Top 10 – year", top_month: "Top 10 – month", latest: "Latest sessions",
     rank: "#", name: "Name", cc: "Country", speed: "Speed (kn)", date: "Date", distance: "Distance (km)",
@@ -109,6 +111,8 @@ const TXT = {
     record: "Nahrát z telefonu", rec_start: "Spustit záznam", rec_stop: "Ukončit a uložit", rec_now: "Teď", rec_max: "Max", rec_pts: "bodů", rec_hint: "Nech tuto obrazovku otevřenou a telefon v nepromokavém pouzdru. GPS v telefonu je méně přesná než v hodinkách – hodí se pro zábavu a vyzkoušení webu.", rec_nogps: "Toto zařízení nebo prohlížeč nemá přístup ke GPS.", rec_denied: "Přístup k poloze byl zamítnut.",
     gear_mat: "Materiály (karbon, monofilm…)", sail_type: "Materiál plachty", mast: "Stěžeň", board_mat: "Konstrukce prkna", fin_mat: "Materiál ploutve", any_sail_type: "Jakýkoli materiál plachty",
     del_failed: "Smazání se nepovedlo. Požádej správce, aby spustil nejnovější SQL soubor.",
+    edit_session: "Upravit session", saved_ok: "Uloženo", fullscreen: "Celá obrazovka", fs_close: "Zavřít", manual_vals: "Rychlosti (zadané ručně)", save: "Uložit",
+    photos_nav: "Fotky", photos_title: "Fotky jezdců", all_riders: "Všichni jezdci", ph_sessions: "Ze session", ph_profiles: "Profilové fotky", ph_all: "Všechny fotky", lb_open: "Otevřít session", lb_profile: "Profil jezdce", lb_prev: "Předchozí", lb_next: "Další",
     more: "Více", home: "Domů", install_app: "Nainstalovat aplikaci", install_ios: "Na iPhonu: Sdílet → Přidat na plochu", close: "Zavřít", back: "Zpět", theme: "Vzhled",
     explore: "Zobrazit žebříčky", top_year: "Top 10 – rok", top_month: "Top 10 – měsíc", latest: "Poslední session",
     rank: "#", name: "Jméno", cc: "Země", speed: "Rychlost (kn)", date: "Datum", distance: "Vzdálenost (km)",
@@ -536,6 +540,7 @@ function renderNav() {
     <span class="navlinks">
     ${link("#/rankings", t("rankings"))}
     ${link("#/riders", t("riders"))}
+    ${link("#/photos", t("photos_nav"))}
     ${link("#/spots", t("spots"))}
     ${link("#/teams", t("teams"))}
     ${link("#/forum", t("forum"))}
@@ -581,7 +586,7 @@ function openMore() {
   const sh = document.createElement("div");
   sh.id = "sheet";
   sh.innerHTML = `<div class="sheet-bg"></div><div class="sheet-body">
-    ${l("#/riders", "🏄", t("riders"))}${l("#/forum", "💬", t("forum"))}${l("#/teams", "👥", t("teams"))}${l("#/challenges", "🎯", t("challenges"))}${l("#/record", "📱", t("record"))}${l("#/info", "ℹ️", t("info"))}
+    ${l("#/riders", "🏄", t("riders"))}${l("#/photos", "📷", t("photos_nav"))}${l("#/forum", "💬", t("forum"))}${l("#/teams", "👥", t("teams"))}${l("#/challenges", "🎯", t("challenges"))}${l("#/record", "📱", t("record"))}${l("#/info", "ℹ️", t("info"))}
     ${user ? l("#/user/" + user.id, "👤", t("my_stats")) : l("#/login", "🔑", t("login"))}
     ${isAdmin() ? l("#/admin", "🛠", t("admin") + (pendingCount ? ` (${pendingCount})` : "")) : ""}
     ${deferredInstall ? `<button id="inst"><i>📲</i>${t("install_app")}</button>` : (!isStandalone() && /iphone|ipad/i.test(navigator.userAgent) ? `<p class="muted">${t("install_ios")}</p>` : "")}
@@ -861,7 +866,20 @@ function drawTrack(s, track) {
     map.fitBounds(hl.getBounds(), { padding: [60, 60], maxZoom: 18 });
   };
   runsPanel(s, highlight);
-  let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if ($("#chart")) draw(); }, 150); });
+  let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if ($("#chart")) { map.invalidateSize(); draw(); } }, 150); });
+  // full screen for analysis (map + chart + best runs)
+  const an = $("#analysis"), fb2 = $("#fsbtn");
+  const setFs = (on) => {
+    an.classList.toggle("full", on); document.body.classList.toggle("pe-open", on);
+    fb2.innerHTML = on ? `✕ ${t("fs_close")}` : `⛶ ${t("fullscreen")}`;
+    if (on) an.requestFullscreen?.().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    setTimeout(() => { map.invalidateSize(); draw(); }, 120);
+  };
+  fb2.onclick = () => setFs(!an.classList.contains("full"));
+  const onKey = (e) => { if (e.key === "Escape" && an.classList.contains("full")) setFs(false); };
+  document.addEventListener("keydown", onKey);
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && an.classList.contains("full")) setFs(false); });
+  window.addEventListener("hashchange", () => { document.body.classList.remove("pe-open"); document.removeEventListener("keydown", onKey); }, { once: true });
 }
 
 /* GPSResults-style analysis: best non-overlapping runs per window (2 s, 10 s, 100 m ... 1 NM) */
@@ -910,22 +928,26 @@ async function pageSession(id) {
       ${stat("max_2s", s.max_2s, ul())}${stat("max_10s", s.max_10s, ul())}${stat("best_hour", s.best_hour, ul())}
       ${stat("best_mile", s.best_mile, ul())}${stat("best_alpha", s.best_alpha, ul())}${stat("distance_km", s.distance_km, "km")}
     </div>
+    <div id="analysis"><button type="button" class="btn alt small" id="fsbtn">⛶ ${t("fullscreen")}</button>
     <div id="map"></div>
     <div id="chartbox"><h3>${t("track_speed")}</h3><div id="chart"></div></div>
-    <div id="runs"></div>
+    <div id="runs"></div></div>
     <div class="row" style="margin-top:1rem" id="actions"></div>
     <div id="social"></div>`;
   const track = s.track || [];
   if (track.length > 1 && window.L) drawTrack(s, track);
-  else { $("#map")?.remove(); $("#chartbox")?.remove(); }
+  else { $("#map")?.remove(); $("#chartbox")?.remove(); $("#fsbtn")?.remove(); }
   const mine = user && (user.id === s.user_id || isAdmin());
   const sec = `${user && isApproved() ? `<button class="btn ghost small" id="rep">⚑ ${t("report")}</button>` : ""}
+    ${mine ? `<a class="btn ghost small" href="#/edit/${s.id}">✎ ${t("edit_session")}</a>` : ""}
     ${mine && galleryOf(s).length ? `<button class="btn ghost small" id="edph">✂ ${t("pe_manage")}</button>` : ""}
     ${mine ? `<button class="btn danger small" id="del">🗑 ${t("delete")}</button>` : ""}`;
   $("#actions").innerHTML = `${s.max_2s ? `<button class="btn alt small" id="share">📤 ${t("share_card")}</button>` : ""}
     <select id="cmp" class="small-sel"><option value="">${t("compare_with")}</option></select>
     ${sec.trim() ? `<details class="moremenu"><summary class="btn ghost small">⋯ ${t("more")}</summary><div class="mm-body">${sec}</div></details>` : ""}`;
   if ($("#edph")) $("#edph").onclick = () => managePhotos(s);
+  { const items = galleryOf(s).map((u) => ({ url: u, uid: s.user_id, rider: s.profiles?.display_name, country: s.profiles?.country, title: s.title, date: s.session_date }));
+    document.querySelectorAll(".gal a").forEach((el, n) => (el.onclick = (e) => { e.preventDefault(); openLightbox(items, n); })); }
   if ($("#share")) $("#share").onclick = () => shareCard(s);
   if ($("#rep")) $("#rep").onclick = () => reportIt("session", s.id);
   if ($("#del")) $("#del").onclick = async () => {
@@ -1236,6 +1258,116 @@ document.addEventListener("click", (e) => {
   if (tr && !e.target.closest("a,button,input,select")) location.hash = tr.dataset.href;
 });
 
+/* ---------- photo viewer (lightbox) + photo browsing ---------- */
+function openLightbox(items, start = 0) {
+  if (!items.length) return;
+  let i = Math.max(0, Math.min(start, items.length - 1));
+  const el = document.createElement("div");
+  el.className = "lb";
+  el.innerHTML = `<button class="lb-x" aria-label="${t("pe_close")}">✕</button>
+    <button class="lb-n lb-p" aria-label="${t("lb_prev")}">‹</button><button class="lb-n lb-nx" aria-label="${t("lb_next")}">›</button>
+    <figure><img alt=""><figcaption></figcaption></figure><div class="lb-c"></div>`;
+  document.body.appendChild(el); document.body.classList.add("pe-open");
+  const img = el.querySelector("img"), cap = el.querySelector("figcaption"), cnt = el.querySelector(".lb-c");
+  const show = () => {
+    const it = items[i];
+    img.src = safeUrl(it.url); 
+    cap.innerHTML = `${it.rider ? `<a href="#/user/${esc(it.uid)}">${flag(it.country)} <b>${esc(it.rider)}</b></a>` : ""}${it.title ? ` · ${esc(it.title)}` : ""}${it.date ? ` · <span class="muted">${esc(it.date)}</span>` : ""}
+      ${it.sid ? ` <a class="btn small alt" href="#/session/${esc(it.sid)}">${t("lb_open")}</a>` : it.uid ? ` <a class="btn small alt" href="#/user/${esc(it.uid)}">${t("lb_profile")}</a>` : ""}`;
+    cnt.textContent = `${i + 1} / ${items.length}`;
+    el.querySelector(".lb-p").hidden = el.querySelector(".lb-nx").hidden = items.length < 2;
+    [items[(i + 1) % items.length], items[(i - 1 + items.length) % items.length]].forEach((x) => { const im = new Image(); im.src = safeUrl(x.url); }); // preload neighbours
+  };
+  const go = (d) => { i = (i + d + items.length) % items.length; show(); };
+  const close = () => { el.remove(); document.body.classList.remove("pe-open"); document.removeEventListener("keydown", key); window.removeEventListener("hashchange", close); };
+  const key = (e) => { if (e.key === "Escape") close(); else if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1); };
+  document.addEventListener("keydown", key); window.addEventListener("hashchange", close);
+  el.querySelector(".lb-x").onclick = close; el.querySelector(".lb-p").onclick = () => go(-1); el.querySelector(".lb-nx").onclick = () => go(1);
+  el.onclick = (e) => { if (e.target === el || e.target.tagName === "FIGURE") close(); };
+  let sx = null; // swipe
+  el.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; }, { passive: true });
+  el.addEventListener("touchend", (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); });
+  show();
+}
+
+async function pagePhotos(riderId) {
+  app.innerHTML = `<h2>${t("photos_title")}</h2><div class="filters"><label>${t("riders")}<select id="ph-r"><option value="">${t("all_riders")}</option></select></label>
+    <label>${t("photos_nav")}<select id="ph-k"><option value="">${t("ph_all")}</option><option value="s">${t("ph_sessions")}</option><option value="p">${t("ph_profiles")}</option></select></label></div>
+    <div id="ph-grid" class="mason">${t("loading")}</div>`;
+  const [{ data: ss }, { data: pr }] = await Promise.all([
+    sb.from("sessions").select("id,title,session_date,user_id,photo_url,photos,created_at,profiles!user_id(display_name,country)").order("created_at", { ascending: false }).limit(300),
+    sb.from("profiles").select("id,display_name,country,avatar_url,photo_gear,photo_action").limit(300),
+  ]);
+  const all = [];
+  (ss || []).forEach((r) => galleryOf(r).forEach((u) => all.push({ url: u, kind: "s", uid: r.user_id, rider: r.profiles?.display_name, country: r.profiles?.country, title: r.title, date: r.session_date, sid: r.id })));
+  (pr || []).forEach((p) => [["photo_action", ph_t("ph_action")], ["photo_gear", ph_t("ph_gear")], ["avatar_url", ph_t("ph_me")]].forEach(([k, l]) => { if (p[k]) all.push({ url: p[k], kind: "p", uid: p.id, rider: p.display_name, country: p.country, title: l }); }));
+  function ph_t(k) { return t(k); }
+  const riders = [...new Map(all.map((x) => [x.uid, x.rider])).entries()].sort((a, b) => String(a[1]).localeCompare(String(b[1])));
+  $("#ph-r").insertAdjacentHTML("beforeend", riders.map(([id, n]) => `<option value="${esc(id)}">${esc(n || "?")}</option>`).join(""));
+  if (riderId) $("#ph-r").value = riderId;
+  const render = () => {
+    const rid = $("#ph-r").value, k = $("#ph-k").value;
+    const list = all.filter((x) => (!rid || x.uid === rid) && (!k || x.kind === k));
+    $("#ph-grid").innerHTML = list.length ? list.map((x, n) => `<figure class="ph" data-n="${n}"><img src="${eu(x.url)}" alt="" loading="lazy"><figcaption><b>${esc(x.rider || "")}</b><small>${esc(x.title || "")}</small></figcaption></figure>`).join("") : `<p class="muted">${t("empty")}</p>`;
+    $("#ph-grid").querySelectorAll(".ph").forEach((f) => (f.onclick = () => openLightbox(list, +f.dataset.n)));
+  };
+  $("#ph-r").onchange = render; $("#ph-k").onchange = render; render();
+}
+
+async function pageEditSession(id) {
+  const { data: s } = await sb.from("sessions").select("*").eq("id", id).maybeSingle();
+  if (!s || !user || (user.id !== s.user_id && !isAdmin())) { app.innerHTML = `<p>${t("not_found")}</p>`; return; }
+  const val = (v) => (v == null ? "" : esc(v));
+  const kv = (k) => (s[k] == null ? "" : sp(s[k], 2));
+  const sel = (name, list, cur) => `<select name="${name}">${list}</select>`.replace(`<option>${esc(cur || "")}</option>`, `<option selected>${esc(cur || "")}</option>`);
+  const manual = s.source === "manual";
+  app.innerHTML = `<h2>${t("edit_session")}</h2>
+    <form id="f-edit" class="box">
+      <label>${t("title")}<input name="title" maxlength="80" value="${val(s.title)}"></label>
+      <div class="two"><label>${t("date")}<input type="date" name="session_date" required value="${val(s.session_date)}"></label>
+      <label>${t("location")}<input name="location" maxlength="80" value="${val(s.location)}"></label></div>
+      <label>${t("sport")}<select name="sport">${SPORTS.map((x) => `<option${x === s.sport ? " selected" : ""}>${x}</option>`).join("")}</select></label>
+      <div class="two"><label>${t("sail")}<input type="number" name="sail_m2" step="0.1" min="1" max="15" value="${val(s.sail_m2)}"></label>
+      <label>${t("board")}<input name="board" maxlength="60" value="${val(s.board)}"></label></div>
+      <div class="two"><label>${t("fin_label")}<input name="fin" maxlength="40" value="${val(s.fin)}"></label>
+      <label>${t("mount")}<select name="mount">${Object.keys(MOUNTS).map((k) => `<option value="${k}"${k === s.mount ? " selected" : ""}>${mountName(k)}</option>`).join("")}</select></label></div>
+      <details class="gearbox" open><summary>🧵 ${t("gear_mat")}</summary>
+        <div class="two">${GEAR_KEYS.slice(0, 2).map((k) => `<label>${t(k)}<select name="${k}">${gearOpts(k).replace(`<option>${esc(s[k] || "")}</option>`, `<option selected>${esc(s[k] || "")}</option>`)}</select></label>`).join("")}</div>
+        <div class="two">${GEAR_KEYS.slice(2).map((k) => `<label>${t(k)}<select name="${k}">${gearOpts(k).replace(`<option>${esc(s[k] || "")}</option>`, `<option selected>${esc(s[k] || "")}</option>`)}</select></label>`).join("")}</div></details>
+      <label>${t("device")}<select name="device">${DEVICES.map((d) => `<option${d === s.device ? " selected" : ""}>${d}</option>`).join("")}<option value=""${!s.device ? " selected" : ""}>${t("device_other")}</option></select></label>
+      <div class="two"><label>${t("wind_avg").replace("kn", ul())}<input type="number" name="wind_avg" step="1" min="0" max="80" value="${kv("wind_avg") && Math.round(sp(s.wind_avg, 0))}"></label>
+      <label>${t("wind_gust").replace("kn", ul())}<input type="number" name="wind_gust" step="1" min="0" max="100" value="${kv("wind_gust") && Math.round(sp(s.wind_gust, 0))}"></label></div>
+      ${manual ? `<h3>${t("manual_vals")} (${ul()})</h3>
+        <div class="two"><label>2 s<input type="number" step="0.01" name="max_2s" value="${kv("max_2s")}"></label><label>10 s<input type="number" step="0.01" name="max_10s" value="${kv("max_10s")}"></label></div>` : ""}
+      <label class="check"><input type="checkbox" name="big_day"${s.big_day ? " checked" : ""}> <span><b>${t("big_day")}</b><small>${t("big_day_hint")}</small></span></label>
+      <label>${t("notes")}<textarea name="notes" rows="4" maxlength="800">${val(s.notes)}</textarea></label>
+      <div id="em"></div>
+      <div class="row"><button class="btn" id="esave">${t("save")}</button><a class="btn ghost" href="#/session/${s.id}">${t("back")}</a></div>
+    </form>`;
+  $("#f-edit").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    const num = (v) => (v === "" || v == null ? null : +v);
+    const patch = { title: f.title || null, session_date: f.session_date, location: f.location || null, sport: f.sport, sail_m2: num(f.sail_m2), board: f.board || null, fin: f.fin || null, mount: f.mount || null,
+      sail_type: f.sail_type || null, mast: f.mast || null, board_mat: f.board_mat || null, fin_mat: f.fin_mat || null, device: f.device || null,
+      wind_avg: num(f.wind_avg) == null ? null : toKn(num(f.wind_avg)), wind_gust: num(f.wind_gust) == null ? null : toKn(num(f.wind_gust)), big_day: !!f.big_day, notes: f.notes || null };
+    if (manual) {
+      const v = num(f.max_2s) == null ? null : toKn(num(f.max_2s));
+      if (!v) return ($("#em").innerHTML = `<div class="msg err">${t("speed_needed")}</div>`);
+      if (v > 70) return ($("#em").innerHTML = `<div class="msg err">${t("too_fast").replace("70 kn", sp(70, 0) + " " + ul())}</div>`);
+      patch.max_2s = v; patch.max_peak = v; patch.max_10s = num(f.max_10s) == null ? null : toKn(num(f.max_10s));
+    }
+    $("#esave").disabled = true;
+    let { error } = await sb.from("sessions").update(patch).eq("id", s.id);
+    if (error && /sail_type|mast|board_mat|fin_mat|mount|device|fin/.test(error.message)) { // database not updated yet
+      const { sail_type, mast, board_mat, fin_mat, mount, device, fin, ...rest } = patch;
+      ({ error } = await sb.from("sessions").update(rest).eq("id", s.id));
+    }
+    if (error) { $("#esave").disabled = false; return ($("#em").innerHTML = `<div class="msg err">${esc(error.message)}</div>`); }
+    location.hash = `#/session/${s.id}`;
+  };
+}
+
 async function deleteSession(s) { // owner (or admin) deletes a session together with its stored photos
   if (!confirm(t("confirm_del"))) return false;
   const urls = [...new Set([...(galleryOf(s) || []), s.photo_url].filter(Boolean))];
@@ -1276,13 +1408,15 @@ async function pageUser(id) {
     <h3>${t("badges")}</h3>${badgesHtml(ss)}
     ${statsBlock(ss)}
     <h3>${t("pbs")}</h3>${pbTable(ss)}
-    ${photos.length ? `<h3>${t("gallery")}</h3><div class="feed">${photos.map((r) => `
+    ${photos.length ? `<h3>${t("gallery")} <a class="btn ghost small" href="#/photos/${id}">${t("photos_nav")} →</a></h3><div class="feed">${photos.map((r) => `
       <a class="pcard" href="#/session/${r.id}">${cover(galleryOf(r)[0], r.id)}<div class="badge${r.source === "manual" ? " self" : ""}">${sp(r.max_2s)} ${ul()}</div>
       <div class="pinfo"><b>${esc(r.title || r.sport)}</b><small>${esc(r.session_date)}</small></div></a>`).join("")}</div>` : ""}
     <h3>${t("sessions_of")}</h3>
     <div class="card"><div class="tscroll">${ss?.length ? `<table class="rank sortable"><thead><tr><th>#</th><th>${t("date")}</th><th>${t("title")}</th><th>2 s (${ul()})</th><th>10 s (${ul()})</th><th>${t("distance")}</th>${mine ? "<th></th>" : ""}</tr></thead><tbody>
       ${ss.map((r, i) => `<tr data-href="#/session/${r.id}"><td>${i + 1}</td><td class="muted">${esc(r.session_date)}</td><td><a href="#/session/${r.id}">${esc(r.title || r.sport)}</a> ${r.source === "manual" ? `<span class="tag self">${t("self_reported")}</span>` : ""}${r.big_day ? " 💨" : ""}</td><td class="num">${sp(r.max_2s)}</td><td class="num">${sp(r.max_10s)}</td><td>${fmt(r.distance_km, 1)}</td>${mine ? `<td><button class="btn danger small" data-delsess="${r.id}" title="${t("delete")}">🗑</button></td>` : ""}</tr>`).join("")}
       </tbody></table>` : `<p class="muted">${t("empty")}</p>`}</div></div>`;
+  { const items = trio.map(([k, l]) => ({ url: p[k], uid: p.id, rider: p.display_name, country: p.country, title: t(l) }));
+    document.querySelectorAll(".trio figure").forEach((el, n) => (el.style.cursor = "zoom-in", el.onclick = () => openLightbox(items, n))); }
   document.querySelectorAll("[data-delsess]").forEach((b) => (b.onclick = async (e) => {
     e.preventDefault(); e.stopPropagation();
     const r = ss.find((x) => String(x.id) === b.dataset.delsess);
@@ -1820,6 +1954,8 @@ async function route() {
     if (!page) await pageHome();
     else if (page === "rankings") await pageRankings();
     else if (page === "session") await pageSession(arg);
+    else if (page === "photos") await pagePhotos(arg);
+    else if (page === "edit") await pageEditSession(arg);
     else if (page === "user") await pageUser(arg);
     else if (page === "login") pageLogin();
     else if (page === "password") pagePassword();
