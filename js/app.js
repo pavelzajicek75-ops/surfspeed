@@ -47,6 +47,18 @@ const TXT = {
     del_failed: "Could not delete. Ask the administrator to run the latest SQL file.",
     edit_session: "Edit session", saved_ok: "Saved", fullscreen: "Full screen", fs_close: "Close", manual_vals: "Speeds (self-reported)", save: "Save",
     photos_nav: "Photos", photos_title: "Rider photos", all_riders: "All riders", ph_sessions: "From sessions", ph_profiles: "Profile photos", ph_all: "All photos", lb_open: "Open session", lb_profile: "Rider profile", lb_prev: "Previous", lb_next: "Next",
+    no_track_files: "No .gpx / .tcx / .fit file found (zip and gz are opened automatically).", watch_help: "How do I get the file from my watch?",
+    watch_steps: [
+      "Easiest on a computer: drag the file(s) onto this page. Several files, .zip and .gz (Strava export) work too.",
+      "Android: install SpeedLog on the home screen (browser menu → Install app). Then in your sports app use Share → SpeedLog.",
+      "Garmin: Garmin Connect website → activity → gear icon → Export Original (FIT) – best. Or connect the watch by USB and copy the .fit file from Garmin/Activity.",
+      "Coros / Suunto / Polar: in the app (Polar: Flow website) open the workout → ⋯ → Export and pick FIT (best) or GPX.",
+      "Amazfit / Zepp: the Zepp app only shares pictures. Let Zepp sync to Strava (Profile → Connected apps), then on the Strava website open the activity → ⋯ → Export GPX (or Export Original).",
+      "Strava: activity → ⋯ → Export GPX. Whole account: Settings → My account → Download or delete your account → the .zip can be dropped here.",
+      "Apple Watch: use a helper app such as HealthFit or RunGap to export FIT/GPX, then share the file here.",
+      "Steps in the apps can change slightly. If a file is refused, send it to the administrator.",
+    ],
+    auto_fill: "Fill in place and wind automatically", auto_fill_hint: "The track position is sent to OpenStreetMap (place name) and Open-Meteo (wind). Wind is a weather-model estimate, please check it.", auto_done: "Filled in automatically: {x}. Please check it.", auto_fail: "Could not look up place / wind (offline?). Fill them in by hand.", enrich_btn: "✨ Fill in place and wind from the track", a_date: "date", a_place: "place", a_wind: "wind", a_device: "watch",
     more: "More", home: "Home", install_app: "Install the app", install_ios: "On iPhone: Share → Add to Home Screen", close: "Close", back: "Back", theme: "Theme",
     explore: "Explore rankings", top_year: "Top 10 – year", top_month: "Top 10 – month", latest: "Latest sessions",
     rank: "#", name: "Name", cc: "Country", speed: "Speed (kn)", date: "Date", distance: "Distance (km)",
@@ -113,6 +125,18 @@ const TXT = {
     del_failed: "Smazání se nepovedlo. Požádej správce, aby spustil nejnovější SQL soubor.",
     edit_session: "Upravit session", saved_ok: "Uloženo", fullscreen: "Celá obrazovka", fs_close: "Zavřít", manual_vals: "Rychlosti (zadané ručně)", save: "Uložit",
     photos_nav: "Fotky", photos_title: "Fotky jezdců", all_riders: "Všichni jezdci", ph_sessions: "Ze session", ph_profiles: "Profilové fotky", ph_all: "Všechny fotky", lb_open: "Otevřít session", lb_profile: "Profil jezdce", lb_prev: "Předchozí", lb_next: "Další",
+    no_track_files: "Nenašel jsem soubor .gpx / .tcx / .fit (zip a gz se otevírají automaticky).", watch_help: "Jak dostat soubor z hodinek?",
+    watch_steps: [
+      "Nejjednodušší na počítači: přetáhni soubor (i víc najednou) myší na tuto stránku. Funguje i .zip a .gz (export ze Stravy).",
+      "Android: přidej si SpeedLog na plochu (menu prohlížeče → Instalovat aplikaci). Pak ve sportovní aplikaci dej Sdílet → SpeedLog.",
+      "Garmin: web Garmin Connect → aktivita → ozubené kolo → Exportovat originál (FIT), to je nejlepší. Nebo hodinky USB kabelem a zkopíruj .fit ze složky Garmin/Activity.",
+      "Coros / Suunto / Polar: v aplikaci (u Polaru na webu Flow) otevři trénink → ⋯ → Export a vyber FIT (nejlepší) nebo GPX.",
+      "Amazfit / Zepp: aplikace Zepp umí sdílet jen obrázky. Nech Zepp synchronizovat se Stravou (Profil → Propojené aplikace), pak na webu Stravy otevři aktivitu → ⋯ → Export GPX (nebo Exportovat originál).",
+      "Strava: aktivita → ⋯ → Export GPX. Celý účet: Nastavení → Můj účet → Stáhnout nebo smazat účet → .zip pak stačí pustit sem.",
+      "Apple Watch: použij pomocnou aplikaci (HealthFit, RunGap), která exportuje FIT/GPX, a soubor pak sdílej sem.",
+      "Kroky v aplikacích se můžou mírně lišit. Když soubor web odmítne, pošli ho správci.",
+    ],
+    auto_fill: "Doplnit místo a vítr automaticky", auto_fill_hint: "Poloha trasy se odešle službám OpenStreetMap (název místa) a Open-Meteo (vítr). Vítr je odhad z modelu počasí, zkontroluj ho.", auto_done: "Automaticky doplněno: {x}. Zkontroluj to.", auto_fail: "Místo / vítr se nepodařilo zjistit (offline?). Doplň je ručně.", enrich_btn: "✨ Doplnit místo a vítr podle trasy", a_date: "datum", a_place: "místo", a_wind: "vítr", a_device: "hodinky",
     more: "Více", home: "Domů", install_app: "Nainstalovat aplikaci", install_ios: "Na iPhonu: Sdílet → Přidat na plochu", close: "Zavřít", back: "Zpět", theme: "Vzhled",
     explore: "Zobrazit žebříčky", top_year: "Top 10 – rok", top_month: "Top 10 – měsíc", latest: "Poslední session",
     rank: "#", name: "Jméno", cc: "Země", speed: "Rychlost (kn)", date: "Datum", distance: "Vzdálenost (km)",
@@ -918,7 +942,7 @@ async function pageSession(id) {
   app.innerHTML = `
     <h2>${esc(s.title || "Session")}</h2>
     <p class="muted"><a href="#/user/${s.user_id}">${flag(s.profiles?.country)} ${esc(s.profiles?.display_name || "")}</a>
-      · ${esc(s.session_date)} · ${s.location ? `<a href="#/spot/${encodeURIComponent(s.location)}">📍 ${esc(s.location)}</a>` : ""} · ${esc(s.sport)}${s.sail_m2 ? ` · ${fmt(s.sail_m2, 1)} m²` : ""}${s.board ? ` · ${esc(s.board)}` : ""}${s.fin ? ` · ${t("fin_label")} ${esc(s.fin)}` : ""} ${s.duration_s ? ` · ${t("duration")}: ${secToHMS(s.duration_s)}` : ""}</p>
+      · ${esc(s.session_date)}${s.started_at ? " " + new Date(s.started_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""} · ${s.location ? `<a href="#/spot/${encodeURIComponent(s.location)}">📍 ${esc(s.location)}</a>` : ""} · ${esc(s.sport)}${s.sail_m2 ? ` · ${fmt(s.sail_m2, 1)} m²` : ""}${s.board ? ` · ${esc(s.board)}` : ""}${s.fin ? ` · ${t("fin_label")} ${esc(s.fin)}` : ""} ${s.duration_s ? ` · ${t("duration")}: ${secToHMS(s.duration_s)}` : ""}</p>
     <p>${srcTag(s)} ${s.device ? `<span class="tag">⌚ ${esc(s.device)}${s.mount ? " · " + esc(mountName(s.mount)) : ""}</span>` : ""}${s.doppler != null ? `<span class="tag ${s.doppler ? "ok" : "self"}">${s.doppler ? "✔ " + t("dop_on") : "⚠ " + t("dop_off")}</span>` : ""}${s.rate_s ? `<span class="tag">${s.rate_s} s</span>` : ""}${GEAR_KEYS.filter((k) => s[k]).map((k) => `<span class="tag gear ${/carbon|g10/i.test(s[k]) ? "carbon" : /mono|x-ply/i.test(s[k]) ? "mono" : ""}">${t(k)}: ${esc(s[k])}</span>`).join("")} ${s.big_day ? `<span class="tag big">💨 ${t("bigdays")}</span>` : ""}
       ${s.wind_avg ? `<span class="tag">${t("wind")} ${sp(s.wind_avg, 0)}${s.wind_gust ? "–" + sp(s.wind_gust, 0) : ""} ${ul()}</span>` : ""}</p>
     ${(s.source === "manual") ? `<div class="msg warn">${t("manual_hint")}</div>` : ""}
@@ -1258,6 +1282,62 @@ document.addEventListener("click", (e) => {
   if (tr && !e.target.closest("a,button,input,select")) location.hash = tr.dataset.href;
 });
 
+/* ---------- extra data from the track: place name (OpenStreetMap) and wind (Open-Meteo) ---------- */
+async function getJson(url, ms = 9000) {
+  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), ms);
+  try { const r = await fetch(url, { signal: ac.signal }); if (!r.ok) throw new Error(r.status); return await r.json(); } finally { clearTimeout(tm); }
+}
+async function enrichTrack({ lat, lon, startMs, endMs }) {
+  const out = {};
+  const day = (ms) => new Date(ms).toISOString().slice(0, 10);
+  try {
+    const j = await getJson(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&accept-language=${lang === "cs" ? "cs" : "en"}&lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}`);
+    const ad = j.address || {}, water = /^(natural|water|waterway)$/.test(j.category || "");
+    const town = ad.village || ad.town || ad.city || ad.hamlet || ad.suburb || ad.municipality;
+    out.place = ((water && j.name) || town || j.name || "").slice(0, 80) || null;
+  } catch {}
+  const wind = async (base) => {
+    const j = await getJson(`${base}?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&start_date=${day(startMs)}&end_date=${day(endMs)}&hourly=wind_speed_10m,wind_gusts_10m&wind_speed_unit=kn&timezone=UTC`);
+    const h = j.hourly; if (!h) return null;
+    const a0 = Math.floor(startMs / 3600e3) * 3600e3, a1 = Math.ceil(endMs / 3600e3) * 3600e3, sp0 = [], gu = [];
+    h.time.forEach((tm, i) => { const ms = Date.parse(tm + "Z"); if (ms >= a0 && ms <= a1 && h.wind_speed_10m[i] != null) { sp0.push(h.wind_speed_10m[i]); if (h.wind_gusts_10m[i] != null) gu.push(h.wind_gusts_10m[i]); } });
+    return sp0.length ? { avg: sp0.reduce((x, y) => x + y, 0) / sp0.length, gust: gu.length ? Math.max(...gu) : null } : null;
+  };
+  try {
+    const w = (await wind("https://archive-api.open-meteo.com/v1/archive").catch(() => null)) || (await wind("https://api.open-meteo.com/v1/forecast").catch(() => null));
+    if (w) { out.wind_avg = w.avg; out.wind_gust = w.gust; }
+  } catch {}
+  return out;
+}
+
+/* ---------- watch files: .gpx .tcx .fit, also inside .zip and .gz (Strava / Zepp / Garmin exports) ---------- */
+const inflate = async (buf, fmt) => new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream(fmt))).arrayBuffer();
+async function expandFiles(files) {
+  const out = [];
+  const add = async (name, buf, depth = 0) => {
+    name = name.split("/").pop();
+    if (/\.gz$/i.test(name)) { try { buf = await inflate(buf, "gzip"); } catch { return; } name = name.replace(/\.gz$/i, ""); }
+    if (/\.(gpx|tcx|fit)$/i.test(name)) out.push({ name, buf });
+    else if (/\.zip$/i.test(name) && depth < 2) await unzip(buf, (n, b) => add(n, b, depth + 1));
+  };
+  for (const f of files) await add(f.name, f.buf || (await f.arrayBuffer()));
+  return out;
+}
+async function unzip(buf, cb) {
+  const v = new DataView(buf), u8 = new Uint8Array(buf);
+  let e = -1; for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 66000); i--) if (v.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) return;
+  const total = v.getUint16(e + 10, true); let p = v.getUint32(e + 16, true);
+  for (let k = 0; k < Math.min(total, 500); k++) {
+    if (v.getUint32(p, true) !== 0x02014b50) break;
+    const method = v.getUint16(p + 10, true), csize = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), el = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), off = v.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl)); p += 46 + nl + el + cl;
+    if (name.endsWith("/") || /__MACOSX|\/\./.test("/" + name) || !/\.(gpx|tcx|fit|gz|zip)$/i.test(name)) continue;
+    const ds = off + 30 + v.getUint16(off + 26, true) + v.getUint16(off + 28, true), raw = buf.slice(ds, ds + csize);
+    try { await cb(name, method === 0 ? raw : method === 8 ? await inflate(raw, "deflate-raw") : null); } catch {}
+  }
+}
+
 /* ---------- photo viewer (lightbox) + photo browsing ---------- */
 function openLightbox(items, start = 0) {
   if (!items.length) return;
@@ -1342,8 +1422,19 @@ async function pageEditSession(id) {
       <label class="check"><input type="checkbox" name="big_day"${s.big_day ? " checked" : ""}> <span><b>${t("big_day")}</b><small>${t("big_day_hint")}</small></span></label>
       <label>${t("notes")}<textarea name="notes" rows="4" maxlength="800">${val(s.notes)}</textarea></label>
       <div id="em"></div>
+      <div class="row"><button type="button" class="btn alt" id="eauto">${t("enrich_btn")}</button></div>
       <div class="row"><button class="btn" id="esave">${t("save")}</button><a class="btn ghost" href="#/session/${s.id}">${t("back")}</a></div>
     </form>`;
+  $("#eauto").onclick = async () => {
+    const lat = s.lat ?? s.track?.[0]?.[0], lon = s.lon ?? s.track?.[0]?.[1];
+    if (lat == null) return ($("#em").innerHTML = `<div class="msg warn">${t("auto_fail")}</div>`);
+    const d0 = s.started_at ? Date.parse(s.started_at) : Date.parse(s.session_date + "T09:00:00Z"), d1 = s.started_at ? d0 + (s.duration_s || 3600) * 1000 : d0 + 9 * 3600e3;
+    $("#eauto").disabled = true; const e = await enrichTrack({ lat, lon, startMs: d0, endMs: d1 }); $("#eauto").disabled = false;
+    const q = (n) => $("#f-edit [name=" + n + "]"), done = [];
+    if (e.place) { q("location").value = e.place; done.push(t("a_place") + " " + e.place); }
+    if (e.wind_avg != null) { q("wind_avg").value = Math.round(sp(e.wind_avg, 0)); if (e.wind_gust != null) q("wind_gust").value = Math.round(sp(e.wind_gust, 0)); done.push(t("a_wind")); }
+    $("#em").innerHTML = done.length ? `<div class="msg">${t("auto_done").replace("{x}", done.join(", "))}</div>` : `<div class="msg warn">${t("auto_fail")}</div>`;
+  };
   $("#f-edit").onsubmit = async (e) => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.target));
@@ -1684,7 +1775,9 @@ function pageUpload(startMode) {
     <div class="chips" id="modes"><button type="button" class="chip on" data-m="gpx">${t("up_gps")}</button><button type="button" class="chip" data-m="manual">${t("up_manual")}</button></div>
     <form class="box wide" id="f-up">
       <div class="msg" id="mode-hint">${t("gps_hint")}</div>
-      <label id="gpx-row">${t("choose_file")}<input type="file" id="file" accept=".gpx,.tcx,.fit,application/gpx+xml,text/xml,application/octet-stream" multiple required></label>
+      <label class="check"><input type="checkbox" id="autochk" checked> <span><b>${t("auto_fill")}</b><small>${t("auto_fill_hint")}</small></span></label>
+      <details class="gearbox watchhelp"><summary>⌚ ${t("watch_help")}</summary><ul>${t("watch_steps").map((p) => `<li>${esc(p)}</li>`).join("")}</ul></details>
+      <label id="gpx-row">${t("choose_file")}<input type="file" id="file" accept=".gpx,.tcx,.fit,.zip,.gz,application/gpx+xml,text/xml,application/octet-stream,application/zip,application/gzip" multiple required></label>
       <p class="muted" id="imp-hint">${t("import_hint")}</p>
       <div id="preview"></div>
       <div id="manual-row" hidden>
@@ -1743,13 +1836,31 @@ function pageUpload(startMode) {
   };
   $("#photos").onchange = () => { pics = [...$("#photos").files].slice(0, 3); showThumbs(); };
   if (startMode === "manual") $("#modes .chip[data-m=manual]").click();
+  const autoFill = async (a) => {
+    const done = [t("a_date")], F2 = $("#f-up"), dev = F2.querySelector("[name=device]");
+    if (a.creator && dev && !dev.value) {
+      const c = a.creator.toLowerCase(), hit = /amazfit|zepp|huami/.test(c) ? "Amazfit (other)" : /garmin/.test(c) ? "Garmin" : /suunto/.test(c) ? "Suunto" : /coros/.test(c) ? "Coros" : /polar/.test(c) ? "Polar" : /apple/.test(c) ? "Apple Watch" : "";
+      if (hit) { dev.value = hit; done.push(t("a_device") + " " + hit); }
+    }
+    let on = true; try { on = localStorage.getItem("sl_auto") !== "0"; } catch {}
+    const note = (m, cls = "") => { let el = $("#autonote"); if (!el) { $("#preview").insertAdjacentHTML("beforeend", '<div id="autonote"></div>'); el = $("#autonote"); } el.innerHTML = `<div class="msg ${cls}">${m}</div>`; };
+    if (!on || !a.track?.length) return note(t("auto_done").replace("{x}", done.join(", ")));
+    note(t("loading") + " …");
+    const mid = a.track[Math.floor(a.track.length / 2)], e = await enrichTrack({ lat: mid[0], lon: mid[1], startMs: Date.parse(a.start), endMs: Date.parse(a.end || a.start) });
+    const loc = F2.querySelector("[name=location]"), wa = F2.querySelector("[name=wind_avg]"), wg = F2.querySelector("[name=wind_gust]");
+    if (e.place && !loc.value) { loc.value = e.place; done.push(t("a_place") + " " + e.place); }
+    if (e.wind_avg != null && !wa.value) { wa.value = Math.round(sp(e.wind_avg, 0)); if (e.wind_gust != null && !wg.value) wg.value = Math.round(sp(e.wind_gust, 0)); done.push(t("a_wind") + " " + wa.value + (wg.value ? "–" + wg.value : "") + " " + ul()); }
+    if (e.place == null && e.wind_avg == null) return note(t("auto_fail"), "warn");
+    note(t("auto_done").replace("{x}", done.join(", ")));
+  };
   const showResults = (bad = []) => {
     if (results.length === 1) {
       const a = results[0].a;
       $("#preview").innerHTML = `<div class="stats">${METRICS.map((k) => (a[k] == null ? "" : `<div class="stat"><b>${sv(k, a[k])}</b><small>${t(k)}</small></div>`)).join("")}</div>
         ${a.info ? `<p class="muted">${a.info.doppler ? "✔ " + t("q_doppler") : "⚠ " + t("q_pos")}${a.info.spikes ? " · " + t("q_fixed").replace("{n}", a.info.spikes) : ""}${a.info.interval > 1.4 ? " · ⚠ " + t("q_slow").replace("{s}", a.info.interval) : ""}</p>` : ""}`;
-      $("#f-up [name=session_date]").value = a.start.slice(0, 10);
+      $("#f-up [name=session_date]").value = new Date(a.start).toLocaleDateString("sv-SE"); // local date of the start
       if (!$("#f-up [name=title]").value) $("#f-up [name=title]").value = results[0].name;
+      autoFill(a);
     } else if (results.length > 1) {
       $("#f-up [name=session_date]").value = results[0].a.start.slice(0, 10); // each session keeps its own track date
       $("#preview").innerHTML = `<p><b>${results.length}</b> ${t("files_found")}</p><table class="rank"><tbody>${results.map((r) => `<tr><td>${esc(r.name)}</td><td class="muted">${esc(r.a.start.slice(0, 10))}</td><td class="num">${sp(r.a.max_2s)} ${ul()}</td></tr>`).join("")}</tbody></table>`;
@@ -1757,19 +1868,39 @@ function pageUpload(startMode) {
     if (bad.length) $("#preview").insertAdjacentHTML("beforeend", `<div class="msg err">${esc(t("short"))}: ${esc(bad.join(", "))}</div>`);
     fieldsShow();
   };
-  $("#file").onchange = async (e) => {
-    const files = [...e.target.files];
+  { const ck = $("#autochk"); try { ck.checked = localStorage.getItem("sl_auto") !== "0"; } catch {} ck.onchange = () => { try { localStorage.setItem("sl_auto", ck.checked ? "1" : "0"); } catch {} }; }
+  const ingest = async (list) => {
     results = [];
-    if (!files.length) return fieldsShow();
+    if (!list.length) return fieldsShow();
     $("#preview").innerHTML = `<p class="muted">${t("loading")}</p>`;
     const bad = [];
-    for (const file of files) {
-      if (file.size > 60 * 1024 * 1024) { bad.push(file.name + " – max 60 MB"); continue; }
-      try { results.push({ name: file.name.replace(/\.(gpx|tcx|fit)$/i, ""), a: analyze(/\.fit$/i.test(file.name) ? parseFIT(await file.arrayBuffer()) : parseTrack(await file.text())) }); }
+    const files = await expandFiles(list);
+    if (!files.length) bad.push(t("no_track_files"));
+    for (const file of files.slice(0, 60)) {
+      if (file.buf.byteLength > 60 * 1024 * 1024) { bad.push(file.name + " – max 60 MB"); continue; }
+      try { results.push({ name: file.name.replace(/\.(gpx|tcx|fit)$/i, ""), a: analyze(/\.fit$/i.test(file.name) ? parseFIT(file.buf) : parseTrack(new TextDecoder().decode(file.buf))) }); }
       catch (err) { bad.push(file.name + (/interval/.test(err.message) ? " – " + t("q_rate") : /realistic|unreliable/.test(err.message) ? " – " + t("q_bad") : "")); }
     }
+    if (results.length) $("#file").required = false;
     showResults(bad);
+    $("#f-up").scrollIntoView?.({ behavior: "smooth", block: "start" });
   };
+  $("#file").onchange = (e) => ingest([...e.target.files]);
+  // drag & drop anywhere on the form (computer)
+  const dz = $("#f-up");
+  ["dragenter", "dragover"].forEach((ev) => dz.addEventListener(ev, (e) => { if (e.dataTransfer?.types?.includes("Files")) { e.preventDefault(); dz.classList.add("drag"); } }));
+  ["dragleave", "drop"].forEach((ev) => dz.addEventListener(ev, () => dz.classList.remove("drag")));
+  dz.addEventListener("drop", (e) => { const fs = [...(e.dataTransfer?.files || [])]; if (!fs.length) return; e.preventDefault(); if (mode !== "gpx") $("#modes .chip[data-m=gpx]")?.click(); ingest(fs); });
+  // files shared from another app (Android: Share -> SpeedLog)
+  if (startMode === "shared") {
+    (async () => {
+      try {
+        const c = await caches.open("speedlog-share"), keys = await c.keys(), list = [];
+        for (const k of keys) { const r = await c.match(k); list.push({ name: decodeURIComponent(k.url.split("/").pop()), buf: await r.arrayBuffer() }); await c.delete(k); }
+        if (list.length) ingest(list);
+      } catch {}
+    })();
+  }
   try {
     const rec = sessionStorage.getItem("recorded");
     if (rec) { sessionStorage.removeItem("recorded"); results = JSON.parse(rec); $("#file").required = false; showResults(); }
@@ -1785,7 +1916,7 @@ function pageUpload(startMode) {
       rows = results.map((r) => ({ source: "gpx", max_peak: r.a.max_peak, max_2s: r.a.max_2s, max_10s: r.a.max_10s, best_hour: r.a.best_hour, best_mile: r.a.best_mile,
         best_alpha: r.a.best_alpha, distance_km: r.a.distance_km, duration_s: r.a.duration_s, track: r.a.track, runs: r.a.runs || null,
         lat: r.a.track?.[Math.floor(r.a.track.length / 2)]?.[0] ?? null, lon: r.a.track?.[Math.floor(r.a.track.length / 2)]?.[1] ?? null,
-        title: results.length > 1 ? r.name : f.title, session_date: results.length > 1 ? r.a.start.slice(0, 10) : f.session_date }));
+        started_at: r.a.start, title: results.length > 1 ? r.name : f.title, session_date: results.length > 1 ? r.a.start.slice(0, 10) : f.session_date }));
     } else {
       const v = num(f.max_2s) && toKn(num(f.max_2s));
       if (!v) return alert(t("speed_needed"));
@@ -1804,8 +1935,8 @@ function pageUpload(startMode) {
     rows.forEach((row, i) => { const inf = results[i]?.a?.info; if (inf) { row.doppler = !!inf.doppler; row.rate_s = inf.interval ?? null; } });
     try { localStorage.setItem("sl_dev", JSON.stringify({ d: f.device, m: f.mount, g: Object.fromEntries(GEAR_KEYS.map((k) => [k, f[k] || ""])) })); } catch {}
     let { data, error } = await sb.from("sessions").insert(rows).select("id");
-    if (error && /runs|device|mount|fin|doppler|rate_s|sail_type|mast|board_mat/.test(error.message)) { // database not updated yet -> save without the new columns
-      ({ data, error } = await sb.from("sessions").insert(rows.map(({ runs, device, mount, fin, doppler, rate_s, sail_type, mast, board_mat, fin_mat, ...r }) => r)).select("id"));
+    if (error && /runs|device|mount|fin|doppler|rate_s|sail_type|mast|board_mat|started_at/.test(error.message)) { // database not updated yet -> save without the new columns
+      ({ data, error } = await sb.from("sessions").insert(rows.map(({ runs, device, mount, fin, doppler, rate_s, sail_type, mast, board_mat, fin_mat, started_at, ...r }) => r)).select("id"));
     }
     if (error) return fail(error.message);
     const newBest = Math.max(0, ...rows.filter((r) => r.source === "gpx").map((r) => r.max_2s || 0));

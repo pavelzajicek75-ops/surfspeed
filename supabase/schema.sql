@@ -528,3 +528,6 @@ create policy "posts delete own or admin" on public.forum_posts for delete to au
 -- ===== v39: administrator may also correct any session's data =====
 drop policy if exists "sessions admin update" on public.sessions;
 create policy "sessions admin update" on public.sessions for update using (public.is_admin());
+
+-- ===== v42: exact start time of the session (from the GPS file) =====
+alter table public.sessions add column if not exists started_at timestamptz;
