@@ -1,0 +1,28 @@
+# Opens a GitHub Issue when accounts are waiting for approval -> GitHub e-mails / pushes you about it.
+# Needs repo secrets: SUPABASE_URL and SUPABASE_SERVICE_KEY (Settings -> Secrets and variables -> Actions).
+# NEVER put the service key anywhere else (not in the website code!).
+name: notify-admin
+on:
+  schedule: [{ cron: "7 */3 * * *" }]
+  workflow_dispatch:
+permissions:
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Count pending accounts and open an issue
+        env:
+          SB_URL: ${{ secrets.SUPABASE_URL }}
+          SB_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$SB_URL" ] || [ -z "$SB_KEY" ]; then echo "secrets not set - skipping"; exit 0; fi
+          N=$(curl -s "$SB_URL/rest/v1/profiles?select=id&approved=eq.false" -H "apikey: $SB_KEY" -H "Authorization: Bearer $SB_KEY" | python3 -c "import sys,json; print(len(json.load(sys.stdin)))")
+          echo "pending: $N"
+          if [ "$N" -gt 0 ]; then
+            OPEN=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "Accounts waiting for approval in:title" --json number --jq 'length')
+            if [ "$OPEN" = "0" ]; then
+              gh issue create --repo "$GITHUB_REPOSITORY" --title "Accounts waiting for approval ($N)" --body "$N new account(s) are waiting. Open the site -> Správa (Admin) and approve them. Close this issue when done."
+            fi
+          fi

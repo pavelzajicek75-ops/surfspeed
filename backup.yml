@@ -1,0 +1,31 @@
+# Weekly encrypted backup of the database as a downloadable workflow artifact (kept 90 days).
+# Needs repo secrets: SUPABASE_URL, SUPABASE_SERVICE_KEY, BACKUP_PASSWORD (any long passphrase you remember).
+# The file is ENCRYPTED because it contains e-mails and members-only forum posts.
+# Decrypt on your computer:  openssl enc -d -aes-256-cbc -pbkdf2 -in backup.tgz.enc -out backup.tgz  && tar -xzf backup.tgz
+name: backup
+on:
+  schedule: [{ cron: "23 3 * * 1" }]
+  workflow_dispatch:
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Export tables
+        env:
+          SB_URL: ${{ secrets.SUPABASE_URL }}
+          SB_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          BACKUP_PASSWORD: ${{ secrets.BACKUP_PASSWORD }}
+        run: |
+          if [ -z "$SB_URL" ] || [ -z "$SB_KEY" ] || [ -z "$BACKUP_PASSWORD" ]; then echo "secrets not set - skipping"; exit 0; fi
+          mkdir out
+          for T in profiles profile_private sessions session_likes session_comments forum_threads forum_posts teams team_members challenges follows reports; do
+            curl -s "$SB_URL/rest/v1/$T?select=*&limit=100000" -H "apikey: $SB_KEY" -H "Authorization: Bearer $SB_KEY" > "out/$T.json"
+          done
+          tar -czf backup.tgz -C out .
+          openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:BACKUP_PASSWORD -in backup.tgz -out backup.tgz.enc
+      - uses: actions/upload-artifact@v4
+        if: ${{ hashFiles('backup.tgz.enc') != '' }}
+        with:
+          name: speedlog-backup
+          path: backup.tgz.enc
+          retention-days: 90

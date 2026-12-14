@@ -34,6 +34,8 @@ export function parseGPX(text) {
     if (Number.isFinite(sat)) p.sat = sat;
     pts.push(p);
   }
+  const cr = /<gpx\b[^>]*\bcreator\s*=\s*["']([^"']+)["']/i.exec(text);
+  if (cr) pts.creator = cr[1];
   return pts;
 }
 
@@ -347,6 +349,8 @@ export function analyze(raw) {
 
   const res = {
     start: new Date(q[0].t).toISOString(),
+    end: new Date(q[n - 1].t).toISOString(),
+    creator: raw.creator || null,
     duration_s: Math.round(t[n - 1] - t[0]),
     distance_km: r2(d[n - 1] / 1000),
     max_peak: kn(bestByTime(1)), // top speed over a 1 s window
