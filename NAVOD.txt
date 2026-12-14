@@ -1,4 +1,4 @@
-v43 - KOMPLETNI BALICEK + sprava spotu pro admina (prejmenovat, slucit, odebrat). SQL z v39 staci. Nenahravej js/config.js!
+v44 - KOMPLETNI BALICEK + novy vzhled: GA Sails barvy (ruzova, zluta, modra), vic karbonu a monofilmu. Nenahravej js/config.js!
 1. GitHub -> repo surfspeed -> Add file -> Upload files. Nahraj (prepise stare):
    js/app.js, js/demo.js, js/gps.js -> do slozky js
    css/style.css -> do slozky css

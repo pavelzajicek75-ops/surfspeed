@@ -1,5 +1,5 @@
 // Network-first service worker: always tries fresh files, falls back to the last cached copy when offline.
-const CACHE = "speedlog-v43";
+const CACHE = "speedlog-v44";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(
   caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== "speedlog-share").map((k) => caches.delete(k)))).then(() => self.clients.claim())));

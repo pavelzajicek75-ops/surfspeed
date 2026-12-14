@@ -59,6 +59,7 @@ const TXT = {
       "Steps in the apps can change slightly. If a file is refused, send it to the administrator.",
     ],
     auto_fill: "Fill in place and wind automatically", auto_fill_hint: "The track position is sent to OpenStreetMap (place name) and Open-Meteo (wind). Wind is a weather-model estimate, please check it.", auto_done: "Filled in automatically: {x}. Please check it.", auto_fail: "Could not look up place / wind (offline?). Fill them in by hand.", enrich_btn: "✨ Fill in place and wind from the track", a_date: "date", a_place: "place", a_wind: "wind", a_device: "watch",
+    spots_admin: "Spots (administrator)", spot_rename: "Rename / merge", spot_rename_hint: "Changes the name in all sessions of this spot. If the new name already exists, the two spots are merged.", spot_clear: "Remove place from sessions", spot_done: "Done – {n} sessions updated.", spot_name_new: "Correct name",
     more: "More", home: "Home", install_app: "Install the app", install_ios: "On iPhone: Share → Add to Home Screen", close: "Close", back: "Back", theme: "Theme",
     explore: "Explore rankings", top_year: "Top 10 – year", top_month: "Top 10 – month", latest: "Latest sessions",
     rank: "#", name: "Name", cc: "Country", speed: "Speed (kn)", date: "Date", distance: "Distance (km)",
@@ -137,6 +138,7 @@ const TXT = {
       "Kroky v aplikacích se můžou mírně lišit. Když soubor web odmítne, pošli ho správci.",
     ],
     auto_fill: "Doplnit místo a vítr automaticky", auto_fill_hint: "Poloha trasy se odešle službám OpenStreetMap (název místa) a Open-Meteo (vítr). Vítr je odhad z modelu počasí, zkontroluj ho.", auto_done: "Automaticky doplněno: {x}. Zkontroluj to.", auto_fail: "Místo / vítr se nepodařilo zjistit (offline?). Doplň je ručně.", enrich_btn: "✨ Doplnit místo a vítr podle trasy", a_date: "datum", a_place: "místo", a_wind: "vítr", a_device: "hodinky",
+    spots_admin: "Spoty (správce)", spot_rename: "Přejmenovat / sloučit", spot_rename_hint: "Změní název u všech session tohoto spotu. Pokud nový název už existuje, spoty se sloučí.", spot_clear: "Odebrat místo ze session", spot_done: "Hotovo – upraveno {n} session.", spot_name_new: "Správný název",
     more: "Více", home: "Domů", install_app: "Nainstalovat aplikaci", install_ios: "Na iPhonu: Sdílet → Přidat na plochu", close: "Zavřít", back: "Zpět", theme: "Vzhled",
     explore: "Zobrazit žebříčky", top_year: "Top 10 – rok", top_month: "Top 10 – měsíc", latest: "Poslední session",
     rank: "#", name: "Jméno", cc: "Země", speed: "Rychlost (kn)", date: "Datum", distance: "Vzdálenost (km)",
@@ -1214,6 +1216,16 @@ async function spotRows() {
   if (error) throw error;
   return (data || []).filter((r) => spotKey(r.location));
 }
+async function renameSpot(oldName, newName) { // admin: fix a typo or merge two spots (the spot is just the "place" text of its sessions)
+  const key = spotKey(oldName), nn = (newName || "").trim().slice(0, 80) || null;
+  const pat = oldName.trim().replace(/[\\%_]/g, "\\$&");
+  const { data, error } = await sb.from("sessions").select("id,location").ilike("location", `%${pat}%`).limit(3000);
+  if (error) throw error;
+  const ids = (data || []).filter((r) => spotKey(r.location) === key).map((r) => r.id);
+  for (let i = 0; i < ids.length; i += 100) { const { error: e2 } = await sb.from("sessions").update({ location: nn }).in("id", ids.slice(i, i + 100)); if (e2) throw e2; }
+  try { await sb.from("profiles").update({ home_spot: nn }).ilike("home_spot", pat); } catch {}
+  return ids.length;
+}
 async function pageSpots() {
   app.innerHTML = `<h2>${t("spots")}<small class="sub">${t("spots_sub")}</small></h2><input id="q" class="search" type="search" placeholder="${t("search")}"><div id="smap" class="smap" hidden></div><div id="spots" class="feed">${t("loading")}</div>`;
   const rows = await spotRows();
@@ -1253,7 +1265,18 @@ async function pageSpot(name) {
   $("#sp").innerHTML = `<div class="stats"><div class="stat"><b>${rows.length}</b><small>${t("spot_sessions")}</small></div><div class="stat"><b>${new Set(rows.map((r) => r.user_id)).size}</b><small>${t("spot_riders")}</small></div>
       <div class="stat"><b>${top[0] ? sp(top[0].max_2s, 1) : "–"}</b><small>${t("spot_best")} ${ul()}</small></div></div>
     <h3>${t("spot_ranking")}</h3><div class="card">${rankTable(top, "max_2s")}</div>
+    ${isAdmin() ? `<div class="card" id="spadm"><h3>🛠 ${t("spots_admin")}</h3><label>${t("spot_name_new")}<input id="sp-new" maxlength="80" value="${esc(name)}"></label>
+      <div class="row"><button class="btn small" id="sp-ren">${t("spot_rename")}</button><button class="btn small danger" id="sp-clr">${t("spot_clear")}</button></div><small class="muted">${t("spot_rename_hint")}</small><div id="sp-msg"></div></div>` : ""}
     ${photos.length ? `<h3>${t("spot_photos")}</h3><div class="feed">${photos.map((r) => `<a class="pcard" href="#/session/${r.id}">${cover(galleryOf(r)[0], r.id)}<div class="badge">${sp(r.max_2s)} ${ul()}</div><div class="pinfo"><b>${esc(r.profiles?.display_name || "?")}</b><small>${esc(r.session_date)}</small></div></a>`).join("")}</div>` : ""}`;
+  if ($("#sp-ren")) {
+    const run = async (nn) => {
+      if (!confirm(`${name} → ${nn || "∅"}`)) return;
+      try { const n = await renameSpot(name, nn); $("#sp-msg").innerHTML = `<div class="msg">${t("spot_done").replace("{n}", n)}</div>`; if (nn) setTimeout(() => (location.hash = "#/spot/" + encodeURIComponent(nn)), 700); else setTimeout(() => (location.hash = "#/spots"), 700); }
+      catch (err) { $("#sp-msg").innerHTML = `<div class="msg err">${esc(err.message || err)}</div>`; }
+    };
+    $("#sp-ren").onclick = () => { const nn = $("#sp-new").value.trim(); if (nn && nn !== name) run(nn); };
+    $("#sp-clr").onclick = () => run(null);
+  }
 }
 
 
@@ -1984,6 +2007,7 @@ async function pageAdmin() {
         <div><button class="btn small" data-res="1">${t("resolve")}</button> <button class="btn small danger" data-res="del">${t("delete_target")}</button></div></div>`).join("") || `<p class="muted">${t("no_reports")}</p>`}
     <h3>${t("admin_pending")} (${pend.length})</h3>${pend.map(row).join("") || `<p class="muted">${t("nobody_pending")}</p>`}
     <h3>${t("admin_approved")} (${ok.length})</h3>${inactive.length ? `<p><button class="btn small danger" id="inact">${t("inactive_all")} (${inactive.length})</button> <small class="muted">${t("inactive_note")}</small></p>` : ""}${ok.map(row).join("")}
+    <h3>📍 ${t("spots_admin")}</h3><div id="spots-box">${t("loading")}</div>
     <h3>🔗 ${t("invites")}</h3><div id="inv-box"></div>
     <h3>🎯 ${t("challenges")}</h3><div id="ch-box"></div>
     <h3>${t("adm_latest_sessions")}</h3>${sRows.map((r) => drow("sessions", r.id, `${sp(r.max_2s)} ${ul()} · ${r.title || r.sport}`, `${r.profiles?.display_name || "?"} · ${r.session_date}${r.source === "manual" ? " · " + t("self_reported") : ""}${r.big_day ? " · 💨" : ""}`)).join("")}
@@ -1993,6 +2017,20 @@ async function pageAdmin() {
     for (const p of inactive) await sb.from("profiles").update({ approved: false }).eq("id", p.id);
     pageAdmin();
   };
+  (async () => {
+    const box = $("#spots-box"); if (!box) return;
+    const rows2 = await spotRows(), g = new Map();
+    rows2.forEach((r) => { const k = spotKey(r.location), o = g.get(k) || { name: r.location.trim(), n: 0 }; o.n++; g.set(k, o); });
+    const list = [...g.values()].sort((x, y) => x.name.localeCompare(y.name));
+    box.innerHTML = `<p class="muted">${t("spot_rename_hint")}</p>` + (list.map((o, i) => `<div class="arow" data-i="${i}"><div><a href="#/spot/${encodeURIComponent(o.name)}"><b>📍 ${esc(o.name)}</b></a> <small class="muted">${o.n}×</small></div>
+      <div><input class="small-in" value="${esc(o.name)}" maxlength="80"> <button class="btn small" data-ren="1">${t("spot_rename")}</button></div></div>`).join("") || `<p class="muted">${t("empty")}</p>`);
+    box.querySelectorAll("[data-ren]").forEach((b) => (b.onclick = async () => {
+      const row = b.closest(".arow"), o = list[+row.dataset.i], nn = row.querySelector("input").value.trim();
+      if (!nn || nn === o.name || !confirm(`${o.name} → ${nn}`)) return;
+      b.disabled = true;
+      try { const n = await renameSpot(o.name, nn); alert(t("spot_done").replace("{n}", n)); pageAdmin(); } catch (err) { alert(err.message || err); b.disabled = false; }
+    }));
+  })();
   const base = location.origin + location.pathname;
   const drawInv = async () => {
     const { data: iv } = await sb.from("invites").select("code,uses,max_uses,created_at").order("created_at", { ascending: false }).limit(20);

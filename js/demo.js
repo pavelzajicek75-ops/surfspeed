@@ -149,6 +149,10 @@ export function createDemoClient() {
     update(p) { this.op = "update"; this.payload = p; return this; }
     delete() { this.op = "delete"; return this; }
     eq(c, v) { this.f.push((r) => r[c] == v); return this; }
+    ilike(c, pat) {
+      const p = String(pat).replace(/\\([\\%_])/g, "$1").toLowerCase(), pre = p.startsWith("%"), suf = p.endsWith("%"), core = p.replace(/^%|%$/g, "");
+      this.f.push((r) => { const v = String(r[c] ?? "").toLowerCase(); return pre && suf ? v.includes(core) : pre ? v.endsWith(core) : suf ? v.startsWith(core) : v === core; }); return this;
+    }
     in(c, arr) { this.f.push((r) => arr.includes(r[c])); return this; }
     gte(c, v) { this.f.push((r) => r[c] >= v); return this; }
     lte(c, v) { this.f.push((r) => r[c] <= v); return this; }
